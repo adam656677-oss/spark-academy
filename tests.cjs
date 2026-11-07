@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');const P=require('./app.js');const L=require('./curriculum.js');let n=0;const t=(name,f)=>{f();n++;console.log('PASS '+name)};
+t('15 lessons, unique ids',()=>{assert.equal(L.length,15);assert.equal(new Set(L.map(l=>l.id)).size,15)});
+t('Lessons complete',()=>L.forEach(l=>{assert(l.kids&&l.adult&&l.example&&l.why);assert.equal(l.steps.length,4);assert(l.correct>=0&&l.correct<l.choices.length);assert(['circuit','ohm','network','led','capacitor','phase','plc','fault'].includes(l.lab));assert(l.source.startsWith('https://'))}));
+t('Single-phase before three-phase',()=>assert(L.findIndex(l=>l.id==='single')<L.findIndex(l=>l.id==='three')));
+t('Ohm law',()=>{assert.equal(P.current(6,300),.02);assert.equal(P.current(12,600),.02)});
+t('Series/parallel',()=>{assert.equal(P.equivalent(100,100,'series'),200);assert.equal(P.equivalent(100,100,'parallel'),50)});
+t('LED',()=>{assert.equal(P.led(5,300,true),.01);assert.equal(P.led(5,300,false),0);assert.equal(P.led(1,300,true),0)});
+t('Capacitor',()=>{assert.equal(P.capacitor(5,1000,.001,0),0);assert(Math.abs(P.capacitor(5,1000,.001,1)-3.160602794)<1e-8)});
+t('Three-phase sum is zero',()=>{for(let a=0;a<=360;a++)assert(Math.abs(P.phases(a).reduce((x,y)=>x+y,0))<1e-12)});
+t('AND truth table',()=>{for(const a of[false,true])for(const b of[false,true])assert.equal(P.run(a,b),a&&b)});
+t('PLC scan stages',()=>{let s={stage:0,request:false,box:false,result:false,output:false};s=P.scan(s,true,true);s=P.scan(s,false,false);assert.equal(s.result,true);assert.equal(s.output,false);s=P.scan(s,false,false);assert.equal(s.output,true)});
+console.log(n+' test groups passed');
