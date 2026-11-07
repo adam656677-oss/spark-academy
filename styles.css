@@ -1,11 +1,11 @@
-:root{color-scheme:dark;--bg:#0b1424;--panel:#13243b;--text:#f2f7ff;--muted:#bdcce0;--accent:#82e8d0;--border:#39516d}
+:root{color-scheme:dark;--bg:#0b1424;--panel:#13243b;--text:#f2f7ff;--muted:#bdcce0;--accent:#82e8d0;--border:#39516d;--ui:#7d97b8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.65 system-ui,sans-serif;color:var(--text)}
 body[data-audience=kids]{--accent:#ffda75;--panel:#10294f;--bg:#0b2050;background-image:radial-gradient(ellipse at 15% 10%,#15758366,transparent 55%),radial-gradient(ellipse at 90% 40%,#662c8960,transparent 65%),url(electric-background.svg);background-size:auto,auto,1000px 800px;background-attachment:fixed}
 a{color:var(--accent)}button,input,select{font:inherit}
-button,.button{display:inline-block;padding:10px 17px;border:1px solid var(--border);background:#203651;color:var(--text);border-radius:12px;cursor:pointer;text-decoration:none;font-weight:650}
+button,.button{display:inline-block;padding:10px 17px;border:1px solid var(--ui);background:#203651;color:var(--text);border-radius:12px;cursor:pointer;text-decoration:none;font-weight:650}
 button:hover,.button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],.primary{background:var(--accent);color:#122139;border-color:var(--accent)}
 :focus-visible{outline:3px solid #9ceaff;outline-offset:4px}
-input:not([type=checkbox]):not([type=range]),select{display:block;width:100%;background:#0b1b30;color:var(--text);border:1px solid var(--border);padding:11px 14px;border-radius:9px}
+input:not([type=checkbox]):not([type=range]),select{display:block;width:100%;background:#0b1b30;color:var(--text);border:1px solid var(--ui);padding:11px 14px;border-radius:9px}
 input[type=range]{width:min(100%,520px);accent-color:var(--accent)}input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin-right:10px;vertical-align:middle}
 .top,main,footer{max-width:1200px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .brand{font-size:23px;font-weight:850;text-decoration:none;color:var(--text)}.bolt{font-size:34px;color:var(--accent);margin-right:8px}.top nav{display:flex;gap:22px}.top nav a{color:var(--muted);text-decoration:none}
