@@ -1,6 +1,6 @@
 # Spark Academy
 
-An interactive, browser-based course on electricity, electronics, single-phase and three-phase power, motors, and PLC logic. It has a Kids view and an Adults view, 19 lessons, 17 virtual labs and games, and a separate NEC 2020 visual guide.
+An interactive, browser-based course on electricity, electronics, single-phase and three-phase power, motors, and PLC logic. It has a Kids view and an Adults view, 20 lessons, 18 virtual labs and games, and a separate NEC 2020 visual guide.
 
 **This is a learning aid, not a qualification.** All labs are simulations. Nothing here replaces training, supervision, or the adopted electrical code. The lesson content and the NEC guide have not yet been reviewed by a licensed electrician.
 
@@ -18,6 +18,7 @@ Open `index.html` in a modern browser. There is no build step, server, account, 
 | `questions.js` | Split-phase lesson and the question bank (shuffled 3-question quizzes) |
 | `content-power.js` | 208Y/120 V and 480Y/277 V lesson and lab |
 | `lab-transformer.js` | Transformers lesson and turns-ratio lab |
+| `lab-ground.js` | Grounding, bonding, and fault-path lesson and lab |
 | `lab-ladder.js`, `lab-motor.js`, `lab-builder.js`, `lab-games.js` | Ladder logic, rotating-field motor, circuit builder, and three games plus Read aloud |
 | `ui-polish.js` | Groups the lab menu |
 | `nec-guide.html` | NEC 2020 visual guide (5 starter topics, original wording and drawings) |
@@ -32,11 +33,12 @@ node tests-motor.cjs
 node tests-builder.cjs
 node tests-games.cjs
 node tests-transformer.cjs
+node tests-ground.cjs
 ```
 
 ## Add a lab
 
-Create a script that pushes `{id, title, after, render(panel, helpers)}` onto `EXTRA_LABS`, and load it in `index.html` before `app.js`. To add a lesson, push `{after, lesson}` onto `EXTRA` and put its extra questions in `POOLS[id]`. See `lab-ladder.js` or `lab-transformer.js` for a complete example.
+Create a script that pushes `{id, title, after, render(panel, helpers)}` onto `EXTRA_LABS`, and load it in `index.html` before `app.js`. To add a lesson, push `{after, lesson}` onto `EXTRA` and put its extra questions in `POOLS[id]`. See `lab-ladder.js` or `lab-ground.js` for a complete example.
 
 ## Known limits
 
