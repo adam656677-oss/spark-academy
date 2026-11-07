@@ -1,0 +1,9 @@
+(function(){if(typeof document==='undefined')return;
+const nav=document.getElementById('labNav');if(!nav)return;
+const GROUPS=[['Circuits and electronics',['circuit','builder','ohm','network','led','capacitor']],['AC power and motors',['split','phase','volts','motor']],['Controls and PLCs',['plc','ladder','fault']],['Games',['game-conduct','game-symbols','game-safe']]];
+const btns=[...nav.querySelectorAll('[data-lab]')],byId=Object.fromEntries(btns.map(b=>[b.dataset.lab,b])),used=new Set();
+nav.style.display='block';
+const mk=(title,list)=>{if(!list.length)return;const g=document.createElement('div');g.className='labgroup';g.setAttribute('role','group');g.setAttribute('aria-label',title);g.style.margin='14px 0';const h=document.createElement('div');h.className='eyebrow';h.textContent=title;const r=document.createElement('div');r.className='row';r.style.marginTop='6px';list.forEach(b=>r.appendChild(b));g.appendChild(h);g.appendChild(r);nav.appendChild(g)};
+GROUPS.forEach(([t,ids])=>mk(t,ids.filter(i=>byId[i]).map(i=>{used.add(i);return byId[i]})));
+mk('More',btns.filter(b=>!used.has(b.dataset.lab)));
+})();
