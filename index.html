@@ -117,6 +117,21 @@
         </p>
         <p id="storageStatus" role="status"></p>
         <button id="resetProgress">Reset this audience's progress</button>
+        <h3>Your progress</h3>
+        <p>
+          Save your progress to a file to move it to another device, or print a certificate or progress
+          report.
+        </p>
+        <div class="row">
+          <button id="downloadProgress">Download progress file</button>
+          <label class="button" for="loadProgress">Load progress file</label>
+          <input id="loadProgress" type="file" accept=".json,application/json" class="visually-hidden" />
+        </div>
+        <label for="certName"
+          >Name for the certificate<input id="certName" type="text" maxlength="60" autocomplete="name"
+        /></label>
+        <div class="row"><button id="printCertificate">Print certificate</button></div>
+        <p id="progressNote" role="status"></p>
         <details>
           <summary>References</summary>
           <ul>
@@ -153,6 +168,18 @@
         </details>
       </section>
     </main>
+    <section id="certificate" aria-hidden="true">
+      <div class="cert-bolt" aria-hidden="true">ϟ</div>
+      <h2 id="certTitle"></h2>
+      <p class="cert-small">This is to certify that</p>
+      <p id="certName2" class="cert-name"></p>
+      <p id="certText"></p>
+      <ul id="certList"></ul>
+      <p class="cert-small">
+        Spark Academy is an introductory learning aid, not an electrical qualification.
+        <span id="certDate"></span>
+      </p>
+    </section>
     <footer><span>Spark Academy · Educational simulations only · v2.2</span></footer>
     <noscript>This site needs JavaScript enabled.</noscript>
     <script src="curriculum.js"></script>

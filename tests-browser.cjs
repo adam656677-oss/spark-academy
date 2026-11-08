@@ -43,7 +43,8 @@ let root;
     page.on('console', m => {
       if (m.type() === 'error') errors.push(`${tag}: ${m.text()}`);
     });
-    page.on('dialog', d => d.dismiss());
+    // Dialogs are dismissed unless a step asks to accept the next one.
+    page.on('dialog', d => (page.acceptNext ? ((page.acceptNext = false), d.accept()) : d.dismiss()));
   };
   const browser = await playwright[engine].launch(
     engine === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}
@@ -135,6 +136,22 @@ let root;
     await page.click('#kids');
     assert.notEqual(await page.innerText('#stepText'), adultStep, 'Kids view shows the Adults steps');
     await page.click('#closeReader');
+    // Progress: download a file, load it back, and fill in the certificate.
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#downloadProgress')]);
+    const file = await dl.path();
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(saved.app, 'spark-academy');
+    assert(saved.passed.kids.length > 0 || saved.passed.adults.length > 0, 'download is empty');
+    page.acceptNext = true;
+    await page.setInputFiles('#loadProgress', file);
+    await page.waitForFunction(() =>
+      document.getElementById('progressNote').textContent.startsWith('Loaded')
+    );
+    await page.evaluate(() => (window.print = () => {}));
+    await page.fill('#certName', 'Test Learner');
+    await page.click('#printCertificate');
+    assert.equal(await page.innerText('#certName2'), 'Test Learner');
+    assert(/lessons|every lesson/.test(await page.innerText('#certText')));
     await page.click('#resetProgress');
     assert.deepEqual(errors, []);
     pass('Every lesson, step-through, quiz and related-lab button works for Kids and Adults');

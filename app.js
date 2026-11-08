@@ -47,6 +47,27 @@ const Quiz = {
   need: n => Math.ceil((n * 2) / 3)
 };
 Physics.Quiz = Quiz;
+// Progress files: what Download writes and Load accepts. clean() keeps only known lesson ids
+// and whole-number scores from 0 to 3, so a damaged or edited file cannot break the page.
+const Progress = {
+  make: (passed, scores, now) => ({ app: 'spark-academy', version: 1, exported: now, passed, scores }),
+  clean: (data, ids) => {
+    if (!data || data.app !== 'spark-academy' || typeof data.passed !== 'object' || !data.passed)
+      throw new Error('This is not a Spark Academy progress file.');
+    const out = { passed: { kids: [], adults: [] }, scores: { kids: {}, adults: {} } };
+    for (const a of ['kids', 'adults']) {
+      if (Array.isArray(data.passed[a]))
+        out.passed[a] = [...new Set(data.passed[a].filter(id => ids.includes(id)))];
+      const s = data.scores && data.scores[a];
+      if (s && typeof s === 'object')
+        for (const id in s)
+          if (ids.includes(id) && Number.isInteger(s[id]) && s[id] >= 0 && s[id] <= 3)
+            out.scores[a][id] = s[id];
+    }
+    return out;
+  }
+};
+Physics.Progress = Progress;
 if (typeof module !== 'undefined') module.exports = Physics;
 if (typeof document !== 'undefined') {
   applyContent(LESSONS);
@@ -338,6 +359,57 @@ if (typeof document !== 'undefined') {
       cards();
       if (!$('reader').hidden) quizIntro();
     }
+  };
+  // ---- Download, load, and print progress ----
+  const ids = LESSONS.map(l => l.id);
+  const note = t => ($('progressNote').textContent = t);
+  $('downloadProgress').onclick = () => {
+    const data = Progress.make(passed, scores, new Date().toISOString());
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = 'spark-academy-progress.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    note('Progress file downloaded. Load it on another device or browser to continue there.');
+  };
+  $('loadProgress').onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    f.text()
+      .then(t => {
+        const c = Progress.clean(JSON.parse(t), ids);
+        if (!confirm('Replace the progress in this browser with the progress in this file?')) return;
+        passed = c.passed;
+        scores = c.scores;
+        save();
+        cards();
+        if (!$('reader').hidden) quizIntro();
+        note(`Loaded: ${c.passed.kids.length} Kids and ${c.passed.adults.length} Adults lessons passed.`);
+      })
+      .catch(err => note('Could not load that file. ' + (err.message || '')))
+      .finally(() => (e.target.value = ''));
+  };
+  $('printCertificate').onclick = () => {
+    const done = LESSONS.filter(l => passed[audience].includes(l.id)),
+      all = done.length === LESSONS.length,
+      name = $('certName').value.trim() || 'Spark Academy learner';
+    $('certTitle').textContent = all ? 'Certificate of completion' : 'Progress report';
+    $('certName2').textContent = name;
+    $('certText').textContent =
+      (all ? 'has passed every lesson in ' : `has passed ${done.length} of ${LESSONS.length} lessons in `) +
+      `Spark Academy (${audience === 'kids' ? 'Kids' : 'Adults'} view).`;
+    $('certList').innerHTML = done
+      .map(l => `<li>${l.title} — best score ${scores[audience][l.id] ?? '–'}/3</li>`)
+      .join('');
+    $('certDate').textContent = new Date().toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+    document.body.classList.add('printing-certificate');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-certificate'), 500);
   };
   view();
   lab('circuit');

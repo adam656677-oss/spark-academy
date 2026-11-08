@@ -448,4 +448,63 @@ footer {
     border-color: #999;
   }
 }
-.kid-tip{background:#3a2f0b;border:1px solid #ffda75;border-radius:12px;padding:10px 14px;color:#fff3c4;font-weight:650}
+.kid-tip {
+  background: #3a2f0b;
+  border: 1px solid #ffda75;
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: #fff3c4;
+  font-weight: 650;
+}
+
+.visually-hidden,
+input.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+label.button:focus-within {
+  outline: 3px solid #9ceaff;
+  outline-offset: 4px;
+}
+#certificate {
+  display: none;
+}
+@media print {
+  body.printing-certificate > *:not(#certificate) {
+    display: none !important;
+  }
+  body.printing-certificate #certificate {
+    display: block !important;
+    text-align: center;
+    color: #000;
+    border: 6px double #333;
+    padding: 40px;
+    margin: 20px;
+  }
+  #certificate ul {
+    text-align: left;
+    columns: 2;
+    font-size: 12px;
+    color: #000;
+  }
+  #certificate p,
+  #certificate h2 {
+    color: #000 !important;
+  }
+  .cert-name {
+    font-size: 32px;
+    font-weight: 800;
+  }
+  .cert-bolt {
+    font-size: 48px;
+  }
+  .cert-small {
+    font-size: 12px;
+  }
+}
