@@ -15,12 +15,19 @@ const root = 'file://' + path.resolve(__dirname);
   const errors = [];
   const watch = (page, tag) => {
     page.on('pageerror', e => errors.push(`${tag}: ${e.message}`));
-    page.on('console', m => { if (m.type() === 'error') errors.push(`${tag}: ${m.text()}`) });
+    page.on('console', m => {
+      if (m.type() === 'error') errors.push(`${tag}: ${m.text()}`);
+    });
     page.on('dialog', d => d.dismiss());
   };
-  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+  const browser = await chromium.launch(
+    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}
+  );
   let n = 0;
-  const pass = name => { n++; console.log('PASS ' + name) };
+  const pass = name => {
+    n++;
+    console.log('PASS ' + name);
+  };
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     watch(page, 'index');
@@ -36,10 +43,17 @@ const root = 'file://' + path.resolve(__dirname);
       const panel = page.locator('#labPanel');
       for (const sel of await panel.locator('select').all())
         for (const v of await sel.evaluate(s => [...s.options].map(o => o.value))) await sel.selectOption(v);
-      for (const cb of await panel.locator('input[type=checkbox]').all()) { await cb.click(); await cb.click(); await cb.click() }
+      for (const cb of await panel.locator('input[type=checkbox]').all()) {
+        await cb.click();
+        await cb.click();
+        await cb.click();
+      }
       for (const r of await panel.locator('input[type=range]').all())
         for (const v of await r.evaluate(r => [r.min, r.max, (+r.min + +r.max) / 2]))
-          await r.evaluate((r, v) => { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })) }, String(v));
+          await r.evaluate((r, v) => {
+            r.value = v;
+            r.dispatchEvent(new Event('input', { bubbles: true }));
+          }, String(v));
       for (let round = 0; round < 3; round++)
         for (const b of (await panel.locator('button:enabled').all()).slice(0, 12))
           if (await b.isVisible()) await b.click({ timeout: 500 }).catch(() => {});
@@ -56,9 +70,15 @@ const root = 'file://' + path.resolve(__dirname);
         await page.click(`[data-lesson="${i}"]`);
         for (let s = 0; s < 4; s++) await page.click('#nextStep', { force: true });
         await page.click('[data-start]');
-        for (let q = 0; q < 3; q++) { await page.click('[data-answer="0"]'); await page.click('[data-next]') }
+        for (let q = 0; q < 3; q++) {
+          await page.click('[data-answer="0"]');
+          await page.click('[data-next]');
+        }
         const title = await page.innerText('#readerTitle');
-        assert((await page.innerText('#question')).includes('You scored'), `${aud} ${title}: quiz did not finish`);
+        assert(
+          (await page.innerText('#question')).includes('You scored'),
+          `${aud} ${title}: quiz did not finish`
+        );
         assert(!/undefined|NaN/.test(await page.innerText('#reader')), `${aud} ${title}: shows undefined`);
         if (await page.isVisible('#relatedLab')) await page.click('#relatedLab');
         await page.click('#closeReader');
@@ -84,7 +104,7 @@ const root = 'file://' + path.resolve(__dirname);
     watch(nec, 'nec');
     await nec.goto(root + '/nec-guide.html');
     for (const b of await nec.locator('button').all()) await b.click();
-    assert(await nec.evaluate(() => document.documentElement.scrollWidth) <= 380);
+    assert((await nec.evaluate(() => document.documentElement.scrollWidth)) <= 380);
     assert(await nec.getByText('Which edition?').isVisible());
     pass('NEC guide loads, switches audience, fits a phone, and shows the edition notice');
 
@@ -93,4 +113,7 @@ const root = 'file://' + path.resolve(__dirname);
     await browser.close();
   }
   console.log(n + ' browser test groups passed');
-})().catch(e => { console.error(e); process.exit(1) });
+})().catch(e => {
+  console.error(e);
+  process.exit(1);
+});

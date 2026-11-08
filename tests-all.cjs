@@ -9,7 +9,11 @@ const read = f => fs.readFileSync(__dirname + '/' + f, 'utf8');
 const html = read('index.html');
 const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
 let n = 0;
-const t = (name, f) => { f(); n++; console.log('PASS ' + name) };
+const t = (name, f) => {
+  f();
+  n++;
+  console.log('PASS ' + name);
+};
 
 t('Every script and stylesheet referenced by the two pages exists', () => {
   assert(scripts.length > 0);
@@ -17,23 +21,22 @@ t('Every script and stylesheet referenced by the two pages exists', () => {
   const nec = read('nec-guide.html');
   refs.push(...[...nec.matchAll(/(?:src|href)="([^"#:]+)"/g)].map(m => m[1]));
   for (const f of new Set(refs)) assert(fs.existsSync(__dirname + '/' + f), 'missing ' + f);
-  assert(/url\(electric-background\.svg\)/.test(read('styles.css')) && fs.existsSync(__dirname + '/electric-background.svg'));
+  assert(
+    /url\(electric-background\.svg\)/.test(read('styles.css')) &&
+      fs.existsSync(__dirname + '/electric-background.svg')
+  );
 });
 
 // Run the scripts in page order (no DOM, so the UI code is skipped), then do
 // what app.js does at start-up: applyContent(LESSONS).
 const ctx = vm.createContext({ console });
-const bundle = scripts.map(read).join('\n;\n') +
-  '\napplyContent(LESSONS);\nthis.OUT={LESSONS,EXTRA_LABS,POOLS};';
+const bundle =
+  scripts.map(read).join('\n;\n') +
+  '\napplyContent(LESSONS);\nthis.OUT={LESSONS,EXTRA_LABS,POOLS,LAB_GROUPS,CORE_LABS,labList:buildLabList(EXTRA_LABS)};';
 vm.runInContext(bundle, ctx);
-const { LESSONS: L, EXTRA_LABS: XL } = ctx.OUT;
+const { LESSONS: L, EXTRA_LABS: XL, CORE_LABS } = ctx.OUT;
 
-// Same built-in lab list and insertion rule as app.js.
-const appSrc = read('app.js');
-const builtIn = [...appSrc.match(/const LABS=\[(.*?)\];/)[1].matchAll(/\['([a-z-]+)'/g)].map(m => m[1]);
-const LABS = builtIn.map(id => [id]);
-XL.forEach(l => { const i = LABS.findIndex(x => x[0] === (l.after || 'fault')); assert(i >= 0, 'lab ' + l.id + ' placed after unknown lab ' + l.after); LABS.splice(i + 1, 0, [l.id]) });
-const labIds = LABS.map(x => x[0]);
+const labIds = ctx.OUT.labList.map(x => x[0]);
 
 t('21 lessons with unique ids', () => {
   assert.equal(L.length, 21);
@@ -43,7 +46,9 @@ t('21 lessons with unique ids', () => {
 t('21 labs with unique ids, and every extra lab can render', () => {
   assert.equal(labIds.length, 21);
   assert.equal(new Set(labIds).size, 21);
-  XL.forEach(l => { assert(l.id && l.title && typeof l.render === 'function', l.id) });
+  XL.forEach(l => {
+    assert(l.id && l.title && typeof l.render === 'function', l.id);
+  });
 });
 
 t('Every lesson is complete and its related lab exists (or is deliberately none)', () => {
@@ -53,7 +58,12 @@ t('Every lesson is complete and its related lab exists (or is deliberately none)
     assert(/^https:\/\//.test(l.source), l.id + ' source');
     assert(l.lab === null || labIds.includes(l.lab), l.id + ' -> ' + l.lab);
   }
-  assert.equal(L.filter(l => !l.lab).map(l => l.id).join(), 'transistor');
+  assert.equal(
+    L.filter(l => !l.lab)
+      .map(l => l.id)
+      .join(),
+    'transistor'
+  );
 });
 
 t('Every question bank has at least 4 questions with a valid answer and no repeated choices', () => {
@@ -69,8 +79,8 @@ t('Every question bank has at least 4 questions with a valid answer and no repea
 });
 
 t('The lab menu groups in ui-polish.js cover every lab exactly once', () => {
-  const src = read('ui-polish.js');
-  const grouped = [...src.match(/const GROUPS=(\[.*?\]\]\]);/)[1].matchAll(/'([a-z-]+)'/g)].map(m => m[1]);
+  const grouped = ctx.OUT.LAB_GROUPS.flatMap(g => [...g[1]]);
+  assert.equal(new Set(grouped).size, grouped.length, 'a lab is in two groups');
   assert.deepEqual([...grouped].sort(), [...labIds].sort());
 });
 
@@ -78,7 +88,8 @@ t('README and the page agree with the real counts', () => {
   const readme = read('README.md');
   assert(/21 lessons, 21 virtual labs/.test(readme));
   assert(html.includes('max="21"'));
-  for (const f of fs.readdirSync(__dirname).filter(f => /^tests.*\.cjs$/.test(f))) assert(readme.includes(f), 'README does not list ' + f);
+  for (const f of fs.readdirSync(__dirname).filter(f => /^tests.*\.cjs$/.test(f)))
+    assert(readme.includes(f), 'README does not list ' + f);
 });
 
 console.log(n + ' whole-course test groups passed');

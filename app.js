@@ -1,101 +1,322 @@
-const Physics={
-current:(v,r)=>v/r,
-equivalent:(a,b,m)=>m==='series'?a+b:1/(1/a+1/b),
-phases:d=>[0,120,240].map(k=>Math.sin((d-k)*Math.PI/180)),
-split:a=>{const l1=Math.sin(a*Math.PI/180);return{l1,l2:-l1,l12:2*l1}},
-led:(s,r,f)=>f?Math.max(0,(s-2)/r):0,
-capacitor:(v,r,c,t)=>v*(1-Math.exp(-t/(r*c))),
-run:(a,b)=>a&&b,
-scan:(s,req,box)=>{const n={...s};if(s.stage===0){n.request=req;n.box=box;n.stage=1}else if(s.stage===1){n.result=s.request&&s.box;n.stage=2}else{n.output=s.result;n.stage=0}return n}
+const Physics = {
+  current: (v, r) => v / r,
+  equivalent: (a, b, m) => (m === 'series' ? a + b : 1 / (1 / a + 1 / b)),
+  phases: d => [0, 120, 240].map(k => Math.sin(((d - k) * Math.PI) / 180)),
+  split: a => {
+    const l1 = Math.sin((a * Math.PI) / 180);
+    return { l1, l2: -l1, l12: 2 * l1 };
+  },
+  led: (s, r, f) => (f ? Math.max(0, (s - 2) / r) : 0),
+  capacitor: (v, r, c, t) => v * (1 - Math.exp(-t / (r * c))),
+  run: (a, b) => a && b,
+  scan: (s, req, box) => {
+    const n = { ...s };
+    if (s.stage === 0) {
+      n.request = req;
+      n.box = box;
+      n.stage = 1;
+    } else if (s.stage === 1) {
+      n.result = s.request && s.box;
+      n.stage = 2;
+    } else {
+      n.output = s.result;
+      n.stage = 0;
+    }
+    return n;
+  }
 };
-const Quiz={
-shuffle:(arr,rng)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
-build:(pool,n,rng)=>Quiz.shuffle(pool,rng).slice(0,n).map(q=>{const idx=Quiz.shuffle(q.c.map((_,i)=>i),rng);return{q:q.q,c:idx.map(i=>q.c[i]),a:idx.indexOf(q.a),w:q.w}}),
-need:n=>Math.ceil(n*2/3)
+const Quiz = {
+  shuffle: (arr, rng) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  },
+  build: (pool, n, rng) =>
+    Quiz.shuffle(pool, rng)
+      .slice(0, n)
+      .map(q => {
+        const idx = Quiz.shuffle(
+          q.c.map((_, i) => i),
+          rng
+        );
+        return { q: q.q, c: idx.map(i => q.c[i]), a: idx.indexOf(q.a), w: q.w };
+      }),
+  need: n => Math.ceil((n * 2) / 3)
 };
-Physics.Quiz=Quiz;
-if(typeof module!=='undefined')module.exports=Physics;
-if(typeof document!=='undefined'){
-applyContent(LESSONS);
-const $=id=>document.getElementById(id);
-const XL=typeof EXTRA_LABS!=='undefined'?EXTRA_LABS:[];
-const LABS=[['circuit','Light the lamp'],['split','Home power 120/240'],['ohm','Current challenge'],['network','Series / parallel'],['led','LED explorer'],['capacitor','Charge a capacitor'],['phase','Phase explorer'],['plc','PLC scan game'],['fault','Fault detective']];
-XL.forEach(l=>{const i=LABS.findIndex(x=>x[0]===(l.after||'fault'));LABS.splice(i+1,0,[l.id,l.title])});
-let audience='kids',lesson=0,step=0,quiz=null,storageOK=true,passed={kids:[],adults:[]},scores={kids:{},adults:{}};
-try{const s=JSON.parse(localStorage.getItem('spark-academy-v1'));for(const a of['kids','adults'])if(Array.isArray(s&&s[a]))passed[a]=[...new Set(s[a].filter(id=>LESSONS.some(l=>l.id===id)))]}catch(e){storageOK=false}
-try{const s=JSON.parse(localStorage.getItem('spark-academy-scores-v1'));for(const a of['kids','adults'])if(s&&s[a]&&typeof s[a]==='object')for(const id in s[a]){const v=s[a][id];if(LESSONS.some(l=>l.id===id)&&Number.isInteger(v)&&v>=0&&v<=3)scores[a][id]=v}}catch(e){storageOK=false}
-function save(){try{localStorage.setItem('spark-academy-v1',JSON.stringify(passed));localStorage.setItem('spark-academy-scores-v1',JSON.stringify(scores))}catch(e){storageOK=false}$('storageStatus').textContent=storageOK?'Progress is saved only in this browser.':'Browser storage is unavailable; progress may not persist.'}
-function cards(){const q=$('search').value.toLowerCase().trim(),t=$('topic').value;
-const list=LESSONS.filter(l=>(t==='all'||l.group===t)&&[l.title,l.group,l.kids,l.adult].join(' ').toLowerCase().includes(q));
-$('lessonGrid').innerHTML=list.map(l=>{const i=LESSONS.indexOf(l),d=passed[audience].includes(l.id);return `<article class="card ${d?'done':''}"><div class="tag">LESSON ${i+1} · ${l.group}${d?' · PASSED':''}</div><h3>${l.title}</h3><p>${(audience==='kids'?l.kids:l.adult).split('. ')[0]}.</p><button data-lesson="${i}">Learn how it works →</button></article>`}).join('');
-$('noResults').hidden=list.length>0;const n=passed[audience].length;$('progress').max=LESSONS.length;$('progress').value=n;$('progressText').textContent=n+' of '+LESSONS.length+' lessons passed'}
-function view(){document.body.dataset.audience=audience;for(const a of['kids','adults'])$(a).setAttribute('aria-pressed',String(a===audience));
-$('audienceLabel').textContent=audience==='kids'?'Kids discovery zone':'Adult learning studio';
-$('headline').textContent=audience==='kids'?'Big discoveries. Bright ideas.':'Understand electricity from the inside out.';
-$('intro').textContent=audience==='kids'?'Learn how electricity works. Explore circuits, compare electrical waves, and tell a virtual machine what to do.':'Build a connected understanding of single-phase power, electronics, three-phase systems, motors, and PLC logic.';
-cards();if(!$('reader').hidden)open(lesson,false)}
-function showStep(){const l=LESSONS[lesson];$('stepNumber').textContent='Step '+(step+1)+' of '+l.steps.length;$('stepText').textContent=l.steps[step];$('prevStep').disabled=step===0;$('nextStep').disabled=step===l.steps.length-1}
-function quizIntro(){const l=LESSONS[lesson],b=scores[audience][l.id];quiz=null;$('question').textContent='Ready to check your understanding? You will answer 3 questions and need 2 correct to pass.'+(b!=null?' Your best score: '+b+'/3.':'');$('answers').innerHTML='<button data-start="1">Start quiz</button>';$('feedback').textContent=''}
-function open(i,focus=true){lesson=i;step=0;const l=LESSONS[i];$('reader').hidden=false;$('readerTag').textContent=l.group+' · Lesson '+(i+1);$('readerTitle').textContent=l.title;$('readerIntro').textContent=audience==='kids'?l.kids:l.adult;$('example').textContent=l.example;
-$('relatedLab').hidden=!l.lab;$('lessonSource').href=l.source;$('lessonSource').textContent='Read the reference';$('nextLesson').textContent=i===LESSONS.length-1?'Back to journey':'Next lesson →';quizIntro();showStep();if(focus){$('reader').scrollIntoView();$('readerTitle').focus({preventScroll:true})}}
-function startQuiz(){const l=LESSONS[lesson],others=LESSONS.filter(x=>x.id!==l.id&&passed[audience].includes(x.id));
-let items=Quiz.build(l.pool,others.length?2:3,Math.random);
-if(others.length){const o=others[Math.floor(Math.random()*others.length)],r=Quiz.build(o.pool,1,Math.random)[0];r.from=o.title;items.push(r)}
-quiz={items,i:0,score:0,done:false};showQ()}
-function showQ(){const it=quiz.items[quiz.i];quiz.done=false;$('question').textContent=`Question ${quiz.i+1} of ${quiz.items.length}${it.from?' (review from "'+it.from+'")':''}: ${it.q}`;$('answers').innerHTML=it.c.map((c,n)=>`<button data-answer="${n}">${c}</button>`).join('');$('feedback').textContent=''}
-function pick(n){if(!quiz||quiz.done)return;const it=quiz.items[quiz.i],ok=n===it.a;quiz.done=true;if(ok)quiz.score++;
-$('answers').querySelectorAll('[data-answer]').forEach((b,i)=>{b.disabled=true;if(i===it.a)b.textContent='✓ '+b.textContent;else if(i===n)b.textContent='✗ '+b.textContent});
-$('feedback').textContent=(ok?'Correct. ':'Not quite. ')+it.w;
-const btn=document.createElement('button');btn.dataset.next='1';btn.textContent=quiz.i===quiz.items.length-1?'See result':'Next question';$('answers').appendChild(btn);btn.focus()}
-function finish(){const total=quiz.items.length,ok=quiz.score>=Quiz.need(total),l=LESSONS[lesson],prev=scores[audience][l.id],sc=quiz.score;
-if(prev==null||sc>prev)scores[audience][l.id]=sc;if(ok&&!passed[audience].includes(l.id))passed[audience].push(l.id);save();cards();
-quiz=null;$('question').textContent=`You scored ${sc} of ${total}. `+(ok?'Lesson passed!':`You need ${Quiz.need(total)} to pass. Review the steps above, then try again with new questions.`);
-$('answers').innerHTML='<button data-start="1">'+(ok?'Practice again':'Try again')+'</button>';$('feedback').textContent=''}
-$('answers').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.start)startQuiz();else if(b.dataset.answer!==undefined)pick(+b.dataset.answer);else if(b.dataset.next){if(quiz.i===quiz.items.length-1)finish();else{quiz.i++;showQ()}}};
-const sl=(id,t,min,max,v,s=1)=>`<label for="${id}">${t}: <output id="${id}Value"></output><input id="${id}" type="range" min="${min}" max="${max}" value="${v}" step="${s}"></label>`;
-const out=t=>{$('labResult').textContent=t};
-function lab(name,scroll){document.querySelectorAll('[data-lab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lab===name)));const p=$('labPanel');
-const xl=XL.find(l=>l.id===name);if(xl){xl.render(p,{$,sl,out,Physics});if(scroll)$('labs').scrollIntoView();return}
-if(name==='circuit'){p.innerHTML=`<h3>Light the lamp</h3><p>Predict whether the lamp will light, then change the switch. Ideal series circuit.</p><div class="lab-layout"><svg class="visual" viewBox="0 0 440 260" role="img" aria-label="Source, switch and lamp in a series loop"><path d="M70 130V55H350V205H70V130" stroke="#7fe8de" stroke-width="5" fill="none"/><circle cx="70" cy="130" r="30" fill="#152c49" stroke="#8da2be" stroke-width="3"/><text x="70" y="139" text-anchor="middle" fill="#fff" font-size="26">+</text><circle id="dLamp" cx="350" cy="130" r="35" fill="#3b4c65" stroke="#8da2be" stroke-width="3"/><path d="M170 55h70" stroke="#091a2d" stroke-width="12"/><path id="dSwitch" d="M170 55l65-30" stroke="#ffda75" stroke-width="5"/></svg><div><button id="sw" aria-pressed="false">Close switch</button><div id="labResult" class="readout" role="status"></div><p>Conceptual only, not a construction guide.</p></div></div>`;
-let c=false;out('Open path: no steady current in this ideal model.');$('sw').onclick=()=>{c=!c;$('sw').setAttribute('aria-pressed',c);$('sw').textContent=c?'Open switch':'Close switch';$('dLamp').setAttribute('fill',c?'#ffda75':'#3b4c65');$('dSwitch').setAttribute('d',c?'M170 55h70':'M170 55l65-30');out(c?'Goal reached: the complete path allows current; the lamp lights.':'Open path: no steady current in this ideal model.')}}
-if(name==='split'){p.innerHTML=`<h3>Home power: 120/240 V</h3><p class="challenge">Goal: find an angle where Hot 1 is at its positive peak. Predict Hot 2 and the voltage between the hots, then check.</p><div class="controls">${sl('sAngle','Electrical angle (°)',0,360,0)}</div><svg id="splitChart" class="visual" viewBox="0 0 900 260" role="img" aria-label="Two hot voltages opposite in polarity and the larger voltage between them"></svg><div class="readout" id="labResult" role="status"></div><p>Nominal 120 V RMS from each hot to neutral (about 170 V peak). Concept only, not a wiring diagram. Hot 1 is solid, Hot 2 dashed, and the voltage between the hots dotted.</p>`;
-const u=()=>{const a=+$('sAngle').value,s=Physics.split(a),pk=120*Math.SQRT2;$('sAngleValue').textContent=a+'°';let g='<path d="M45 130H865" stroke="#506682"/>';
-[['#82e8d0','l1','Hot 1 to neutral','none',0],['#ffda75','l2','Hot 2 to neutral','12 6',200],['#bfa6ff','l12','Hot 1 to Hot 2','3 6',420]].forEach(([c,k,t,d,tx])=>{let pth='';for(let x=0;x<=800;x+=2)pth+=(x?'L':'M')+(45+x)+' '+(130-85*Physics.split(x/800*360)[k]/2).toFixed(2)+' ';g+=`<path d="${pth}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="${d}"/><text x="${45+tx}" y="24" fill="${c}" font-size="15">${t}</text>`});
-g+=`<path d="M${45+a/360*800} 35V225" stroke="#fff"/><text x="45" y="250" fill="#bdcce0">0°</text><text x="430" y="250" fill="#bdcce0">180°</text><text x="810" y="250" fill="#bdcce0">360°</text>`;$('splitChart').innerHTML=g;
-out(`Hot 1 = ${(pk*s.l1).toFixed(0)} V, Hot 2 = ${(pk*s.l2).toFixed(0)} V, between the hots = ${(pk*s.l12).toFixed(0)} V (instantaneous). The peak between the hots is about 339 V, which is about 240 V RMS.`)};$('sAngle').oninput=u;u()}
-if(name==='ohm'){p.innerHTML=`<h3>Current challenge</h3><p class="challenge">Goal: reach exactly 20 mA in an ideal resistor (I = V ÷ R). Can you find two solutions?</p><div class="controls">${sl('voltage','Voltage (V)',1,12,6)}${sl('resistance','Resistance (Ω)',100,1000,500,10)}</div><div class="readout" id="labResult" role="status"></div>`;
-const u=()=>{const v=+$('voltage').value,r=+$('resistance').value,i=Physics.current(v,r);$('voltageValue').textContent=v+' V';$('resistanceValue').textContent=r+' Ω';out(`I = ${v} ÷ ${r} = ${(i*1000).toFixed(2)} mA. P = ${(v*i).toFixed(3)} W. `+(Math.abs(i-.02)<1e-8?'Target reached!':'Adjust the sliders to reach 20 mA.'))};$('voltage').oninput=$('resistance').oninput=u;u()}
-if(name==='network'){p.innerHTML=`<h3>One path or two branches?</h3><p class="challenge">Predict which connection draws more source current, then compare. Ideal 6 V DC source.</p><div class="controls"><label>Connection<select id="connection"><option value="series">Series</option><option value="parallel">Parallel</option></select></label>${sl('r1','R1 (Ω)',100,1000,100,100)}${sl('r2','R2 (Ω)',100,1000,100,100)}</div><div class="readout" id="labResult" role="status"></div>`;
-const u=()=>{const a=+$('r1').value,b=+$('r2').value,m=$('connection').value,e=Physics.equivalent(a,b,m);$('r1Value').textContent=a+' Ω';$('r2Value').textContent=b+' Ω';out(`Equivalent resistance = ${e.toFixed(1)} Ω. Source current = ${(6/e*1000).toFixed(1)} mA. `+(m==='series'?`Voltage across R1 = ${(6*a/e).toFixed(2)} V; across R2 = ${(6*b/e).toFixed(2)} V.`:`Branch currents: ${(6000/a).toFixed(1)} mA and ${(6000/b).toFixed(1)} mA.`))};$('r1').oninput=$('r2').oninput=$('connection').onchange=u;u()}
-if(name==='led'){p.innerHTML=`<h3>LED explorer</h3><p class="challenge">Goal: 10 mA with a 5 V source, a 2 V fixed LED drop, and a series resistor.</p><div class="controls"><label><input id="forward" type="checkbox" checked> Forward polarity</label>${sl('ledR','Series resistor (Ω)',100,1000,500,10)}</div><span id="ledLamp" class="lamp" role="img" aria-label="LED off"></span><div class="readout" id="labResult" role="status"></div><p>Simplified: reverse current is treated as zero. Real LEDs can be damaged by reverse voltage or excess current.</p>`;
-const u=()=>{const r=+$('ledR').value,f=$('forward').checked,i=Physics.led(5,r,f);$('ledRValue').textContent=r+' Ω';$('ledLamp').classList.toggle('on',i>0);$('ledLamp').setAttribute('aria-label',i>0?'LED on':'LED off');out(`LED current ≈ ${(i*1000).toFixed(2)} mA. `+(!f?'Reverse polarity: off in this simple model.':Math.abs(i-.01)<1e-8?'Goal reached! (5 − 2) ÷ 300 = 0.010 A.':'Adjust resistance to reach 10 mA.'))};$('forward').onchange=$('ledR').oninput=u;u()}
-if(name==='capacitor'){p.innerHTML=`<h3>Charge a capacitor</h3><p>Scrub time on an ideal 5 V RC circuit with C = 1,000 µF.</p><div class="controls">${sl('capTime','Elapsed time (s)',0,5,0,.1)}${sl('capR','Resistance (Ω)',500,2000,1000,100)}</div><div class="meter" role="meter" aria-label="Capacitor voltage" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="meter"><span id="fill"></span></div><div class="readout" id="labResult" role="status"></div><button id="goal">Jump to one time constant</button><p>Real capacitors can hold hazardous energy after power is removed.</p>`;
-const u=()=>{const t=+$('capTime').value,r=+$('capR').value,c=.001,v=Physics.capacitor(5,r,c,t);$('capTimeValue').textContent=t.toFixed(1)+' s';$('capRValue').textContent=r+' Ω';$('fill').style.width=(v/5*100)+'%';$('meter').setAttribute('aria-valuenow',v.toFixed(3));out(`RC = ${(r*c).toFixed(1)} s. Capacitor voltage = ${v.toFixed(3)} V (${(v/5*100).toFixed(1)}% of supply). Stored energy = ${(.5*c*v*v*1000).toFixed(2)} mJ.`)};$('capTime').oninput=$('capR').oninput=u;$('goal').onclick=()=>{$('capTime').value=+$('capR').value*.001;u()};u()}
-if(name==='phase'){p.innerHTML=`<h3>From one wave to three</h3><p>Normalized instantaneous voltages versus electrical angle. Not a wiring diagram or RMS measurement.</p><div class="controls"><label>Waveforms<select id="mode"><option value="1">Single-phase</option><option value="3">Balanced three-phase</option></select></label>${sl('angle','Electrical angle (°)',0,360,0)}</div><svg id="chart" class="visual" viewBox="0 0 900 260" role="img" aria-label="Normalized AC voltage versus electrical angle"></svg><div class="readout" id="labResult" role="status"></div><p>Phase A is solid, B dashed, C dotted.</p>`;
-const u=()=>{const n=+$('mode').value,a=+$('angle').value,v=Physics.phases(a);$('angleValue').textContent=a+'°';let s='<path d="M45 130H865" stroke="#506682"/>';['#82e8d0','#ffda75','#bfa6ff'].slice(0,n).forEach((c,k)=>{let d='';for(let x=0;x<=800;x+=2)d+=(x?'L':'M')+(45+x)+' '+(130-85*Physics.phases(x/800*360)[k]).toFixed(2)+' ';s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="${['none','12 6','3 6'][k]}"/><text x="${45+k*180}" y="24" fill="${c}" font-size="15">Phase ${'ABC'[k]}</text>`});
-s+=`<path d="M${45+a/360*800} 35V225" stroke="#fff"/><text x="45" y="250" fill="#bdcce0">0°</text><text x="430" y="250" fill="#bdcce0">180°</text><text x="810" y="250" fill="#bdcce0">360°</text>`;$('chart').innerHTML=s;
-out(v.slice(0,n).map((x,k)=>'ABC'[k]+' = '+x.toFixed(3)).join(' · ')+(n===3?' · Sum ≈ '+v.reduce((q,w)=>q+w,0).toFixed(3)+'. Three equal waves, offset by 120°.':'. One phase waveform.'))};$('mode').onchange=$('angle').oninput=u;u()}
-if(name==='plc'){p.innerHTML=`<h3>PLC scan game</h3><p class="challenge">Goal: run the conveyor. Turn an input off after Read and predict when the output changes, then step through.</p><div class="controls"><label><input id="req" type="checkbox"> Run request</label><label><input id="box" type="checkbox"> Box-present sensor</label></div><pre id="rung"></pre><div class="row"><button id="stepBtn"></button><button id="resetBtn">Reset scan</button></div><div id="labResult" class="readout" role="status"></div><p id="plcInfo"></p><p>Simplified AND program. Not a real-time PLC, safety interlock, or energy-isolation device.</p>`;
-let s={stage:0,request:false,box:false,result:false,output:false},last='Ready. No scan has run.';
-const u=()=>{$('rung').textContent=`|--[ REQUEST: ${+s.request} ]--[ BOX: ${+s.box} ]--( RESULT: ${+s.result} )--|\nCaptured inputs shown; live switches may differ.`;$('stepBtn').textContent=['Step: Read inputs','Step: Execute logic','Step: Write output'][s.stage];out(`${last} Conveyor: ${s.output?'RUNNING':'STOPPED'}.`);$('plcInfo').textContent=`Live inputs: request=${+$('req').checked}, box=${+$('box').checked}. Next stage: ${['Read','Execute','Write'][s.stage]}.`};
-$('stepBtn').onclick=()=>{last=['Read complete: live inputs captured.','Execute complete: AND result calculated.','Write complete: output updated.'][s.stage];s=Physics.scan(s,$('req').checked,$('box').checked);u()};$('req').onchange=$('box').onchange=u;$('resetBtn').onclick=()=>{s={stage:0,request:false,box:false,result:false,output:false};last='Scan reset.';u()};u()}
-if(name==='fault'){const cs=[['Virtual lamp is dark. Source is present. Switch is open. Current is zero.',['Open switch breaks the series path','Source must be missing','An LED is storing a program'],0,'The open switch explains zero current in this ideal series circuit.'],['Virtual PLC: request = 1, box = 0. The AND result is 0.',['The PLC must be broken','The box input does not satisfy AND','AND means either input is enough'],1,'AND needs both conditions true.'],['A virtual resistor has 6 V across 300 Ω. A student predicts 2 A.',['The ideal current is 20 mA','The circuit needs three phases','The current is 300 A'],0,'I = V/R = 6/300 = 0.020 A = 20 mA.'],['A virtual machine stops when its normal stop button is pressed. Someone says it is now safe to open the real machine.',['A stopped machine is always isolated','Only the button color matters','A control stop does not establish energy isolation'],2,'Normal control devices do not establish safe isolation. This is not a real-work procedure.']];
-let ix=0,score=0,done=false;p.innerHTML='<h3>Fault detective</h3><p>Pick the diagnosis that explains the evidence in four virtual cases.</p><div id="caseNo" class="eyebrow"></div><p id="caseText" class="challenge"></p><div id="choices" class="answers"></div><div id="labResult" class="readout" role="status"></div><button id="nextCase" disabled>Next case</button>';
-const show=()=>{done=false;const c=cs[ix];$('caseNo').textContent=`CASE ${ix+1} OF ${cs.length}`;$('caseText').textContent=c[0];$('choices').innerHTML=c[1].map((a,i)=>`<button data-fault="${i}">${a}</button>`).join('');$('nextCase').disabled=true;out('Choose the best explanation.')};
-$('choices').onclick=e=>{const b=e.target.closest('[data-fault]');if(!b||done)return;done=true;const c=cs[ix],ok=+b.dataset.fault===c[2];if(ok)score++;out((ok?'Correct. ':'Not quite. ')+c[3]+` Score: ${score}/${ix+1}.`);$('choices').querySelectorAll('button').forEach(x=>x.disabled=true);$('nextCase').disabled=false;$('nextCase').textContent=ix===cs.length-1?'Play again':'Next case'};
-$('nextCase').onclick=()=>{if(ix===cs.length-1){ix=0;score=0}else ix++;show()};show()}
-if(scroll)$('labs').scrollIntoView()}
-[...new Set(LESSONS.map(l=>l.group))].forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;$('topic').appendChild(o)});
-$('labNav').innerHTML=LABS.map(([id,t])=>`<button data-lab="${id}" aria-pressed="false">${t}</button>`).join('');
-for(const a of['kids','adults'])$(a).onclick=()=>{audience=a;view()};
-$('search').oninput=$('topic').onchange=cards;
-$('lessonGrid').onclick=e=>{const b=e.target.closest('[data-lesson]');if(b)open(+b.dataset.lesson)};
-$('prevStep').onclick=()=>{if(step>0)step--;showStep()};$('nextStep').onclick=()=>{if(step<LESSONS[lesson].steps.length-1)step++;showStep()};
-$('continue').onclick=()=>{const i=LESSONS.findIndex(l=>!passed[audience].includes(l.id));open(i<0?0:i)};
-$('closeReader').onclick=()=>{$('reader').hidden=true;$('continue').focus()};
-$('nextLesson').onclick=()=>{if(lesson<LESSONS.length-1)open(lesson+1);else{$('reader').hidden=true;$('learn').scrollIntoView()}};
-$('relatedLab').onclick=()=>{const l=LESSONS[lesson];if(l.lab)lab(l.lab,true)};
-$('labNav').onclick=e=>{const b=e.target.closest('[data-lab]');if(!b)return;lab(b.dataset.lab);const pr=$('labPanel').getBoundingClientRect();if(pr.top>window.innerHeight*.6)$('labPanel').scrollIntoView({block:'start'})};
-$('resetProgress').onclick=()=>{if(confirm('Reset '+audience+' lesson progress and quiz scores saved in this browser?')){passed[audience]=[];scores[audience]={};save();cards();if(!$('reader').hidden)quizIntro()}};
-view();lab('circuit');save();
+Physics.Quiz = Quiz;
+if (typeof module !== 'undefined') module.exports = Physics;
+if (typeof document !== 'undefined') {
+  applyContent(LESSONS);
+  const $ = id => document.getElementById(id);
+  const XL = typeof EXTRA_LABS !== 'undefined' ? EXTRA_LABS : [];
+  const LABS = buildLabList(XL);
+  let audience = 'kids',
+    lesson = 0,
+    step = 0,
+    quiz = null,
+    storageOK = true,
+    passed = { kids: [], adults: [] },
+    scores = { kids: {}, adults: {} };
+  try {
+    const s = JSON.parse(localStorage.getItem('spark-academy-v1'));
+    for (const a of ['kids', 'adults'])
+      if (Array.isArray(s && s[a]))
+        passed[a] = [...new Set(s[a].filter(id => LESSONS.some(l => l.id === id)))];
+  } catch (e) {
+    storageOK = false;
+  }
+  try {
+    const s = JSON.parse(localStorage.getItem('spark-academy-scores-v1'));
+    for (const a of ['kids', 'adults'])
+      if (s && s[a] && typeof s[a] === 'object')
+        for (const id in s[a]) {
+          const v = s[a][id];
+          if (LESSONS.some(l => l.id === id) && Number.isInteger(v) && v >= 0 && v <= 3) scores[a][id] = v;
+        }
+  } catch (e) {
+    storageOK = false;
+  }
+  function save() {
+    try {
+      localStorage.setItem('spark-academy-v1', JSON.stringify(passed));
+      localStorage.setItem('spark-academy-scores-v1', JSON.stringify(scores));
+    } catch (e) {
+      storageOK = false;
+    }
+    $('storageStatus').textContent = storageOK
+      ? 'Progress is saved only in this browser.'
+      : 'Browser storage is unavailable; progress may not persist.';
+  }
+  function cards() {
+    const q = $('search').value.toLowerCase().trim(),
+      t = $('topic').value;
+    const list = LESSONS.filter(
+      l =>
+        (t === 'all' || l.group === t) &&
+        [l.title, l.group, l.kids, l.adult].join(' ').toLowerCase().includes(q)
+    );
+    $('lessonGrid').innerHTML = list
+      .map(l => {
+        const i = LESSONS.indexOf(l),
+          d = passed[audience].includes(l.id);
+        return `<article class="card ${d ? 'done' : ''}"><div class="tag">LESSON ${i + 1} · ${l.group}${d ? ' · PASSED' : ''}</div><h3>${l.title}</h3><p>${(audience === 'kids' ? l.kids : l.adult).split('. ')[0]}.</p><button data-lesson="${i}">Learn how it works →</button></article>`;
+      })
+      .join('');
+    $('noResults').hidden = list.length > 0;
+    const n = passed[audience].length;
+    $('progress').max = LESSONS.length;
+    $('progress').value = n;
+    $('progressText').textContent = n + ' of ' + LESSONS.length + ' lessons passed';
+  }
+  function view() {
+    document.body.dataset.audience = audience;
+    for (const a of ['kids', 'adults']) $(a).setAttribute('aria-pressed', String(a === audience));
+    $('audienceLabel').textContent = audience === 'kids' ? 'Kids discovery zone' : 'Adult learning studio';
+    $('headline').textContent =
+      audience === 'kids' ? 'Big discoveries. Bright ideas.' : 'Understand electricity from the inside out.';
+    $('intro').textContent =
+      audience === 'kids'
+        ? 'Learn how electricity works. Explore circuits, compare electrical waves, and tell a virtual machine what to do.'
+        : 'Build a connected understanding of single-phase power, electronics, three-phase systems, motors, and PLC logic.';
+    cards();
+    if (!$('reader').hidden) open(lesson, false);
+  }
+  function showStep() {
+    const l = LESSONS[lesson];
+    $('stepNumber').textContent = 'Step ' + (step + 1) + ' of ' + l.steps.length;
+    $('stepText').textContent = l.steps[step];
+    $('prevStep').disabled = step === 0;
+    $('nextStep').disabled = step === l.steps.length - 1;
+  }
+  function quizIntro() {
+    const l = LESSONS[lesson],
+      b = scores[audience][l.id];
+    quiz = null;
+    $('question').textContent =
+      'Ready to check your understanding? You will answer 3 questions and need 2 correct to pass.' +
+      (b != null ? ' Your best score: ' + b + '/3.' : '');
+    $('answers').innerHTML = '<button data-start="1">Start quiz</button>';
+    $('feedback').textContent = '';
+  }
+  function open(i, focus = true) {
+    lesson = i;
+    step = 0;
+    const l = LESSONS[i];
+    $('reader').hidden = false;
+    $('readerTag').textContent = l.group + ' · Lesson ' + (i + 1);
+    $('readerTitle').textContent = l.title;
+    $('readerIntro').textContent = audience === 'kids' ? l.kids : l.adult;
+    $('example').textContent = l.example;
+    $('relatedLab').hidden = !l.lab;
+    $('lessonSource').href = l.source;
+    $('lessonSource').textContent = 'Read the reference';
+    $('nextLesson').textContent = i === LESSONS.length - 1 ? 'Back to journey' : 'Next lesson →';
+    quizIntro();
+    showStep();
+    if (focus) {
+      $('reader').scrollIntoView();
+      $('readerTitle').focus({ preventScroll: true });
+    }
+  }
+  function startQuiz() {
+    const l = LESSONS[lesson],
+      others = LESSONS.filter(x => x.id !== l.id && passed[audience].includes(x.id));
+    let items = Quiz.build(l.pool, others.length ? 2 : 3, Math.random);
+    if (others.length) {
+      const o = others[Math.floor(Math.random() * others.length)],
+        r = Quiz.build(o.pool, 1, Math.random)[0];
+      r.from = o.title;
+      items.push(r);
+    }
+    quiz = { items, i: 0, score: 0, done: false };
+    showQ();
+  }
+  function showQ() {
+    const it = quiz.items[quiz.i];
+    quiz.done = false;
+    $('question').textContent =
+      `Question ${quiz.i + 1} of ${quiz.items.length}${it.from ? ' (review from "' + it.from + '")' : ''}: ${it.q}`;
+    $('answers').innerHTML = it.c.map((c, n) => `<button data-answer="${n}">${c}</button>`).join('');
+    $('feedback').textContent = '';
+  }
+  function pick(n) {
+    if (!quiz || quiz.done) return;
+    const it = quiz.items[quiz.i],
+      ok = n === it.a;
+    quiz.done = true;
+    if (ok) quiz.score++;
+    $('answers')
+      .querySelectorAll('[data-answer]')
+      .forEach((b, i) => {
+        b.disabled = true;
+        if (i === it.a) b.textContent = '✓ ' + b.textContent;
+        else if (i === n) b.textContent = '✗ ' + b.textContent;
+      });
+    $('feedback').textContent = (ok ? 'Correct. ' : 'Not quite. ') + it.w;
+    const btn = document.createElement('button');
+    btn.dataset.next = '1';
+    btn.textContent = quiz.i === quiz.items.length - 1 ? 'See result' : 'Next question';
+    $('answers').appendChild(btn);
+    btn.focus();
+  }
+  function finish() {
+    const total = quiz.items.length,
+      ok = quiz.score >= Quiz.need(total),
+      l = LESSONS[lesson],
+      prev = scores[audience][l.id],
+      sc = quiz.score;
+    if (prev == null || sc > prev) scores[audience][l.id] = sc;
+    if (ok && !passed[audience].includes(l.id)) passed[audience].push(l.id);
+    save();
+    cards();
+    quiz = null;
+    $('question').textContent =
+      `You scored ${sc} of ${total}. ` +
+      (ok
+        ? 'Lesson passed!'
+        : `You need ${Quiz.need(total)} to pass. Review the steps above, then try again with new questions.`);
+    $('answers').innerHTML = '<button data-start="1">' + (ok ? 'Practice again' : 'Try again') + '</button>';
+    $('feedback').textContent = '';
+  }
+  $('answers').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.start) startQuiz();
+    else if (b.dataset.answer !== undefined) pick(+b.dataset.answer);
+    else if (b.dataset.next) {
+      if (quiz.i === quiz.items.length - 1) finish();
+      else {
+        quiz.i++;
+        showQ();
+      }
+    }
+  };
+  const sl = (id, t, min, max, v, s = 1) =>
+    `<label for="${id}">${t}: <output id="${id}Value"></output><input id="${id}" type="range" min="${min}" max="${max}" value="${v}" step="${s}"></label>`;
+  const out = t => {
+    $('labResult').textContent = t;
+  };
+  function lab(name, scroll) {
+    document
+      .querySelectorAll('[data-lab]')
+      .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lab === name)));
+    const p = $('labPanel');
+    const xl = XL.find(l => l.id === name);
+    if (xl) {
+      xl.render(p, { $, sl, out, Physics });
+      if (scroll) $('labs').scrollIntoView();
+      return;
+    }
+    const core = typeof CORE_LABS !== 'undefined' && CORE_LABS[name];
+    if (core) core(p, { $, sl, out, Physics });
+    if (scroll) $('labs').scrollIntoView();
+  }
+  [...new Set(LESSONS.map(l => l.group))].forEach(g => {
+    const o = document.createElement('option');
+    o.value = g;
+    o.textContent = g;
+    $('topic').appendChild(o);
+  });
+  $('labNav').innerHTML = LABS.map(
+    ([id, t]) => `<button data-lab="${id}" aria-pressed="false">${t}</button>`
+  ).join('');
+  for (const a of ['kids', 'adults'])
+    $(a).onclick = () => {
+      audience = a;
+      view();
+    };
+  $('search').oninput = $('topic').onchange = cards;
+  $('lessonGrid').onclick = e => {
+    const b = e.target.closest('[data-lesson]');
+    if (b) open(+b.dataset.lesson);
+  };
+  $('prevStep').onclick = () => {
+    if (step > 0) step--;
+    showStep();
+  };
+  $('nextStep').onclick = () => {
+    if (step < LESSONS[lesson].steps.length - 1) step++;
+    showStep();
+  };
+  $('continue').onclick = () => {
+    const i = LESSONS.findIndex(l => !passed[audience].includes(l.id));
+    open(i < 0 ? 0 : i);
+  };
+  $('closeReader').onclick = () => {
+    $('reader').hidden = true;
+    $('continue').focus();
+  };
+  $('nextLesson').onclick = () => {
+    if (lesson < LESSONS.length - 1) open(lesson + 1);
+    else {
+      $('reader').hidden = true;
+      $('learn').scrollIntoView();
+    }
+  };
+  $('relatedLab').onclick = () => {
+    const l = LESSONS[lesson];
+    if (l.lab) lab(l.lab, true);
+  };
+  $('labNav').onclick = e => {
+    const b = e.target.closest('[data-lab]');
+    if (!b) return;
+    lab(b.dataset.lab);
+    const pr = $('labPanel').getBoundingClientRect();
+    if (pr.top > window.innerHeight * 0.6) $('labPanel').scrollIntoView({ block: 'start' });
+  };
+  $('resetProgress').onclick = () => {
+    if (confirm('Reset ' + audience + ' lesson progress and quiz scores saved in this browser?')) {
+      passed[audience] = [];
+      scores[audience] = {};
+      save();
+      cards();
+      if (!$('reader').hidden) quizIntro();
+    }
+  };
+  view();
+  lab('circuit');
+  save();
 }
