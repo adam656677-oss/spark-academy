@@ -2,11 +2,23 @@
 const LAB_GROUPS = [
   [
     'Circuits and electronics',
-    ['circuit', 'meter', 'builder', 'ohm', 'network', 'parallel', 'led', 'capacitor']
+    [
+      'circuit',
+      'meter',
+      'builder',
+      'ohm',
+      'network',
+      'parallel',
+      'battery',
+      'solar',
+      'led',
+      'capacitor',
+      'magnet'
+    ]
   ],
-  ['AC power and motors', ['transformer', 'split', 'phase', 'volts', 'motor']],
-  ['Electrical safety', ['ground']],
-  ['Controls and PLCs', ['plc', 'ladder', 'logic', 'fault']],
+  ['AC power and motors', ['transformer', 'split', 'phase', 'volts', 'pf', 'motor', 'vdrop']],
+  ['Electrical safety', ['ground', 'fuse']],
+  ['Controls and PLCs', ['plc', 'ladder', 'logic', 'counter', 'fault']],
   ['Games', ['game-conduct', 'game-symbols', 'game-safe']]
 ];
 (function () {
