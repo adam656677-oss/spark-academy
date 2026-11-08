@@ -110,4 +110,13 @@ t('README and the page agree with the real counts', () => {
     assert(readme.includes(f), 'README does not list ' + f);
 });
 
+t('The electrician review packet is up to date (run node build-review.cjs after content changes)', () => {
+  const { buildReview } = require('./build-review.cjs');
+  assert.equal(
+    read('review/electrician-review.html'),
+    buildReview(),
+    'review/electrician-review.html is stale'
+  );
+});
+
 console.log(n + ' whole-course test groups passed');
