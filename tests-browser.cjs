@@ -70,9 +70,9 @@ let root;
     watch(page, 'index');
     await page.goto(root + '/index.html');
     const labs = await page.$$eval('[data-lab]', bs => bs.map(b => b.dataset.lab));
-    assert.equal(labs.length, 21);
-    assert.equal(await page.locator('[data-lesson]').count(), 21);
-    pass('Page loads with 21 labs and 21 lessons');
+    assert.equal(labs.length, 28);
+    assert.equal(await page.locator('[data-lesson]').count(), 28);
+    pass('Page loads with 28 labs and 28 lessons');
 
     for (const lab of labs) {
       const before = errors.length;
@@ -106,7 +106,7 @@ let root;
 
     for (const aud of ['kids', 'adults']) {
       await page.click('#' + aud);
-      for (let i = 0; i < 21; i++) {
+      for (let i = 0; i < 28; i++) {
         await page.click(`[data-lesson="${i}"]`);
         for (let s = 0; s < 4; s++) await page.click('#nextStep', { force: true });
         await page.click('[data-start]');
@@ -125,6 +125,16 @@ let root;
         await page.click('#closeReader');
       }
     }
+    await page.click('#kids');
+    await page.click('[data-lab="circuit"]');
+    assert(await page.locator('#labPanel .kid-tip').isVisible(), 'Kids lab tip missing');
+    await page.click('#adults');
+    assert.equal(await page.locator('#labPanel .kid-tip').count(), 0, 'Kids tip shown to Adults');
+    await page.click('[data-lesson="1"]');
+    const adultStep = await page.innerText('#stepText');
+    await page.click('#kids');
+    assert.notEqual(await page.innerText('#stepText'), adultStep, 'Kids view shows the Adults steps');
+    await page.click('#closeReader');
     await page.click('#resetProgress');
     assert.deepEqual(errors, []);
     pass('Every lesson, step-through, quiz and related-lab button works for Kids and Adults');

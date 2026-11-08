@@ -382,6 +382,13 @@ function applyContent(L) {
   for (const l of L) {
     if (l.id in LAB_MAP) l.lab = LAB_MAP[l.id];
     l.pool = [{ q: l.question, c: l.choices, a: l.correct, w: l.why }].concat(POOLS[l.id] || []);
+    // Kids view: its own steps, example and question bank when they exist (kids-content.js, kids-questions.js).
+    const k = typeof KIDS_TEXT !== 'undefined' && KIDS_TEXT[l.id];
+    if (k) {
+      l.kidSteps = k.steps;
+      l.kidExample = k.example;
+    }
+    if (typeof KPOOLS !== 'undefined' && KPOOLS[l.id]) l.kidPool = KPOOLS[l.id];
   }
   return L;
 }

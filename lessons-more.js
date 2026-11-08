@@ -689,7 +689,7 @@ const MORE_LABS = [
         opts = Object.entries(More.cells)
           .map(([k, c]) => `<option value="${k}">${c.name} (${c.v} V, ${c.ah} Ah)</option>`)
           .join('');
-      p.innerHTML = `<h3>Battery pack builder</h3><p class="challenge">Goal: build a pack of about 12 V that runs a 6 W light for at least 4 hours. Predict how many cells you need in series and how many strings in parallel.</p><div class="controls"><label>Cell type<select id="btType">${opts}</select></label>${sl('btS', 'Cells in series', 1, 8, 4)}${sl('btP', 'Strings in parallel', 1, 4, 1)}${sl('btW', 'Load (W)', 1, 40, 6)}</div><svg id="btSvg" class="visual" viewBox="0 0 900 230" role="img" aria-label="Battery cells arranged in series rows and parallel strings"></svg><div class="readout" id="labResult" role="status"></div><p>Ideal model: real capacity falls at high current and in the cold. Never short, crush, or puncture a real battery.</p>`;
+      p.innerHTML = `<h3>Battery pack builder</h3><p class="challenge">Goal: build a pack of about 12 V that runs a 6 W light for at least 4 hours. Predict how many cells you need in series and how many strings in parallel.</p><div class="controls"><label>Cell type<select id="btType">${opts}</select></label>${sl('btS', 'Cells in series', 1, 8, 4)}${sl('btP', 'Strings in parallel', 1, 4, 1)}${sl('btW', 'Load (W)', 1, 40, 6)}</div><svg id="btSvg" class="visual" viewBox="0 0 900 90" role="img" aria-label="Battery cells arranged in series rows and parallel strings"></svg><div class="readout" id="labResult" role="status"></div><p>Ideal model: real capacity falls at high current and in the cold. Never short, crush, or puncture a real battery.</p>`;
       const u = () => {
         const type = $('btType').value,
           s = +$('btS').value,
@@ -706,6 +706,7 @@ const MORE_LABS = [
               y = 25 + j * 50;
             g += `<rect x="${x}" y="${y}" width="80" height="34" rx="6" fill="#10294f" stroke="#ffda75" stroke-width="2"/><rect x="${x + 80}" y="${y + 11}" width="6" height="12" fill="#ffda75"/><text x="${x + 40}" y="${y + 22}" text-anchor="middle" fill="#f2f7ff" font-size="12">${More.cells[type].v} V</text>`;
           }
+        $('btSvg').setAttribute('viewBox', `0 0 900 ${40 + q * 50}`);
         $('btSvg').innerHTML = g;
         const goal = Math.abs(r.v - 12) <= 1 && w === 6 && r.hours >= 4;
         out(
@@ -733,16 +734,25 @@ const MORE_LABS = [
         $('soSunValue').textContent = sun + ' W/m²';
         $('soAngValue').textContent = ang + '°';
         $('soShadeValue').textContent = sh + '%';
-        // The panel faces the sun (upper left) at 0°; it turns away as the angle grows.
-        const rad = ((-45 + 90 + ang) * Math.PI) / 180,
+        // Sun ray from the sun to the panel centre; the panel face is perpendicular to it at 0°.
+        const sx = 90,
+          sy = 60,
           cx = 330,
-          cy = 150;
+          cy = 140,
+          ray = Math.atan2(cy - sy, cx - sx),
+          face = ray + Math.PI / 2 + (ang * Math.PI) / 180,
+          len = 70,
+          nx = Math.cos(face + Math.PI / 2),
+          ny = Math.sin(face + Math.PI / 2);
         $('soSvg').innerHTML =
-          `<circle cx="90" cy="60" r="${18 + sun / 50}" fill="#ffda75" opacity="${0.25 + sun / 1400}"/>` +
-          `<line x1="${cx - 90 * Math.cos(rad)}" y1="${cy - 90 * Math.sin(rad)}" x2="${cx + 90 * Math.cos(rad)}" y2="${cy + 90 * Math.sin(rad)}" stroke="#82e8d0" stroke-width="12"/>` +
+          `<circle cx="${sx}" cy="${sy}" r="${18 + sun / 50}" fill="#ffda75" opacity="${0.25 + sun / 1400}"/>` +
+          `<path d="M${sx} ${sy}L${cx} ${cy}" stroke="#ffda75" stroke-width="2" stroke-dasharray="6 6" opacity="${sun ? 0.8 : 0.2}"/>` +
+          `<line x1="${cx - len * Math.cos(face)}" y1="${cy - len * Math.sin(face)}" x2="${cx + len * Math.cos(face)}" y2="${cy + len * Math.sin(face)}" stroke="#82e8d0" stroke-width="12" stroke-linecap="round"/>` +
+          `<path d="M${cx} ${cy}l${22 * nx} ${22 * ny}" stroke="#cfe0f2" stroke-width="3"/>` +
           (sh
-            ? `<rect x="${cx - 60}" y="40" width="${(120 * sh) / 100}" height="220" fill="#000" opacity=".35"/>`
+            ? `<rect x="${cx - 80}" y="40" width="${(160 * sh) / 100}" height="180" fill="#000" opacity=".4"/>`
             : '') +
+          `<text x="${cx}" y="232" text-anchor="middle" fill="#bdcce0" font-size="13">The short line shows which way the panel faces</text>` +
           `<rect x="560" y="200" width="300" height="20" rx="6" fill="#0b1b30" stroke="#8da2be"/><rect x="560" y="200" width="${(r.ac / 400) * 300}" height="20" rx="6" fill="#82e8d0"/><text x="560" y="190" fill="#cfe0f2" font-size="14">AC output ${r.ac.toFixed(0)} W of 400 W rated</text>`;
         out(
           `DC from the panel: 400 × ${sun}/1000 × cos ${ang}° × ${100 - sh}% = ${r.dc.toFixed(0)} W. After a 96% efficient inverter: ${r.ac.toFixed(0)} W AC. ` +
@@ -782,7 +792,9 @@ const MORE_LABS = [
               ? 'Goal reached!'
               : amps === 0
                 ? 'No current, no magnet.'
-                : 'Try more turns, more current, or an iron core.')
+                : core
+                  ? 'Try more turns or more current.'
+                  : 'Try more turns, more current, or an iron core.')
         );
       };
       $('emN').oninput = $('emI').oninput = u;
@@ -929,8 +941,12 @@ const MORE_LABS = [
         const pre = +$('ctPre').value;
         s.done = s.acc >= pre;
         $('ctPreValue').textContent = pre;
-        $('ctRung').textContent =
-          `|--[ BOX SENSOR ]--------( CTU  PRE ${pre}  ACC ${s.acc} )--|\n|--[ CTU.DN ]------------( PUSHER: ${s.done ? 'ON ' : 'OFF'} )--|\n|--[ RESET ]-------------( RES )------------------|`;
+        const rung = (a, b) => '|--' + a.padEnd(16, '-') + b.padEnd(28, '-') + '--|';
+        $('ctRung').textContent = [
+          rung('[ BOX SENSOR ]', `( CTU  PRE ${pre}  ACC ${s.acc} )`),
+          rung('[ CTU.DN ]', `( PUSHER ${s.done ? 'ON' : 'OFF'} )`),
+          rung('[ RESET ]', '( RES )')
+        ].join('\n');
         out(
           `${msg || ''}Sensor ${sensor ? 'blocked' : 'clear'}. Count ${s.acc} of ${pre}. ${s.done ? 'Done bit ON: carton full, the pusher runs. Press Reset count for the next carton.' : 'Done bit OFF.'} Scans run: ${scans}.`
         );

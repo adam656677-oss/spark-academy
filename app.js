@@ -123,13 +123,23 @@ if (typeof document !== 'undefined') {
         : 'Build a connected understanding of single-phase power, electronics, three-phase systems, motors, and PLC logic.';
     cards();
     if (!$('reader').hidden) open(lesson, false);
+    if (currentLab) lab(currentLab);
   }
+  // The lesson as the current audience sees it: Kids get their own steps, example and questions.
+  const forAudience = l =>
+    audience === 'kids'
+      ? {
+          steps: l.kidSteps || l.steps,
+          example: l.kidExample || l.example,
+          pool: l.kidPool && l.kidPool.length >= 3 ? l.kidPool : l.pool
+        }
+      : { steps: l.steps, example: l.example, pool: l.pool };
   function showStep() {
-    const l = LESSONS[lesson];
-    $('stepNumber').textContent = 'Step ' + (step + 1) + ' of ' + l.steps.length;
-    $('stepText').textContent = l.steps[step];
+    const steps = forAudience(LESSONS[lesson]).steps;
+    $('stepNumber').textContent = 'Step ' + (step + 1) + ' of ' + steps.length;
+    $('stepText').textContent = steps[step];
     $('prevStep').disabled = step === 0;
-    $('nextStep').disabled = step === l.steps.length - 1;
+    $('nextStep').disabled = step === steps.length - 1;
   }
   function quizIntro() {
     const l = LESSONS[lesson],
@@ -149,7 +159,7 @@ if (typeof document !== 'undefined') {
     $('readerTag').textContent = l.group + ' · Lesson ' + (i + 1);
     $('readerTitle').textContent = l.title;
     $('readerIntro').textContent = audience === 'kids' ? l.kids : l.adult;
-    $('example').textContent = l.example;
+    $('example').textContent = forAudience(l).example;
     $('relatedLab').hidden = !l.lab;
     $('lessonSource').href = l.source;
     $('lessonSource').textContent = 'Read the reference';
@@ -164,10 +174,10 @@ if (typeof document !== 'undefined') {
   function startQuiz() {
     const l = LESSONS[lesson],
       others = LESSONS.filter(x => x.id !== l.id && passed[audience].includes(x.id));
-    let items = Quiz.build(l.pool, others.length ? 2 : 3, Math.random);
+    let items = Quiz.build(forAudience(l).pool, others.length ? 2 : 3, Math.random);
     if (others.length) {
       const o = others[Math.floor(Math.random() * others.length)],
-        r = Quiz.build(o.pool, 1, Math.random)[0];
+        r = Quiz.build(forAudience(o).pool, 1, Math.random)[0];
       r.from = o.title;
       items.push(r);
     }
@@ -239,7 +249,18 @@ if (typeof document !== 'undefined') {
   const out = t => {
     $('labResult').textContent = t;
   };
+  let currentLab = null;
+  // In the Kids view, put a one-line tip at the top of the lab (kids-content.js).
+  function kidTip(name) {
+    const tip = audience === 'kids' && typeof KIDS_LAB_TIPS !== 'undefined' && KIDS_LAB_TIPS[name];
+    if (!tip) return;
+    const el = document.createElement('p');
+    el.className = 'kid-tip';
+    el.textContent = '⭐ ' + tip;
+    $('labPanel').prepend(el);
+  }
   function lab(name, scroll) {
+    currentLab = name;
     document
       .querySelectorAll('[data-lab]')
       .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lab === name)));
@@ -247,11 +268,13 @@ if (typeof document !== 'undefined') {
     const xl = XL.find(l => l.id === name);
     if (xl) {
       xl.render(p, { $, sl, out, Physics });
+      kidTip(name);
       if (scroll) $('labs').scrollIntoView();
       return;
     }
     const core = typeof CORE_LABS !== 'undefined' && CORE_LABS[name];
     if (core) core(p, { $, sl, out, Physics });
+    kidTip(name);
     if (scroll) $('labs').scrollIntoView();
   }
   [...new Set(LESSONS.map(l => l.group))].forEach(g => {
@@ -278,7 +301,7 @@ if (typeof document !== 'undefined') {
     showStep();
   };
   $('nextStep').onclick = () => {
-    if (step < LESSONS[lesson].steps.length - 1) step++;
+    if (step < forAudience(LESSONS[lesson]).steps.length - 1) step++;
     showStep();
   };
   $('continue').onclick = () => {

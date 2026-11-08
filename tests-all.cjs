@@ -32,20 +32,20 @@ t('Every script and stylesheet referenced by the two pages exists', () => {
 const ctx = vm.createContext({ console });
 const bundle =
   scripts.map(read).join('\n;\n') +
-  '\napplyContent(LESSONS);\nthis.OUT={LESSONS,EXTRA_LABS,POOLS,LAB_GROUPS,CORE_LABS,labList:buildLabList(EXTRA_LABS)};';
+  '\napplyContent(LESSONS);\nthis.OUT={LESSONS,EXTRA_LABS,POOLS,LAB_GROUPS,KIDS_LAB_TIPS,CORE_LABS,labList:buildLabList(EXTRA_LABS)};';
 vm.runInContext(bundle, ctx);
 const { LESSONS: L, EXTRA_LABS: XL, CORE_LABS } = ctx.OUT;
 
 const labIds = ctx.OUT.labList.map(x => x[0]);
 
-t('21 lessons with unique ids', () => {
-  assert.equal(L.length, 21);
-  assert.equal(new Set(L.map(l => l.id)).size, 21);
+t('28 lessons with unique ids', () => {
+  assert.equal(L.length, 28);
+  assert.equal(new Set(L.map(l => l.id)).size, 28);
 });
 
-t('21 labs with unique ids, and every extra lab can render', () => {
-  assert.equal(labIds.length, 21);
-  assert.equal(new Set(labIds).size, 21);
+t('28 labs with unique ids, and every extra lab can render', () => {
+  assert.equal(labIds.length, 28);
+  assert.equal(new Set(labIds).size, 28);
   XL.forEach(l => {
     assert(l.id && l.title && typeof l.render === 'function', l.id);
   });
@@ -66,9 +66,9 @@ t('Every lesson is complete and its related lab exists (or is deliberately none)
   );
 });
 
-t('Every question bank has at least 4 questions with a valid answer and no repeated choices', () => {
+t('Every Adults question bank has at least 9 questions with a valid answer and no repeated choices', () => {
   for (const l of L) {
-    assert(l.pool.length >= 4, l.id);
+    assert(l.pool.length >= 9, l.id + ' has only ' + l.pool.length + ' questions');
     for (const q of l.pool) {
       assert(q.q && q.w, l.id);
       assert(Number.isInteger(q.a) && q.a >= 0 && q.a < q.c.length, l.id + ': ' + q.q);
@@ -76,6 +76,24 @@ t('Every question bank has at least 4 questions with a valid answer and no repea
     }
     assert.equal(new Set(l.pool.map(q => q.q)).size, l.pool.length, l.id + ' repeats a question');
   }
+});
+
+t('Every lesson has Kids steps, a Kids example and at least 6 valid Kids questions', () => {
+  for (const l of L) {
+    assert.equal((l.kidSteps || []).length, 4, l.id + ' kid steps');
+    assert(l.kidExample, l.id + ' kid example');
+    assert((l.kidPool || []).length >= 6, l.id + ' kid questions');
+    for (const q of l.kidPool) {
+      assert(q.q && q.w && q.c.length === 3, l.id + ': ' + q.q);
+      assert(Number.isInteger(q.a) && q.a >= 0 && q.a < 3, l.id + ': ' + q.q);
+      assert.equal(new Set(q.c).size, 3, l.id + ': ' + q.q);
+    }
+  }
+});
+
+t('Every lab has a Kids tip, and every tip belongs to a real lab', () => {
+  const tips = Object.keys(ctx.OUT.KIDS_LAB_TIPS);
+  assert.deepEqual([...tips].sort(), [...labIds].sort());
 });
 
 t('The lab menu groups in ui-polish.js cover every lab exactly once', () => {
@@ -86,8 +104,8 @@ t('The lab menu groups in ui-polish.js cover every lab exactly once', () => {
 
 t('README and the page agree with the real counts', () => {
   const readme = read('README.md');
-  assert(/21 lessons, 21 virtual labs/.test(readme));
-  assert(html.includes('max="21"'));
+  assert(/28 lessons, 28 virtual labs/.test(readme));
+  assert(html.includes('max="28"'));
   for (const f of fs.readdirSync(__dirname).filter(f => /^tests.*\.cjs$/.test(f)))
     assert(readme.includes(f), 'README does not list ' + f);
 });
