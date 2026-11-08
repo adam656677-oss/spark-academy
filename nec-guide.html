@@ -308,7 +308,7 @@
         and confirm with your local inspector.
       </div>
       <p>
-        Five starter topics are included here. This is not a complete NEC, and it has not been reviewed by a
+        Eight starter topics are included here. This is not a complete NEC, and it has not been reviewed by a
         licensed electrician.
       </p>
       <section class="grid">
@@ -555,6 +555,171 @@
             <b>Check before using:</b> This is a rule of thumb for study, not a wire-sizing method. Real
             conductor selection also involves temperature ratings, conduit fill, ambient temperature,
             terminations, loads, and local rules.
+          </p>
+        </article>
+        <article class="card" id="r5">
+          <div class="ref">NEC 2020 · Article 250.4(A)(5)</div>
+          <h2>A metal path home for faults</h2>
+          <h3>Effective ground-fault current path</h3>
+          <svg
+            class="fig"
+            viewBox="0 0 600 300"
+            role="img"
+            aria-label="Fault current returning to the source on the equipment grounding wire, not through the earth"
+          >
+            <rect
+              x="40"
+              y="90"
+              width="120"
+              height="110"
+              rx="10"
+              fill="#10294f"
+              stroke="#8da2be"
+              stroke-width="3"
+            />
+            <text x="100" y="80" class="dt">Panel and source</text>
+            <rect
+              x="400"
+              y="80"
+              width="160"
+              height="120"
+              rx="12"
+              fill="#2a3447"
+              stroke="#cfe0f2"
+              stroke-width="4"
+            />
+            <text x="480" y="70" class="dt">Metal case</text>
+            <path d="M160 120H420" stroke="#ff9f6a" stroke-width="6" fill="none" />
+            <text x="290" y="110" class="dt">hot wire touches the case</text>
+            <path d="M480 200V235H100V200" stroke="#82e8d0" stroke-width="6" fill="none" />
+            <text x="290" y="255" class="dt">
+              equipment grounding wire: low resistance, breaker trips fast
+            </text>
+            <path
+              d="M540 200v40M520 240h40M527 250h26M534 260h12"
+              stroke="#8da2be"
+              stroke-width="3"
+              fill="none"
+            />
+            <text x="300" y="290" class="dt">
+              The earth (a ground rod) is not the fault path: it has too much resistance
+            </text>
+          </svg>
+          <p class="kids">
+            If a broken wire touches the metal case of a machine, electricity needs an easy metal path back to
+            the panel so the breaker can turn it off fast. The dirt in the ground is not good enough for that
+            job.
+          </p>
+          <p class="adults">
+            Equipment, wiring, and other conductive material likely to become energized must be installed so
+            they form a permanent, low-impedance path back to the source that can safely carry the maximum
+            fault current and lets the overcurrent device operate. The code states that the earth is not
+            considered an effective ground-fault current path: a ground rod alone has far too much resistance
+            to trip a breaker reliably.
+          </p>
+          <p class="caution">
+            <b>Check before using:</b> Grounding and bonding have many detailed rules in Article 250. This
+            card explains the goal, not how to size or install grounding conductors. Try the "Fault path and
+            shock" lab to see the idea.
+          </p>
+        </article>
+        <article class="card" id="r6">
+          <div class="ref">NEC 2020 · Article 406.12</div>
+          <h2>Outlets with built-in shutters</h2>
+          <h3>Tamper-resistant receptacles</h3>
+          <svg
+            class="fig"
+            viewBox="0 0 600 300"
+            role="img"
+            aria-label="A tamper-resistant receptacle whose shutters open only when both plug blades push at once"
+          >
+            <rect
+              x="230"
+              y="45"
+              width="140"
+              height="210"
+              rx="20"
+              fill="#f2f7ff"
+              stroke="#8da2be"
+              stroke-width="3"
+            />
+            <rect x="268" y="90" width="12" height="38" fill="#10294f" />
+            <rect x="268" y="96" width="12" height="10" fill="#ff9f6a" />
+            <rect x="320" y="90" width="12" height="44" fill="#10294f" />
+            <rect x="320" y="96" width="12" height="10" fill="#ff9f6a" />
+            <path d="M287 175a13 13 0 0 1 26 0v14h-26z" fill="#10294f" />
+            <text x="300" y="30" class="t" text-anchor="middle">TR receptacle</text>
+            <text x="480" y="105" class="dt">Orange shutters</text>
+            <text x="480" y="125" class="dt">cover the slots</text>
+            <text x="480" y="200" class="dt">A plug pushes both</text>
+            <text x="480" y="220" class="dt">shutters, so they open</text>
+            <text x="120" y="105" class="dt">One object in</text>
+            <text x="120" y="125" class="dt">one slot does not</text>
+            <text x="120" y="145" class="dt">open them</text>
+            <text x="300" y="290" class="dt" text-anchor="middle">Often marked "TR" on the face</text>
+          </svg>
+          <p class="kids">
+            Many outlets have little doors inside the slots. They only open when a real plug pushes on both
+            doors at the same time, so a key or hairpin cannot get in. Still, never put anything except a plug
+            into an outlet.
+          </p>
+          <p class="adults">
+            Nonlocking 15- and 20-ampere, 125- and 250-volt receptacles in dwelling units (including their
+            garages and accessory buildings), hotel and motel guest rooms, child care facilities, and several
+            other listed occupancies must be listed tamper-resistant. Exceptions include receptacles more than
+            5½ ft above the floor and receptacles that are part of a luminaire or appliance.
+          </p>
+          <p class="caution">
+            <b>Check before using:</b> The list of occupancies and exceptions has changed between editions.
+            Read the edition your area enforces before choosing devices.
+          </p>
+        </article>
+        <article class="card" id="r7">
+          <div class="ref">NEC 2020 · Article 110.3(B)</div>
+          <h2>Follow the instructions</h2>
+          <h3>Installation and use of listed equipment</h3>
+          <svg
+            class="fig"
+            viewBox="0 0 600 300"
+            role="img"
+            aria-label="A listed device with its instructions and listing mark"
+          >
+            <rect
+              x="80"
+              y="70"
+              width="170"
+              height="150"
+              rx="12"
+              fill="#10294f"
+              stroke="#8da2be"
+              stroke-width="3"
+            />
+            <circle cx="165" cy="145" r="36" class="lim" />
+            <text x="165" y="152" class="gt">LISTED</text>
+            <rect x="330" y="60" width="180" height="170" rx="8" fill="#f2f7ff" />
+            <path
+              d="M350 95h140M350 120h140M350 145h120M350 170h140M350 195h90"
+              stroke="#506682"
+              stroke-width="4"
+            />
+            <text x="420" y="50" class="dt" text-anchor="middle">Instructions</text>
+            <text x="300" y="270" class="dt" text-anchor="middle">
+              Wire sizes, torque, mounting, and location limits come from the listing and instructions
+            </text>
+          </svg>
+          <p class="kids">
+            Electrical products come with instructions, and electricians must follow them. A testing lab
+            checked the product, but only when it is used the way the instructions say.
+          </p>
+          <p class="adults">
+            Listed or labeled equipment must be installed and used in accordance with any instructions
+            included in the listing or labeling. Typical examples are conductor material and size limits,
+            terminal torque values, mounting orientation, and wet or dry location ratings. Later editions
+            expanded the wording to include equipment identified for a use.
+          </p>
+          <p class="caution">
+            <b>Check before using:</b> Instructions can be printed, on the label, or online. When in doubt,
+            ask the manufacturer or the inspector.
           </p>
         </article>
       </section>
