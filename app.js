@@ -95,7 +95,7 @@ $('continue').onclick=()=>{const i=LESSONS.findIndex(l=>!passed[audience].includ
 $('closeReader').onclick=()=>{$('reader').hidden=true;$('continue').focus()};
 $('nextLesson').onclick=()=>{if(lesson<LESSONS.length-1)open(lesson+1);else{$('reader').hidden=true;$('learn').scrollIntoView()}};
 $('relatedLab').onclick=()=>{const l=LESSONS[lesson];if(l.lab)lab(l.lab,true)};
-$('labNav').onclick=e=>{const b=e.target.closest('[data-lab]');if(b)lab(b.dataset.lab)};
+$('labNav').onclick=e=>{const b=e.target.closest('[data-lab]');if(!b)return;lab(b.dataset.lab);const pr=$('labPanel').getBoundingClientRect();if(pr.top>window.innerHeight*.6)$('labPanel').scrollIntoView({block:'start'})};
 $('resetProgress').onclick=()=>{if(confirm('Reset '+audience+' lesson progress and quiz scores saved in this browser?')){passed[audience]=[];scores[audience]={};save();cards();if(!$('reader').hidden)quizIntro()}};
 view();lab('circuit');save();
 }
