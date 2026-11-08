@@ -19,13 +19,20 @@ jobs:
       - run: npm test
 
   browser:
-    name: Browser test (Chromium)
+    name: Browser test (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # webkit is the engine behind Safari on Mac, iPhone and iPad
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright axe-core
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test:browser
+        env:
+          BROWSER: ${{ matrix.browser }}

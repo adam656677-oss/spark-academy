@@ -8,10 +8,35 @@
 // To use a Chrome that is already installed, set CHROME_PATH.
 const assert = require('node:assert/strict');
 const path = require('path');
-const { chromium } = require('playwright');
-const root = 'file://' + path.resolve(__dirname);
+const playwright = require('playwright');
+// BROWSER=chromium (default), firefox, or webkit (the engine behind Safari).
+const engine = process.env.BROWSER || 'chromium';
+let axePath = null;
+try {
+  axePath = require.resolve('axe-core/axe.min.js');
+} catch (e) {
+  console.log(
+    'NOTE axe-core is not installed, so the accessibility scan is skipped (npm install --no-save axe-core)'
+  );
+}
+const http = require('http');
+const fs = require('fs');
+// Serve the folder over http on a free local port, like a real web host would.
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const server = http.createServer((req, res) => {
+  const file = path.join(__dirname, decodeURIComponent(req.url.split('?')[0]));
+  if (!file.startsWith(__dirname) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    res.writeHead(404).end();
+    return;
+  }
+  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
+});
+let root;
 
 (async () => {
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  root = 'http://127.0.0.1:' + server.address().port;
   const errors = [];
   const watch = (page, tag) => {
     page.on('pageerror', e => errors.push(`${tag}: ${e.message}`));
@@ -20,9 +45,21 @@ const root = 'file://' + path.resolve(__dirname);
     });
     page.on('dialog', d => d.dismiss());
   };
-  const browser = await chromium.launch(
-    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}
+  const browser = await playwright[engine].launch(
+    engine === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}
   );
+  console.log('Browser: ' + engine);
+  // Accessibility scan (WCAG 2.1 A and AA rules) of the current page; fails on any violation.
+  const a11y = async (page, where) => {
+    if (!axePath) return;
+    await page.addScriptTag({ path: axePath });
+    const v = await page.evaluate(async () =>
+      (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(
+        x => `${x.id} (${x.nodes.length}): ${x.help}`
+      )
+    );
+    assert.deepEqual(v, [], `${where}: accessibility problems`);
+  };
   let n = 0;
   const pass = name => {
     n++;
@@ -60,9 +97,12 @@ const root = 'file://' + path.resolve(__dirname);
       const text = await page.innerText('#labPanel');
       assert(!/NaN|undefined/.test(text), `${lab}: shows NaN or undefined`);
       assert((await page.innerText('#labResult')).trim(), `${lab}: empty result`);
+      await a11y(page, 'lab ' + lab);
       assert.equal(errors.length, before, `${lab}: ${errors.slice(before).join('; ')}`);
     }
-    pass('Every lab renders and survives every control');
+    pass(
+      'Every lab renders, survives every control' + (axePath ? ', and passes the accessibility scan' : '')
+    );
 
     for (const aud of ['kids', 'adults']) {
       await page.click('#' + aud);
@@ -81,6 +121,7 @@ const root = 'file://' + path.resolve(__dirname);
         );
         assert(!/undefined|NaN/.test(await page.innerText('#reader')), `${aud} ${title}: shows undefined`);
         if (await page.isVisible('#relatedLab')) await page.click('#relatedLab');
+        if (i === 0) await a11y(page, aud + ' lesson reader');
         await page.click('#closeReader');
       }
     }
@@ -106,11 +147,13 @@ const root = 'file://' + path.resolve(__dirname);
     for (const b of await nec.locator('button').all()) await b.click();
     assert((await nec.evaluate(() => document.documentElement.scrollWidth)) <= 380);
     assert(await nec.getByText('Which edition?').isVisible());
+    await a11y(nec, 'NEC guide');
     pass('NEC guide loads, switches audience, fits a phone, and shows the edition notice');
 
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
+    server.close();
   }
   console.log(n + ' browser test groups passed');
 })().catch(e => {
