@@ -9,7 +9,11 @@ const read = f => fs.readFileSync(__dirname + '/' + f, 'utf8');
 const html = read('index.html');
 const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
 let n = 0;
-const t = (name, f) => { f(); n++; console.log('PASS ' + name) };
+const t = (name, f) => {
+  f();
+  n++;
+  console.log('PASS ' + name);
+};
 
 t('Every script and stylesheet referenced by the two pages exists', () => {
   assert(scripts.length > 0);
@@ -17,33 +21,34 @@ t('Every script and stylesheet referenced by the two pages exists', () => {
   const nec = read('nec-guide.html');
   refs.push(...[...nec.matchAll(/(?:src|href)="([^"#:]+)"/g)].map(m => m[1]));
   for (const f of new Set(refs)) assert(fs.existsSync(__dirname + '/' + f), 'missing ' + f);
-  assert(/url\(electric-background\.svg\)/.test(read('styles.css')) && fs.existsSync(__dirname + '/electric-background.svg'));
+  assert(
+    /url\(electric-background\.svg\)/.test(read('styles.css')) &&
+      fs.existsSync(__dirname + '/electric-background.svg')
+  );
 });
 
 // Run the scripts in page order (no DOM, so the UI code is skipped), then do
 // what app.js does at start-up: applyContent(LESSONS).
 const ctx = vm.createContext({ console });
-const bundle = scripts.map(read).join('\n;\n') +
-  '\napplyContent(LESSONS);\nthis.OUT={LESSONS,EXTRA_LABS,POOLS};';
+const bundle =
+  scripts.map(read).join('\n;\n') +
+  '\napplyContent(LESSONS);\nthis.OUT={LESSONS,EXTRA_LABS,POOLS,LAB_GROUPS,KIDS_LAB_TIPS,CORE_LABS,labList:buildLabList(EXTRA_LABS)};';
 vm.runInContext(bundle, ctx);
-const { LESSONS: L, EXTRA_LABS: XL } = ctx.OUT;
+const { LESSONS: L, EXTRA_LABS: XL, CORE_LABS } = ctx.OUT;
 
-// Same built-in lab list and insertion rule as app.js.
-const appSrc = read('app.js');
-const builtIn = [...appSrc.match(/const LABS=\[(.*?)\];/)[1].matchAll(/\['([a-z-]+)'/g)].map(m => m[1]);
-const LABS = builtIn.map(id => [id]);
-XL.forEach(l => { const i = LABS.findIndex(x => x[0] === (l.after || 'fault')); assert(i >= 0, 'lab ' + l.id + ' placed after unknown lab ' + l.after); LABS.splice(i + 1, 0, [l.id]) });
-const labIds = LABS.map(x => x[0]);
+const labIds = ctx.OUT.labList.map(x => x[0]);
 
-t('21 lessons with unique ids', () => {
-  assert.equal(L.length, 21);
-  assert.equal(new Set(L.map(l => l.id)).size, 21);
+t('28 lessons with unique ids', () => {
+  assert.equal(L.length, 28);
+  assert.equal(new Set(L.map(l => l.id)).size, 28);
 });
 
-t('21 labs with unique ids, and every extra lab can render', () => {
-  assert.equal(labIds.length, 21);
-  assert.equal(new Set(labIds).size, 21);
-  XL.forEach(l => { assert(l.id && l.title && typeof l.render === 'function', l.id) });
+t('28 labs with unique ids, and every extra lab can render', () => {
+  assert.equal(labIds.length, 28);
+  assert.equal(new Set(labIds).size, 28);
+  XL.forEach(l => {
+    assert(l.id && l.title && typeof l.render === 'function', l.id);
+  });
 });
 
 t('Every lesson is complete and its related lab exists (or is deliberately none)', () => {
@@ -53,12 +58,17 @@ t('Every lesson is complete and its related lab exists (or is deliberately none)
     assert(/^https:\/\//.test(l.source), l.id + ' source');
     assert(l.lab === null || labIds.includes(l.lab), l.id + ' -> ' + l.lab);
   }
-  assert.equal(L.filter(l => !l.lab).map(l => l.id).join(), 'transistor');
+  assert.equal(
+    L.filter(l => !l.lab)
+      .map(l => l.id)
+      .join(),
+    'transistor'
+  );
 });
 
-t('Every question bank has at least 4 questions with a valid answer and no repeated choices', () => {
+t('Every Adults question bank has at least 9 questions with a valid answer and no repeated choices', () => {
   for (const l of L) {
-    assert(l.pool.length >= 4, l.id);
+    assert(l.pool.length >= 9, l.id + ' has only ' + l.pool.length + ' questions');
     for (const q of l.pool) {
       assert(q.q && q.w, l.id);
       assert(Number.isInteger(q.a) && q.a >= 0 && q.a < q.c.length, l.id + ': ' + q.q);
@@ -68,17 +78,47 @@ t('Every question bank has at least 4 questions with a valid answer and no repea
   }
 });
 
+t('Every lesson has Kids steps, a Kids example and at least 6 valid Kids questions', () => {
+  for (const l of L) {
+    assert.equal((l.kidSteps || []).length, 4, l.id + ' kid steps');
+    assert(l.kidExample, l.id + ' kid example');
+    assert((l.kidPool || []).length >= 6, l.id + ' kid questions');
+    for (const q of l.kidPool) {
+      assert(q.q && q.w && q.c.length === 3, l.id + ': ' + q.q);
+      assert(Number.isInteger(q.a) && q.a >= 0 && q.a < 3, l.id + ': ' + q.q);
+      assert.equal(new Set(q.c).size, 3, l.id + ': ' + q.q);
+    }
+  }
+});
+
+t('Every lab has a Kids tip, and every tip belongs to a real lab', () => {
+  const tips = Object.keys(ctx.OUT.KIDS_LAB_TIPS);
+  assert.deepEqual([...tips].sort(), [...labIds].sort());
+});
+
 t('The lab menu groups in ui-polish.js cover every lab exactly once', () => {
-  const src = read('ui-polish.js');
-  const grouped = [...src.match(/const GROUPS=(\[.*?\]\]\]);/)[1].matchAll(/'([a-z-]+)'/g)].map(m => m[1]);
+  const grouped = ctx.OUT.LAB_GROUPS.flatMap(g => [...g[1]]);
+  assert.equal(new Set(grouped).size, grouped.length, 'a lab is in two groups');
   assert.deepEqual([...grouped].sort(), [...labIds].sort());
 });
 
 t('README and the page agree with the real counts', () => {
   const readme = read('README.md');
-  assert(/21 lessons, 21 virtual labs/.test(readme));
-  assert(html.includes('max="21"'));
-  for (const f of fs.readdirSync(__dirname).filter(f => /^tests.*\.cjs$/.test(f))) assert(readme.includes(f), 'README does not list ' + f);
+  assert(/28 lessons, 28 virtual labs/.test(readme));
+  assert(html.includes('max="28"'));
+  for (const f of fs.readdirSync(__dirname).filter(f => /^tests.*\.cjs$/.test(f)))
+    assert(readme.includes(f), 'README does not list ' + f);
+});
+
+t('The electrician review packet is up to date (run node build-review.cjs after content changes)', () => {
+  const { buildReview } = require('./build-review.cjs');
+  // Compare without line endings: Git on Windows may check files out with CRLF.
+  const lf = t => t.replace(/\r\n/g, '\n');
+  assert.equal(
+    lf(read('review/electrician-review.html')),
+    lf(buildReview()),
+    'review/electrician-review.html is stale'
+  );
 });
 
 console.log(n + ' whole-course test groups passed');

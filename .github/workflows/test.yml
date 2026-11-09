@@ -1,13 +1,14 @@
 name: Tests
 
+# Spark Academy is a website for Windows computers, so every check runs on Windows.
 on:
   push:
   pull_request:
 
 jobs:
   logic:
-    name: Logic tests (Node ${{ matrix.node }})
-    runs-on: ubuntu-latest
+    name: Logic tests (Windows, Node ${{ matrix.node }})
+    runs-on: windows-latest
     strategy:
       matrix:
         node: [18, 20, 22]
@@ -19,13 +20,21 @@ jobs:
       - run: npm test
 
   browser:
-    name: Browser test (Chromium)
-    runs-on: ubuntu-latest
+    name: Browser test (Windows, ${{ matrix.browser }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # msedge and chrome use the browsers already installed on the Windows runner.
+        browser: [msedge, chrome, firefox]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright axe-core
+      - if: matrix.browser == 'firefox'
+        run: npx playwright install firefox
       - run: npm run test:browser
+        env:
+          BROWSER: ${{ matrix.browser }}

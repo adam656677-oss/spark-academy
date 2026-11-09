@@ -1,16 +1,227 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Learn how electricity, electronics, single-phase and three-phase systems, and PLCs work through interactive virtual labs."><title>Spark Academy · Electricity for everyone</title><link rel="stylesheet" href="styles.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b2050%22/%3E%3Cpath d=%22M37 6 17 36h13l-4 22 21-31H34z%22 fill=%22%23ffda75%22/%3E%3C/svg%3E"><meta name="theme-color" content="#0b1424"></head>
-<body data-audience="kids"><a class="skip" href="#main">Skip to learning</a>
-<header class="top"><a href="#home" class="brand"><span class="bolt" aria-hidden="true">ϟ</span>Spark Academy</a><nav aria-label="Main"><a href="#learn">Lessons</a><a href="#labs">Game lab</a><a href="nec-guide.html">NEC guide</a><a href="#about">About</a></nav><div class="audience" role="group" aria-label="Choose learning audience"><button id="kids" aria-pressed="true">Kids</button><button id="adults" aria-pressed="false">Adults</button></div></header>
-<main id="main">
-<section class="hero" id="home"><div><div class="eyebrow" id="audienceLabel"></div><h1 id="headline"></h1><p id="intro"></p><div class="row"><a class="button primary" href="#learn">Explore the lessons →</a><a class="button" href="#labs">Play in the lab</a></div></div></section>
-<aside class="safety"><b>Virtual learning only.</b> Never copy these activities on outlets, mains wiring, electrical panels, or real machinery. This course is not electrical-work certification. Kids: if you find damaged electrical equipment, stay away and tell a trusted adult.</aside>
-<section id="learn"><div class="row between"><div><div class="eyebrow">From single-phase to smart machines</div><h2>Your learning journey</h2></div><div><span id="progressText"></span><progress id="progress" value="0" max="21" aria-label="Lessons passed"></progress></div></div>
-<div class="toolbar"><label>Find a lesson<input id="search" type="search" placeholder="Try motors, LEDs, or PLCs"></label><label>Topic<select id="topic"><option value="all">All topics</option></select></label><button id="continue">Continue learning</button></div>
-<div id="lessonGrid" class="grid"></div><p id="noResults" hidden>No lessons match. Try another word or choose All topics.</p></section>
-<section id="reader" class="panel" hidden aria-labelledby="readerTitle"><div class="row between"><span class="eyebrow" id="readerTag"></span><button id="closeReader">Close lesson</button></div><h2 id="readerTitle" tabindex="-1"></h2><p id="readerIntro" class="lead"></p><h3>How it works, step by step</h3><div class="stepper"><b id="stepNumber"></b><p id="stepText" aria-live="polite"></p><div class="row"><button id="prevStep">Previous step</button><button id="nextStep">Next step</button></div></div><h3>See it in an example</h3><p id="example"></p><button id="relatedLab">Try the related lab</button><h3>Check your understanding</h3><p id="question"></p><div id="answers" class="answers"></div><p id="feedback" class="feedback" role="status"></p><div class="row between"><a id="lessonSource" target="_blank" rel="noopener">Read the reference</a><button id="nextLesson">Next lesson →</button></div></section>
-<section id="labs"><div class="eyebrow">Predict it. Try it. Explain it.</div><h2>The discovery lab</h2><div class="labnav" id="labNav" role="group" aria-label="Choose a lab"></div><div class="panel" id="labPanel"></div></section>
-<section class="panel" id="about"><div class="eyebrow">Built for curious minds</div><h2>Learn the reason, not just the answer</h2><p>Kids and Adults share the same concepts with different explanations. Every lesson has a step-through explanation, an example, a three-question quiz drawn from a question bank with shuffled answers, and a related lab when one fits. Passing takes 2 of 3, and later quizzes mix in review questions from lessons you have already passed. Progress and best scores are stored separately for each audience in this browser only. No accounts, ads, analytics, or flashing animations.</p><p>This is an introductory course, not a trade curriculum. The models are simplified and do not cover equipment ratings, fault energy, code compliance, or safe work methods. The PLC lab is not a safety system. The lesson content has not yet been reviewed by a licensed electrician.</p><p id="storageStatus" role="status"></p><button id="resetProgress">Reset this audience's progress</button>
-<details><summary>References</summary><ul><li><a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333" target="_blank" rel="noopener">OSHA: electrical safe-work practices</a></li><li><a href="https://www.osha.gov/electrical/glossary" target="_blank" rel="noopener">OSHA: electrical glossary</a></li><li><a href="https://www.allaboutcircuits.com/textbook/direct-current/" target="_blank" rel="noopener">All About Circuits: DC textbook</a></li><li><a href="https://www.allaboutcircuits.com/technical-articles/ladder-logic-programmable-logic-controller/" target="_blank" rel="noopener">All About Circuits: PLC ladder logic</a></li></ul></details></section>
-</main><footer><span>Spark Academy · Educational simulations only · v2.2</span></footer>
-<noscript>This site needs JavaScript enabled.</noscript><script src="curriculum.js"></script><script src="questions.js"></script><script src="content-power.js"></script><script src="lab-ladder.js"></script><script src="lab-motor.js"></script><script src="lab-builder.js"></script><script src="lab-games.js"></script><script src="lab-transformer.js"></script><script src="lab-ground.js"></script><script src="lab-meter.js"></script><script src="lab-advanced.js"></script><script src="app.js"></script><script src="ui-polish.js"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Learn how electricity, electronics, single-phase and three-phase systems, and PLCs work through interactive virtual labs."
+    />
+    <title>Spark Academy · Electricity for everyone</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b2050%22/%3E%3Cpath d=%22M37 6 17 36h13l-4 22 21-31H34z%22 fill=%22%23ffda75%22/%3E%3C/svg%3E"
+    />
+    <meta name="theme-color" content="#0b1424" />
+  </head>
+  <body data-audience="none">
+    <a class="skip" href="#main">Skip to learning</a>
+    <section id="welcome" aria-labelledby="welcomeTitle">
+      <div class="welcome-brand"><span class="bolt" aria-hidden="true">ϟ</span>Spark Academy</div>
+      <h1 id="welcomeTitle">Who is learning today?</h1>
+      <p class="welcome-lead">Pick your side to start. Each side has its own lessons, quizzes and labs.</p>
+      <div class="doors">
+        <button class="door door-kids" id="pickKids">
+          <span class="door-icon" aria-hidden="true">⚡</span>
+          <span class="door-title">Kids</span>
+          <span class="door-text">Games, pretend labs and simple words for younger learners.</span>
+          <span class="door-go">Start ▶</span>
+        </button>
+        <button class="door door-adults" id="pickAdults">
+          <span class="door-icon" aria-hidden="true">ϟ</span>
+          <span class="door-title">Adults</span>
+          <span class="door-text">Formulas, three-phase power, motors and PLCs, with worked examples.</span>
+          <span class="door-go">Start ▶</span>
+        </button>
+      </div>
+      <p class="welcome-note">
+        <b>Virtual learning only.</b> Everything here is a simulation. Never try these activities on real
+        outlets, wiring, panels or machines.
+      </p>
+    </section>
+    <header class="top">
+      <a href="#home" class="brand"><span class="bolt" aria-hidden="true">ϟ</span>Spark Academy</a>
+      <nav aria-label="Main">
+        <a href="#learn">Lessons</a><a href="#labs">Game lab</a><a href="nec-guide.html">NEC guide</a
+        ><a href="#about">About</a>
+      </nav>
+      <span class="side-badge" id="sideBadge"></span>
+    </header>
+    <main id="main">
+      <section class="hero" id="home">
+        <div>
+          <div class="eyebrow" id="audienceLabel"></div>
+          <h1 id="headline" tabindex="-1"></h1>
+          <p id="intro"></p>
+          <div class="row">
+            <a class="button primary" href="#learn">Explore the lessons →</a
+            ><a class="button" href="#labs">Play in the lab</a>
+          </div>
+        </div>
+      </section>
+      <aside class="safety">
+        <b>Virtual learning only.</b> Never copy these activities on outlets, mains wiring, electrical panels,
+        or real machinery. This course is not electrical-work certification. Kids: if you find damaged
+        electrical equipment, stay away and tell a trusted adult.
+      </aside>
+      <section id="learn">
+        <div class="row between">
+          <div>
+            <div class="eyebrow">From single-phase to smart machines</div>
+            <h2>Your learning journey</h2>
+          </div>
+          <div>
+            <span id="progressText"></span
+            ><progress id="progress" value="0" max="28" aria-label="Lessons passed"></progress>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label
+            >Find a lesson<input id="search" type="search" placeholder="Try motors, LEDs, or PLCs" /></label
+          ><label
+            >Topic<select id="topic">
+              <option value="all">All topics</option>
+            </select></label
+          ><button id="continue">Continue learning</button>
+        </div>
+        <div id="lessonGrid" class="grid"></div>
+        <p id="noResults" hidden>No lessons match. Try another word or choose All topics.</p>
+      </section>
+      <section id="reader" class="panel" hidden aria-labelledby="readerTitle">
+        <div class="row between">
+          <span class="eyebrow" id="readerTag"></span><button id="closeReader">Close lesson</button>
+        </div>
+        <h2 id="readerTitle" tabindex="-1"></h2>
+        <p id="readerIntro" class="lead"></p>
+        <h3>How it works, step by step</h3>
+        <div class="stepper">
+          <b id="stepNumber"></b>
+          <p id="stepText" aria-live="polite"></p>
+          <div class="row">
+            <button id="prevStep">Previous step</button><button id="nextStep">Next step</button>
+          </div>
+        </div>
+        <h3>See it in an example</h3>
+        <p id="example"></p>
+        <button id="relatedLab">Try the related lab</button>
+        <h3>Check your understanding</h3>
+        <p id="question"></p>
+        <div id="answers" class="answers"></div>
+        <p id="feedback" class="feedback" role="status"></p>
+        <div class="row between">
+          <a id="lessonSource" target="_blank" rel="noopener">Read the reference</a
+          ><button id="nextLesson">Next lesson →</button>
+        </div>
+      </section>
+      <section id="labs">
+        <div class="eyebrow">Predict it. Try it. Explain it.</div>
+        <h2>The discovery lab</h2>
+        <div class="labnav" id="labNav" role="group" aria-label="Choose a lab"></div>
+        <div class="panel" id="labPanel"></div>
+      </section>
+      <section class="panel" id="about">
+        <div class="eyebrow">Built for curious minds</div>
+        <h2>Learn the reason, not just the answer</h2>
+        <p>
+          Kids and Adults share the same concepts with different explanations. Every lesson has a step-through
+          explanation, an example, a three-question quiz drawn from a question bank with shuffled answers, and
+          a related lab when one fits. Passing takes 2 of 3, and later quizzes mix in review questions from
+          lessons you have already passed. Progress and best scores are stored separately for each audience in
+          this browser only. No accounts, ads, analytics, or flashing animations.
+        </p>
+        <p>
+          This is an introductory course, not a trade curriculum. The models are simplified and do not cover
+          equipment ratings, fault energy, code compliance, or safe work methods. The PLC lab is not a safety
+          system. The lesson content has not yet been reviewed by a licensed electrician.
+        </p>
+        <p id="storageStatus" role="status"></p>
+        <button id="resetProgress">Reset this side's progress</button>
+        <h3>Your progress</h3>
+        <p>
+          Save your progress to a file to move it to another device, or print a certificate or progress
+          report.
+        </p>
+        <div class="row">
+          <button id="downloadProgress">Download progress file</button>
+          <label class="button" for="loadProgress">Load progress file</label>
+          <input id="loadProgress" type="file" accept=".json,application/json" class="visually-hidden" />
+        </div>
+        <label for="certName"
+          >Name for the certificate<input id="certName" type="text" maxlength="60" autocomplete="name"
+        /></label>
+        <div class="row"><button id="printCertificate">Print certificate</button></div>
+        <p id="progressNote" role="status"></p>
+        <details>
+          <summary>References</summary>
+          <ul>
+            <li>
+              <a
+                href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333"
+                target="_blank"
+                rel="noopener"
+                >OSHA: electrical safe-work practices</a
+              >
+            </li>
+            <li>
+              <a href="https://www.osha.gov/electrical/glossary" target="_blank" rel="noopener"
+                >OSHA: electrical glossary</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://www.allaboutcircuits.com/textbook/direct-current/"
+                target="_blank"
+                rel="noopener"
+                >All About Circuits: DC textbook</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://www.allaboutcircuits.com/technical-articles/ladder-logic-programmable-logic-controller/"
+                target="_blank"
+                rel="noopener"
+                >All About Circuits: PLC ladder logic</a
+              >
+            </li>
+          </ul>
+        </details>
+      </section>
+    </main>
+    <section id="certificate" aria-hidden="true">
+      <div class="cert-bolt" aria-hidden="true">ϟ</div>
+      <h2 id="certTitle"></h2>
+      <p class="cert-small">This is to certify that</p>
+      <p id="certName2" class="cert-name"></p>
+      <p id="certText"></p>
+      <ul id="certList"></ul>
+      <p class="cert-small">
+        Spark Academy is an introductory learning aid, not an electrical qualification.
+        <span id="certDate"></span>
+      </p>
+    </section>
+    <footer>
+      <span>Spark Academy · Educational simulations only · v3.0</span>
+      <button id="changeSide" class="linklike">Change side (Kids or Adults)</button>
+    </footer>
+    <noscript>This site needs JavaScript enabled.</noscript>
+    <script src="curriculum.js"></script>
+    <script src="questions.js"></script>
+    <script src="content-power.js"></script>
+    <script src="lab-ladder.js"></script>
+    <script src="lab-motor.js"></script>
+    <script src="lab-builder.js"></script>
+    <script src="lab-games.js"></script>
+    <script src="lab-transformer.js"></script>
+    <script src="lab-ground.js"></script>
+    <script src="lab-meter.js"></script>
+    <script src="lab-advanced.js"></script>
+    <script src="lessons-more.js"></script>
+    <script src="more-questions.js"></script>
+    <script src="kids-content.js"></script>
+    <script src="kids-questions.js"></script>
+    <script src="lab-core.js"></script>
+    <script src="app.js"></script>
+    <script src="ui-polish.js"></script>
+  </body>
+</html>
