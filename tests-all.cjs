@@ -112,9 +112,11 @@ t('README and the page agree with the real counts', () => {
 
 t('The electrician review packet is up to date (run node build-review.cjs after content changes)', () => {
   const { buildReview } = require('./build-review.cjs');
+  // Compare without line endings: Git on Windows may check files out with CRLF.
+  const lf = t => t.replace(/\r\n/g, '\n');
   assert.equal(
-    read('review/electrician-review.html'),
-    buildReview(),
+    lf(read('review/electrician-review.html')),
+    lf(buildReview()),
     'review/electrician-review.html is stale'
   );
 });
