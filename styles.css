@@ -508,3 +508,136 @@ label.button:focus-within {
     font-size: 12px;
   }
 }
+
+/* ---- Start screen: choose Kids or Adults ---- */
+body[data-audience='none'] > header,
+body[data-audience='none'] > main,
+body[data-audience='none'] > footer,
+body[data-audience='none'] > .skip {
+  display: none;
+}
+body:not([data-audience='none']) #welcome {
+  display: none;
+}
+body[data-audience='none'] {
+  background:
+    radial-gradient(ellipse at 20% 20%, #1b4f9a55, transparent 55%),
+    radial-gradient(ellipse at 85% 70%, #12786a55, transparent 60%), var(--bg);
+  min-height: 100vh;
+}
+#welcome {
+  max-width: 1000px;
+  margin: auto;
+  padding: 48px 24px;
+  text-align: center;
+}
+.welcome-brand {
+  font-size: 26px;
+  font-weight: 850;
+}
+.welcome-brand .bolt {
+  color: #ffda75;
+}
+#welcome h1 {
+  margin: 18px auto 8px;
+}
+.welcome-lead {
+  font-size: 19px;
+}
+.doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin: 36px 0;
+}
+.door {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 36px 24px;
+  border-radius: 28px;
+  border: 3px solid transparent;
+  text-align: center;
+  font-weight: 600;
+  transition: transform 0.15s;
+}
+.door:hover,
+.door:focus-visible {
+  transform: translateY(-4px);
+}
+.door-kids {
+  background: linear-gradient(160deg, #1d4fa8, #0b2050);
+  border-color: #ffda75;
+  color: #fff;
+}
+.door-adults {
+  background: linear-gradient(160deg, #1d3550, #0b1424);
+  border-color: #82e8d0;
+  color: #fff;
+}
+.door-icon {
+  font-size: 54px;
+  line-height: 1;
+}
+.door-kids .door-icon {
+  color: #ffda75;
+}
+.door-adults .door-icon {
+  color: #82e8d0;
+}
+.door-title {
+  font-size: 40px;
+  font-weight: 850;
+}
+.door-text {
+  color: #dbe6f5;
+  max-width: 320px;
+}
+.door-go {
+  margin-top: 8px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-weight: 800;
+  color: #122139;
+}
+.door-kids .door-go {
+  background: #ffda75;
+}
+.door-adults .door-go {
+  background: #82e8d0;
+}
+.welcome-note {
+  font-size: 14px;
+  color: #f2dfb7;
+}
+.side-badge {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.linklike {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  padding: 4px 0;
+  margin-left: 16px;
+  font-weight: 600;
+}
+/* Kids side: a little bigger and friendlier */
+body[data-audience='kids'] {
+  font-size: 17px;
+}
+body[data-audience='kids'] button,
+body[data-audience='kids'] .button {
+  border-radius: 16px;
+}
+@media (max-width: 760px) {
+  .doors {
+    grid-template-columns: 1fr;
+  }
+}

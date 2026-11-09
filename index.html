@@ -15,24 +15,44 @@
     />
     <meta name="theme-color" content="#0b1424" />
   </head>
-  <body data-audience="kids">
+  <body data-audience="none">
     <a class="skip" href="#main">Skip to learning</a>
+    <section id="welcome" aria-labelledby="welcomeTitle">
+      <div class="welcome-brand"><span class="bolt" aria-hidden="true">ϟ</span>Spark Academy</div>
+      <h1 id="welcomeTitle">Who is learning today?</h1>
+      <p class="welcome-lead">Pick your side to start. Each side has its own lessons, quizzes and labs.</p>
+      <div class="doors">
+        <button class="door door-kids" id="pickKids">
+          <span class="door-icon" aria-hidden="true">⚡</span>
+          <span class="door-title">Kids</span>
+          <span class="door-text">Games, pretend labs and simple words for younger learners.</span>
+          <span class="door-go">Start ▶</span>
+        </button>
+        <button class="door door-adults" id="pickAdults">
+          <span class="door-icon" aria-hidden="true">ϟ</span>
+          <span class="door-title">Adults</span>
+          <span class="door-text">Formulas, three-phase power, motors and PLCs, with worked examples.</span>
+          <span class="door-go">Start ▶</span>
+        </button>
+      </div>
+      <p class="welcome-note">
+        <b>Virtual learning only.</b> Everything here is a simulation. Never try these activities on real
+        outlets, wiring, panels or machines.
+      </p>
+    </section>
     <header class="top">
       <a href="#home" class="brand"><span class="bolt" aria-hidden="true">ϟ</span>Spark Academy</a>
       <nav aria-label="Main">
         <a href="#learn">Lessons</a><a href="#labs">Game lab</a><a href="nec-guide.html">NEC guide</a
         ><a href="#about">About</a>
       </nav>
-      <div class="audience" role="group" aria-label="Choose learning audience">
-        <button id="kids" aria-pressed="true">Kids</button
-        ><button id="adults" aria-pressed="false">Adults</button>
-      </div>
+      <span class="side-badge" id="sideBadge"></span>
     </header>
     <main id="main">
       <section class="hero" id="home">
         <div>
           <div class="eyebrow" id="audienceLabel"></div>
-          <h1 id="headline"></h1>
+          <h1 id="headline" tabindex="-1"></h1>
           <p id="intro"></p>
           <div class="row">
             <a class="button primary" href="#learn">Explore the lessons →</a
@@ -116,7 +136,7 @@
           system. The lesson content has not yet been reviewed by a licensed electrician.
         </p>
         <p id="storageStatus" role="status"></p>
-        <button id="resetProgress">Reset this audience's progress</button>
+        <button id="resetProgress">Reset this side's progress</button>
         <h3>Your progress</h3>
         <p>
           Save your progress to a file to move it to another device, or print a certificate or progress
@@ -180,7 +200,10 @@
         <span id="certDate"></span>
       </p>
     </section>
-    <footer><span>Spark Academy · Educational simulations only · v3.0</span></footer>
+    <footer>
+      <span>Spark Academy · Educational simulations only · v3.0</span>
+      <button id="changeSide" class="linklike">Change side (Kids or Adults)</button>
+    </footer>
     <noscript>This site needs JavaScript enabled.</noscript>
     <script src="curriculum.js"></script>
     <script src="questions.js"></script>

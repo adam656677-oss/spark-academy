@@ -1,15 +1,19 @@
-// Opens the real pages in headless Chromium and clicks through everything:
-// every lab and its controls, every lesson and quiz in both audiences, phone
-// width, and the NEC guide. Fails on any JavaScript error, blank result,
-// "NaN"/"undefined" on screen, or sideways scrolling on a phone.
+// Opens the real pages in a browser and clicks through everything: the Kids/Adults
+// start screen, every lab and its controls, every lesson and quiz on both sides, the
+// progress tools, a narrow window, and the NEC guide. Fails on any JavaScript error,
+// blank result, "NaN"/"undefined" on screen, sideways scrolling, or accessibility problem.
 //
-// Needs Playwright:  npm install --no-save playwright && npx playwright install chromium
-// Then:              npm run test:browser
-// To use a Chrome that is already installed, set CHROME_PATH.
+// Spark Academy targets Windows computers. CI runs this on Windows in Microsoft Edge,
+// Google Chrome and Firefox.
+//
+// Needs Playwright and axe-core:  npm install --no-save playwright axe-core
+// Then:  npm run test:browser
+// BROWSER=msedge or BROWSER=chrome uses the installed Edge or Chrome; BROWSER=firefox
+// or BROWSER=chromium uses Playwright's own copy (npx playwright install firefox).
+// CHROME_PATH points BROWSER=chromium at a specific Chrome executable.
 const assert = require('node:assert/strict');
 const path = require('path');
 const playwright = require('playwright');
-// BROWSER=chromium (default), firefox, or webkit (the engine behind Safari).
 const engine = process.env.BROWSER || 'chromium';
 let axePath = null;
 try {
@@ -46,9 +50,12 @@ let root;
     // Dialogs are dismissed unless a step asks to accept the next one.
     page.on('dialog', d => (page.acceptNext ? ((page.acceptNext = false), d.accept()) : d.dismiss()));
   };
-  const browser = await playwright[engine].launch(
-    engine === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}
-  );
+  const browser =
+    engine === 'msedge' || engine === 'chrome'
+      ? await playwright.chromium.launch({ channel: engine })
+      : await playwright[engine].launch(
+          engine === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}
+        );
   console.log('Browser: ' + engine);
   // Accessibility scan (WCAG 2.1 A and AA rules) of the current page; fails on any violation.
   const a11y = async (page, where) => {
@@ -70,6 +77,21 @@ let root;
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     watch(page, 'index');
     await page.goto(root + '/index.html');
+    // Start screen: only the two doors show until a side is chosen.
+    assert(await page.locator('#welcome').isVisible(), 'start screen not shown');
+    assert(!(await page.locator('main').isVisible()), 'site visible before a side is chosen');
+    await a11y(page, 'start screen');
+    const side = async a => {
+      if ((await page.evaluate(() => document.body.dataset.audience)) !== 'none')
+        await page.click('#changeSide');
+      await page.click(a === 'kids' ? '#pickKids' : '#pickAdults');
+      assert.equal(await page.evaluate(() => document.body.dataset.audience), a);
+    };
+    await side('kids');
+    assert.equal(await page.innerText('#sideBadge'), 'Kids side');
+    await page.reload();
+    assert.equal(await page.evaluate(() => document.body.dataset.audience), 'kids', 'side not remembered');
+    pass('Start screen shows two doors, opens the chosen side, and remembers it');
     const labs = await page.$$eval('[data-lab]', bs => bs.map(b => b.dataset.lab));
     assert.equal(labs.length, 28);
     assert.equal(await page.locator('[data-lesson]').count(), 28);
@@ -106,7 +128,7 @@ let root;
     );
 
     for (const aud of ['kids', 'adults']) {
-      await page.click('#' + aud);
+      await side(aud);
       for (let i = 0; i < 28; i++) {
         await page.click(`[data-lesson="${i}"]`);
         for (let s = 0; s < 4; s++) await page.click('#nextStep', { force: true });
@@ -126,15 +148,15 @@ let root;
         await page.click('#closeReader');
       }
     }
-    await page.click('#kids');
+    await side('kids');
     await page.click('[data-lab="circuit"]');
     assert(await page.locator('#labPanel .kid-tip').isVisible(), 'Kids lab tip missing');
-    await page.click('#adults');
+    await page.click('[data-lesson="1"]');
+    const kidStep = await page.innerText('#stepText');
+    await side('adults');
     assert.equal(await page.locator('#labPanel .kid-tip').count(), 0, 'Kids tip shown to Adults');
     await page.click('[data-lesson="1"]');
-    const adultStep = await page.innerText('#stepText');
-    await page.click('#kids');
-    assert.notEqual(await page.innerText('#stepText'), adultStep, 'Kids view shows the Adults steps');
+    assert.notEqual(await page.innerText('#stepText'), kidStep, 'Adults side shows the Kids steps');
     await page.click('#closeReader');
     // Progress: download a file, load it back, and fill in the certificate.
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#downloadProgress')]);
@@ -156,26 +178,37 @@ let root;
     assert.deepEqual(errors, []);
     pass('Every lesson, step-through, quiz and related-lab button works for Kids and Adults');
 
-    const phone = await browser.newPage({ viewport: { width: 375, height: 800 } });
-    watch(phone, 'phone');
-    await phone.goto(root + '/index.html');
+    // A narrow window, as when the browser is snapped to half of a small laptop screen.
+    const narrow = await browser.newPage({ viewport: { width: 640, height: 700 } });
+    watch(narrow, 'narrow');
+    await narrow.goto(root + '/index.html');
+    await narrow.click('#pickAdults');
     for (const lab of labs) {
-      await phone.click(`[data-lab="${lab}"]`);
-      const w = await phone.evaluate(() => document.documentElement.scrollWidth);
-      assert(w <= 380, `${lab} is ${w}px wide on a 375px phone`);
-      const top = await phone.evaluate(() => document.getElementById('labPanel').getBoundingClientRect().top);
-      assert(top < 800 * 0.6, `${lab}: lab panel not brought into view on a phone`);
+      await narrow.click(`[data-lab="${lab}"]`);
+      const w = await narrow.evaluate(() => document.documentElement.scrollWidth);
+      assert(w <= 645, `${lab} is ${w}px wide in a 640px window`);
+      const top = await narrow.evaluate(
+        () => document.getElementById('labPanel').getBoundingClientRect().top
+      );
+      assert(top < 700 * 0.6, `${lab}: lab panel not brought into view in a narrow window`);
     }
-    pass('No sideways scrolling on a phone, and choosing a lab brings it into view');
+    pass('No sideways scrolling in a narrow window, and choosing a lab brings it into view');
 
-    const nec = await browser.newPage({ viewport: { width: 375, height: 800 } });
+    const nec = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     watch(nec, 'nec');
     await nec.goto(root + '/nec-guide.html');
-    for (const b of await nec.locator('button').all()) await b.click();
-    assert((await nec.evaluate(() => document.documentElement.scrollWidth)) <= 380);
+    assert.equal(await nec.innerText('#sideBadge'), 'Kids side', 'NEC guide should default to Kids');
+    await nec.evaluate(() => localStorage.setItem('spark-academy-side', 'adults'));
+    await nec.reload();
+    assert.equal(await nec.innerText('#sideBadge'), 'Adults side', 'NEC guide ignores the chosen side');
+    assert(await nec.locator('p.adults').first().isVisible());
+    await nec.evaluate(() => localStorage.setItem('spark-academy-side', 'kids'));
+    await nec.reload();
+    assert.equal(await nec.innerText('#sideBadge'), 'Kids side');
+    assert(await nec.locator('p.kids').first().isVisible());
     assert(await nec.getByText('Which edition?').isVisible());
     await a11y(nec, 'NEC guide');
-    pass('NEC guide loads, switches audience, fits a phone, and shows the edition notice');
+    pass('NEC guide follows the chosen side and shows the edition notice');
 
     assert.deepEqual(errors, []);
   } finally {

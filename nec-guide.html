@@ -270,6 +270,14 @@
       .col text {
         text-anchor: middle;
       }
+      .side-badge {
+        border: 1px solid #82e8d0;
+        color: #82e8d0;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 14px;
+        font-weight: 700;
+      }
     </style>
   </head>
   <body class="kids">
@@ -278,10 +286,7 @@
         <a href="index.html">← Spark Academy</a>
         <h1>NEC 2020 Visual Guide</h1>
       </div>
-      <div role="group" aria-label="Choose audience">
-        <button id="kids" aria-pressed="true">Kids</button>
-        <button id="adults" aria-pressed="false">Adults</button>
-      </div>
+      <span id="sideBadge" class="side-badge">Kids side</span>
     </header>
     <main>
       <div class="notice">
@@ -725,15 +730,14 @@
       </section>
     </main>
     <script>
-      const k = document.getElementById('kids'),
-        a = document.getElementById('adults');
-      function set(x) {
-        document.body.classList.toggle('kids', x);
-        k.setAttribute('aria-pressed', x);
-        a.setAttribute('aria-pressed', !x);
-      }
-      k.onclick = () => set(true);
-      a.onclick = () => set(false);
+      // Show the Kids or Adults explanations to match the side chosen on the start screen.
+      // If no side was chosen (the guide was opened directly), the Kids view is shown.
+      let side = 'kids';
+      try {
+        if (localStorage.getItem('spark-academy-side') === 'adults') side = 'adults';
+      } catch (e) {}
+      document.body.classList.toggle('kids', side === 'kids');
+      document.getElementById('sideBadge').textContent = side === 'kids' ? 'Kids side' : 'Adults side';
     </script>
   </body>
 </html>

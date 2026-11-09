@@ -1,16 +1,18 @@
 # Spark Academy
 
-An interactive, browser-based course on electricity, electronics, single-phase and three-phase power, motors, and PLC logic. It has a Kids view and an Adults view, 28 lessons, 28 virtual labs and games, and a separate NEC 2020 visual guide with eight topics.
+An interactive website for Windows computers that teaches electricity, electronics, single-phase and three-phase power, motors, and PLC logic. It has a Kids side and an Adults side, 28 lessons, 28 virtual labs and games, and a separate NEC 2020 visual guide with eight topics.
 
 **This is a learning aid, not a qualification.** All labs are simulations. Nothing here replaces training, supervision, or the adopted electrical code. The lesson content and the NEC guide have not yet been reviewed by a licensed electrician; a ready-to-sign review packet is in `review/electrician-review.html`.
 
 ## Run it
 
-Open `index.html` in a modern browser. There is no build step, server, account, or external dependency. Progress is stored only in the browser (`localStorage`). Learners can download their progress to a file, load it in another browser, and print a certificate or progress report from the About section.
+Open `index.html` in Microsoft Edge, Chrome or Firefox on Windows, or host the folder on any web server. There is no build step, server, account, or external dependency. Progress is stored only in the browser (`localStorage`). Learners can download their progress to a file, load it in another browser, and print a certificate or progress report from the About section.
 
 ## Kids and Adults
 
-Both views cover the same 28 lessons. The Kids view has its own plain-language steps, examples and question bank for every lesson (six questions each), and a short tip above every lab. The Adults view has nine or more questions per lesson. Quizzes draw three questions from the bank, shuffle the answers, and mix in review questions from lessons already passed.
+The first page asks who is learning, with one big button for Kids and one for Adults. The chosen side is remembered in that browser, and there is no switch inside the site, so kids stay on the Kids side; a small "Change side" link at the bottom of the page goes back to the start screen. The NEC guide follows the chosen side.
+
+Both sides cover the same 28 lessons. The Kids side has its own plain-language steps, examples and question bank for every lesson (six questions each), and a short tip above every lab. The Adults side has nine or more questions per lesson. Quizzes draw three questions from the bank, shuffle the answers, and mix in review questions from lessons already passed.
 
 ## Files
 
@@ -37,7 +39,7 @@ Both views cover the same 28 lessons. The Kids view has its own plain-language s
 | `tests-all.cjs` | Whole-course check: loads every script in page order and checks counts, ids, lesson-to-lab links, Kids coverage, menu groups, question banks, and that the review packet is current |
 | `tests-browser.cjs` | Opens the pages in a real browser, clicks through every lab, lesson, quiz and progress tool, and runs an accessibility scan |
 | `run-tests.cjs`, `package.json` | Test runner (`npm test`) |
-| `.github/workflows/test.yml` | Runs the logic tests on Node 18, 20 and 22, and the browser test in Chromium, Firefox and WebKit, on every push |
+| `.github/workflows/test.yml` | On every push, runs on Windows: the logic tests on Node 18, 20 and 22, and the browser test in Microsoft Edge, Chrome and Firefox |
 
 ## Test
 
@@ -72,7 +74,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Set `BROWSER=firefox` or `BROWSER=webkit` (the engine behind Safari) to test another browser. GitHub runs all of this on every push and pull request.
+Set `BROWSER=msedge` or `BROWSER=chrome` to use the installed Edge or Chrome, or `BROWSER=firefox` after `npx playwright install firefox`. GitHub runs all of this on Windows on every push and pull request.
 
 ## Add a lab or lesson
 
@@ -84,7 +86,7 @@ Code is formatted with Prettier: `npx prettier@3 --write .`
 
 - Models are simplified and say so on screen: ideal components, a fixed iron-core multiplier in the electromagnet lab, qualitative breaker timing, and approximate wire resistance.
 - The NEC guide covers eight rules only and is written to the 2020 edition. The 2023 and 2026 editions have since been published; confirm the edition your local authority enforces.
-- Every lab, lesson, quiz and progress tool is tested automatically in Chromium, Firefox and WebKit, including at phone width, with an automated WCAG 2.1 AA accessibility scan. Not yet tested on physical phones and tablets or with a real screen reader.
+- Built for Windows computers. Every lab, lesson, quiz and progress tool is tested automatically on Windows in Edge, Chrome and Firefox, including in a narrow window, with an automated WCAG 2.1 AA accessibility scan. Not yet tested with a real screen reader such as Windows Narrator or NVDA.
 
 ## License
 

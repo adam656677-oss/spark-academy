@@ -74,7 +74,15 @@ if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
   const XL = typeof EXTRA_LABS !== 'undefined' ? EXTRA_LABS : [];
   const LABS = buildLabList(XL);
-  let audience = 'kids',
+  // The side (Kids or Adults) is chosen on the start screen and remembered in this browser.
+  // 'none' means no side is chosen yet, so only the start screen shows.
+  const SIDE_KEY = 'spark-academy-side';
+  let savedSide = 'none';
+  try {
+    const v = localStorage.getItem(SIDE_KEY);
+    if (v === 'kids' || v === 'adults') savedSide = v;
+  } catch (e) {}
+  let audience = savedSide,
     lesson = 0,
     step = 0,
     quiz = null,
@@ -134,7 +142,8 @@ if (typeof document !== 'undefined') {
   }
   function view() {
     document.body.dataset.audience = audience;
-    for (const a of ['kids', 'adults']) $(a).setAttribute('aria-pressed', String(a === audience));
+    if (audience === 'none') return;
+    $('sideBadge').textContent = audience === 'kids' ? 'Kids side' : 'Adults side';
     $('audienceLabel').textContent = audience === 'kids' ? 'Kids discovery zone' : 'Adult learning studio';
     $('headline').textContent =
       audience === 'kids' ? 'Big discoveries. Bright ideas.' : 'Understand electricity from the inside out.';
@@ -307,11 +316,21 @@ if (typeof document !== 'undefined') {
   $('labNav').innerHTML = LABS.map(
     ([id, t]) => `<button data-lab="${id}" aria-pressed="false">${t}</button>`
   ).join('');
-  for (const a of ['kids', 'adults'])
-    $(a).onclick = () => {
-      audience = a;
-      view();
-    };
+  const setSide = a => {
+    audience = a;
+    try {
+      if (a === 'none') localStorage.removeItem(SIDE_KEY);
+      else localStorage.setItem(SIDE_KEY, a);
+    } catch (e) {}
+    if (a !== 'none') $('reader').hidden = true;
+    view();
+    window.scrollTo(0, 0);
+    if (a === 'none') $('pickKids').focus();
+    else $('headline').focus({ preventScroll: true });
+  };
+  $('pickKids').onclick = () => setSide('kids');
+  $('pickAdults').onclick = () => setSide('adults');
+  $('changeSide').onclick = () => setSide('none');
   $('search').oninput = $('topic').onchange = cards;
   $('lessonGrid').onclick = e => {
     const b = e.target.closest('[data-lesson]');
