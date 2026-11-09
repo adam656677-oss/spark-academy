@@ -1,0 +1,15 @@
+{
+  "name": "spark-academy",
+  "version": "2.2.0",
+  "description": "Interactive browser course on electricity, electronics, single- and three-phase power, motors, and PLC logic, with Kids and Adults views.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node run-tests.cjs",
+    "test:browser": "node tests-browser.cjs",
+    "test:all": "node run-tests.cjs && node tests-browser.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

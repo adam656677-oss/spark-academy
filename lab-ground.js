@@ -1,7 +1,7 @@
 const Ground={
 band:ma=>ma<1?'generally not perceptible':ma<5?'a faint tingle up to a slight shock':ma<9?'a slight shock; strong involuntary reactions can cause injuries':ma<50?'the "let-go" range: painful, loss of muscle control, you may be unable to let go':ma<1000?'extreme pain, respiratory arrest, and severe muscle contractions; death is possible':'the heart-fibrillation range; death is most likely',
 calc:({grounded,rf,rating,touch,rb,gfci})=>{const v=120;
-if(grounded){const i=v/rf,ratio=i/rating;return{ifault:i,ratio,trip:ratio>=5?'fast':ratio>=1?'slow':'none',bodyMA:0,gfciTrips:false}}
+if(grounded){const i=v/rf,ratio=i/rating;return{ifault:i,ratio,trip:ratio>=5?'fast':ratio>=1?'slow':'none',bodyMA:0,gfciTrips:!!gfci}}
 const bodyMA=touch?v/rb*1000:0;return{ifault:0,ratio:0,trip:'none',bodyMA,gfciTrips:!!gfci&&bodyMA>=5}}
 };
 const GROUND_LESSON={id:'ground',title:'Grounding, bonding, and why breakers trip',group:'Single-phase first',
@@ -27,7 +27,7 @@ g+=grounded?`<path d="M600 220V258H115V200" stroke="${col}" stroke-width="5" fil
 if(touch)g+=`<circle cx="800" cy="95" r="16" fill="none" stroke="#f2f7ff" stroke-width="4"/><path d="M800 111V170M800 130L730 140M800 130L840 160M800 170L780 215M800 170L825 215" stroke="#f2f7ff" stroke-width="4" fill="none"/>`;
 $('gSvg').innerHTML=g;
 let m;
-if(grounded){m=`With the ground connected: fault current = 120 ÷ ${rf.toFixed(1)} = ${c.ifault.toFixed(0)} A, which is ${c.ratio.toFixed(1)} times the ${rating} A breaker rating. `+(c.trip==='fast'?'The breaker trips fast and removes the voltage from the case.':c.trip==='slow'?'That is above the rating but not far above it, so the breaker may take a long time to trip. A lower-resistance path trips it faster.':'That is below the rating, so the breaker may never trip.')}
+if(grounded){m=`With the ground connected: fault current = 120 ÷ ${rf.toFixed(1)} = ${c.ifault.toFixed(0)} A, which is ${c.ratio.toFixed(1)} times the ${rating} A breaker rating. `+(c.trip==='fast'?'The breaker trips fast and removes the voltage from the case.':c.trip==='slow'?'That is above the rating but not far above it, so the breaker may take a long time to trip. A lower-resistance path trips it faster.':'That is below the rating, so the breaker may never trip.')+(gfci?' The GFCI also trips: the fault current leaves on the hot and returns on the ground wire instead of the neutral, which is far more than its 5 mA imbalance limit.':'')}
 else{m=`With no ground path: there is no low-resistance route back, so fault current is about 0 A and the ${rating} A breaker does not trip. The case sits at about 120 V until something touches it. `+(touch?`A person touching it carries about 120 ÷ ${rb} = ${c.bodyMA.toFixed(0)} mA: ${Ground.band(c.bodyMA)}. `+(gfci?(c.gfciTrips?'The GFCI senses the imbalance (about 5 mA or more) and opens the circuit quickly, but a brief shock can still be felt.':'The current is below about 5 mA, so the GFCI does not trip.'):'With no GFCI, the current continues.'):'Nobody is touching the case yet, so nothing is flowing.')}
 out(m)};
 ['gOn','gTouch','gGfci'].forEach(id=>$(id).onchange=u);$('gRate').onchange=u;$('gR').oninput=$('gRb').oninput=u;u()}};
