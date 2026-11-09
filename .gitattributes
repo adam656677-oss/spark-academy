@@ -1,0 +1,4 @@
+# Keep line endings the same on Windows and everywhere else.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
