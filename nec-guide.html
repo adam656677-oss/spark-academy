@@ -8,15 +8,20 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b2050%22/%3E%3Cpath d=%22M37 6 17 36h13l-4 22 21-31H34z%22 fill=%22%23ffda75%22/%3E%3C/svg%3E"
     />
-    <meta name="theme-color" content="#0b1424" />
+    <meta name="theme-color" content="#0d121a" />
     <style>
       :root {
-        --bg: #0b1424;
-        --panel: #13243b;
-        --text: #f2f7ff;
-        --muted: #bdcce0;
-        --accent: #82e8d0;
-        --border: #39516d;
+        --bg: #0d121a;
+        --panel: #161e2b;
+        --text: #eef2f8;
+        --muted: #b3bfd1;
+        --accent: #ffc373;
+        --border: #2e3c52;
+        --note-bg: #2c2717;
+        --note-ink: #f5e3b8;
+        --note-line: #b8923f;
+        --focus: #9ceaff;
+        --display: Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
       }
       * {
         box-sizing: border-box;
@@ -24,15 +29,31 @@
       body {
         margin: 0;
         background: var(--bg);
+        background-image:
+          linear-gradient(#ffffff06 1px, transparent 1px),
+          linear-gradient(90deg, #ffffff06 1px, transparent 1px);
+        background-size: 32px 32px;
         color: var(--text);
         font:
-          16px/1.65 system-ui,
+          16px/1.6 'Segoe UI Variable Text',
+          'Segoe UI',
+          system-ui,
           sans-serif;
       }
       body.kids {
-        --accent: #ffda75;
-        --panel: #10294f;
-        background: #0b2050;
+        --bg: #fff6e2;
+        --panel: #ffffff;
+        --text: #1b2440;
+        --muted: #465072;
+        --accent: #1c44d6;
+        --border: #1b2440;
+        --note-bg: #ffe9a8;
+        --note-ink: #1b2440;
+        --note-line: #1b2440;
+        --focus: #1b2440;
+        font-size: 17px;
+        background-image: url(electric-background.svg);
+        background-size: 520px 420px;
       }
       main,
       header {
@@ -49,6 +70,12 @@
       }
       a {
         color: var(--accent);
+        font-weight: 600;
+      }
+      h1,
+      h2 {
+        font-family: var(--display);
+        letter-spacing: -0.01em;
       }
       h1 {
         font-size: clamp(32px, 5vw, 54px);
@@ -57,6 +84,7 @@
       }
       h2 {
         margin: 6px 0;
+        font-size: 26px;
       }
       h3 {
         margin: 0 0 14px;
@@ -66,32 +94,31 @@
       p {
         color: var(--muted);
       }
-      button {
-        font: inherit;
-        padding: 10px 17px;
-        border: 1px solid var(--border);
-        background: #203651;
-        color: var(--text);
-        border-radius: 12px;
-        cursor: pointer;
-        font-weight: 650;
-      }
-      button[aria-pressed='true'] {
-        background: var(--accent);
-        color: #122139;
-      }
-      button:focus-visible,
       a:focus-visible {
-        outline: 3px solid #9ceaff;
+        outline: 3px solid var(--focus);
         outline-offset: 3px;
       }
+      .side-badge {
+        border: 1.5px solid var(--accent);
+        color: var(--accent);
+        background: var(--panel);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 14px;
+        font-weight: 700;
+      }
       .notice {
-        border: 1px solid #aa8c505c;
-        background: #2b291f;
-        color: #f2dfb7;
+        border: 1.5px solid var(--note-line);
+        background: var(--note-bg);
+        color: var(--note-ink);
         border-radius: 12px;
         padding: 14px 18px;
         font-size: 14px;
+        margin-bottom: 12px;
+      }
+      body.kids .card {
+        border-width: 2.5px;
+        box-shadow: 0 5px 0 #1b2440;
       }
       .grid {
         display: grid;
@@ -269,14 +296,6 @@
       }
       .col text {
         text-anchor: middle;
-      }
-      .side-badge {
-        border: 1px solid #82e8d0;
-        color: #82e8d0;
-        border-radius: 999px;
-        padding: 6px 14px;
-        font-size: 14px;
-        font-weight: 700;
       }
     </style>
   </head>

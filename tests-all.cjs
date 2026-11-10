@@ -32,7 +32,7 @@ t('Every script and stylesheet referenced by the two pages exists', () => {
 const ctx = vm.createContext({ console });
 const bundle =
   scripts.map(read).join('\n;\n') +
-  '\napplyContent(LESSONS);\nthis.OUT={LESSONS,EXTRA_LABS,POOLS,LAB_GROUPS,KIDS_LAB_TIPS,CORE_LABS,labList:buildLabList(EXTRA_LABS)};';
+  '\napplyContent(LESSONS);\nthis.OUT={LESSONS,EXTRA_LABS,POOLS,LAB_GROUPS,KIDS_LAB_TIPS,CORE_LABS,LESSON_EXTRAS,UNIT_INFO,LAB_GUIDES,DIAGRAMS,labList:buildLabList(EXTRA_LABS)};';
 vm.runInContext(bundle, ctx);
 const { LESSONS: L, EXTRA_LABS: XL, CORE_LABS } = ctx.OUT;
 
@@ -43,9 +43,9 @@ t('28 lessons with unique ids', () => {
   assert.equal(new Set(L.map(l => l.id)).size, 28);
 });
 
-t('28 labs with unique ids, and every extra lab can render', () => {
-  assert.equal(labIds.length, 28);
-  assert.equal(new Set(labIds).size, 28);
+t('31 labs with unique ids, and every extra lab can render', () => {
+  assert.equal(labIds.length, 31);
+  assert.equal(new Set(labIds).size, 31);
   XL.forEach(l => {
     assert(l.id && l.title && typeof l.render === 'function', l.id);
   });
@@ -102,9 +102,36 @@ t('The lab menu groups in ui-polish.js cover every lab exactly once', () => {
   assert.deepEqual([...grouped].sort(), [...labIds].sort());
 });
 
+t('Every lesson has a big idea for both sides, a comparison, a mix-up, key words and a picture', () => {
+  const X = ctx.OUT.LESSON_EXTRAS;
+  assert.deepEqual(Object.keys(X).sort(), [...L.map(l => l.id)].sort());
+  for (const l of L) {
+    const x = X[l.id];
+    assert(x.idea.kids && x.idea.adults && x.analogy && x.myth && x.truth && x.cap, l.id);
+    assert(x.terms.length >= 3, l.id + ' key words');
+    x.terms.forEach(t => assert(t.length === 2 && t[0] && t[1], l.id));
+    const svg = ctx.OUT.DIAGRAMS[l.id]();
+    assert(
+      /^<svg class="diagram" viewBox="0 0 320 190" role="img" aria-label="[^"]{15,}">/.test(svg),
+      l.id + ' picture'
+    );
+    assert(!/NaN|undefined/.test(svg), l.id + ' picture has a bad number');
+  }
+  assert.deepEqual(Object.keys(ctx.OUT.DIAGRAMS).sort(), [...L.map(l => l.id)].sort());
+});
+
+t('Every unit has a description, and every lab has a three-step guide', () => {
+  assert.deepEqual(Object.keys(ctx.OUT.UNIT_INFO).sort(), [...new Set([...L].map(l => l.group))].sort());
+  assert.deepEqual(Object.keys(ctx.OUT.LAB_GUIDES).sort(), [...labIds].sort());
+  for (const id of labIds) {
+    assert.equal(ctx.OUT.LAB_GUIDES[id].length, 3, id);
+    ctx.OUT.LAB_GUIDES[id].forEach(s => assert(s.length > 15, id));
+  }
+});
+
 t('README and the page agree with the real counts', () => {
   const readme = read('README.md');
-  assert(/28 lessons, 28 virtual labs/.test(readme));
+  assert(/28 lessons, 31 virtual labs/.test(readme));
   assert(html.includes('max="28"'));
   for (const f of fs.readdirSync(__dirname).filter(f => /^tests.*\.cjs$/.test(f)))
     assert(readme.includes(f), 'README does not list ' + f);

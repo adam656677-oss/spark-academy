@@ -72,11 +72,53 @@ if (typeof module !== 'undefined') module.exports = Physics;
 if (typeof document !== 'undefined') {
   applyContent(LESSONS);
   const $ = id => document.getElementById(id);
+  const esc = s =>
+    String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const XL = typeof EXTRA_LABS !== 'undefined' ? EXTRA_LABS : [];
   const LABS = buildLabList(XL);
+  const EX = typeof LESSON_EXTRAS !== 'undefined' ? LESSON_EXTRAS : {};
+  const GUIDES = typeof LAB_GUIDES !== 'undefined' ? LAB_GUIDES : {};
+  const UNITS = typeof UNIT_INFO !== 'undefined' ? UNIT_INFO : {};
+  const PICS = typeof DIAGRAMS !== 'undefined' ? DIAGRAMS : {};
+  const GAMES = typeof GAME_LABS !== 'undefined' ? GAME_LABS : [];
+  // Games have a short name for menus ("Symbol match"); other labs use their title.
+  const labTitle = id =>
+    (GAMES.find(g => g.id === id) || {}).short || (LABS.find(l => l[0] === id) || [id, id])[1];
+  // Menu order: the groups in ui-polish.js, then anything not grouped yet.
+  const grouped = (typeof LAB_GROUPS !== 'undefined' ? LAB_GROUPS : []).map(([t, ids]) => [
+    t,
+    ids.filter(id => LABS.some(l => l[0] === id))
+  ]);
+  const rest = LABS.map(l => l[0]).filter(id => !grouped.some(g => g[1].includes(id)));
+  if (rest.length) grouped.push(['More', rest]);
+  const labOrder = grouped.flatMap(g => g[1]);
+  const labGroupOf = id => (grouped.find(g => g[1].includes(id)) || [''])[0];
+  const ICON = {
+    shield: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z',
+    wave: 'M2 12c3-9 6-9 10 0s7 9 10 0',
+    loop: 'M4 7h16v10H4zM9 7V4M15 7V4M9 12h6',
+    chip: 'M7 7h10v10H7zM10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3',
+    tri: 'M12 4l8 15H4z',
+    gear: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+    search: 'M10.5 4a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM15.5 15.5L21 21',
+    bolt: 'M13 2L5 13h6l-1 9 8-11h-6z',
+    play: 'M7 5l12 7-12 7z'
+  };
+  const GROUP_ICON = {
+    'Circuits and electronics': 'loop',
+    'AC power and motors': 'wave',
+    'Electrical safety': 'shield',
+    'Controls and PLCs': 'gear',
+    Games: 'play'
+  };
+  const ico = n =>
+    `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n] || ICON.bolt}"/></svg>`;
+  const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+
   // The side (Kids or Adults) is chosen on the start screen and remembered in this browser.
   // 'none' means no side is chosen yet, so only the start screen shows.
-  const SIDE_KEY = 'spark-academy-side';
+  const SIDE_KEY = 'spark-academy-side',
+    PLAY_KEY = 'spark-academy-play-v1';
   let savedSide = 'none';
   try {
     const v = localStorage.getItem(SIDE_KEY);
@@ -88,7 +130,9 @@ if (typeof document !== 'undefined') {
     quiz = null,
     storageOK = true,
     passed = { kids: [], adults: [] },
-    scores = { kids: {}, adults: {} };
+    scores = { kids: {}, adults: {} },
+    // Labs opened and game stars earned, per side. Kept apart from lesson progress.
+    play = { kids: { labs: [], stars: {} }, adults: { labs: [], stars: {} } };
   try {
     const s = JSON.parse(localStorage.getItem('spark-academy-v1'));
     for (const a of ['kids', 'adults'])
@@ -108,10 +152,22 @@ if (typeof document !== 'undefined') {
   } catch (e) {
     storageOK = false;
   }
+  try {
+    const s = JSON.parse(localStorage.getItem(PLAY_KEY));
+    for (const a of ['kids', 'adults']) {
+      const x = s && s[a];
+      if (!x) continue;
+      if (Array.isArray(x.labs)) play[a].labs = [...new Set(x.labs.filter(id => labOrder.includes(id)))];
+      if (x.stars && typeof x.stars === 'object')
+        for (const id in x.stars)
+          if (labOrder.includes(id) && [0, 1, 2, 3].includes(x.stars[id])) play[a].stars[id] = x.stars[id];
+    }
+  } catch (e) {}
   function save() {
     try {
       localStorage.setItem('spark-academy-v1', JSON.stringify(passed));
       localStorage.setItem('spark-academy-scores-v1', JSON.stringify(scores));
+      localStorage.setItem(PLAY_KEY, JSON.stringify(play));
     } catch (e) {
       storageOK = false;
     }
@@ -119,26 +175,87 @@ if (typeof document !== 'undefined') {
       ? 'Progress is saved only in this browser.'
       : 'Browser storage is unavailable; progress may not persist.';
   }
-  function cards() {
-    const q = $('search').value.toLowerCase().trim(),
-      t = $('topic').value;
-    const list = LESSONS.filter(
-      l =>
-        (t === 'all' || l.group === t) &&
-        [l.title, l.group, l.kids, l.adult].join(' ').toLowerCase().includes(q)
-    );
-    $('lessonGrid').innerHTML = list
-      .map(l => {
-        const i = LESSONS.indexOf(l),
-          d = passed[audience].includes(l.id);
-        return `<article class="card ${d ? 'done' : ''}"><div class="tag">LESSON ${i + 1} · ${l.group}${d ? ' · PASSED' : ''}</div><h3>${l.title}</h3><p>${(audience === 'kids' ? l.kids : l.adult).split('. ')[0]}.</p><button data-lesson="${i}">Learn how it works →</button></article>`;
-      })
-      .join('');
-    $('noResults').hidden = list.length > 0;
-    const n = passed[audience].length;
+
+  // ---- Home and the lesson list ----
+  const firstSentence = s => s.split('. ')[0].replace(/\.$/, '') + '.';
+  const ideaOf = l =>
+    EX[l.id] && EX[l.id].idea
+      ? EX[l.id].idea[audience]
+      : firstSentence(l[audience === 'kids' ? 'kids' : 'adult']);
+  function home() {
+    const n = passed[audience].length,
+      i = LESSONS.findIndex(l => !passed[audience].includes(l.id));
     $('progress').max = LESSONS.length;
     $('progress').value = n;
     $('progressText').textContent = n + ' of ' + LESSONS.length + ' lessons passed';
+    $('nextUp').textContent =
+      i < 0 ? 'Every lesson passed. Pick any lesson to review.' : `Lesson ${i + 1}: ${LESSONS[i].title}`;
+    $('continue').textContent = i < 0 ? 'Review lessons →' : n ? 'Continue learning →' : 'Start learning →';
+    $('statLessons').textContent = n;
+    $('statLabs').textContent = play[audience].labs.length;
+    $('statStars').textContent = Object.values(play[audience].stars).reduce((a, b) => a + b, 0);
+  }
+  function cards() {
+    const q = $('search').value.toLowerCase().trim(),
+      t = $('topic').value;
+    const match = l =>
+      (t === 'all' || l.group === t) &&
+      [l.title, l.group, l.kids, l.adult].join(' ').toLowerCase().includes(q);
+    let html = '',
+      shown = 0;
+    for (const g of [...new Set(LESSONS.map(l => l.group))]) {
+      const all = LESSONS.filter(l => l.group === g),
+        list = all.filter(match);
+      if (!list.length) continue;
+      shown += list.length;
+      const done = all.filter(l => passed[audience].includes(l.id)).length,
+        info = UNITS[g] || ['bolt', ''];
+      html +=
+        `<div class="unit"><div class="unit-head"><span class="unit-ico">${ico(info[0])}</span><div><h3>${esc(g)}</h3><p>${esc(info[1])}</p></div><span class="unit-count">${done} / ${all.length} passed</span></div><div class="grid">` +
+        list
+          .map(l => {
+            const i = LESSONS.indexOf(l),
+              d = passed[audience].includes(l.id),
+              b = scores[audience][l.id];
+            return `<article class="card lesson-card ${d ? 'done' : ''}"><div class="lesson-top"><span class="num">${i + 1}</span><span>${l.lab ? 'Lesson + lab' : 'Lesson'}</span>${d ? `<span class="badge">✓ Passed${b != null ? ' · ' + b + '/3' : ''}</span>` : ''}</div><h4>${esc(l.title)}</h4><p>${esc(ideaOf(l))}</p><button data-lesson="${i}" aria-label="${d ? 'Review' : 'Start'} lesson ${i + 1}: ${esc(l.title)}">${d ? 'Review' : 'Start'} lesson →</button></article>`;
+          })
+          .join('') +
+        '</div></div>';
+    }
+    $('lessonGrid').innerHTML = html;
+    $('noResults').hidden = shown > 0;
+    home();
+  }
+  function arcade() {
+    $('arcadeGrid').innerHTML = GAMES.map(g => {
+      const s = play[audience].stars[g.id] || 0;
+      return `<article class="card game-card"><div class="stars"><span aria-hidden="true">${starText(s)}</span><span class="visually-hidden">${s} of 3 stars</span></div><h3>${esc(g.short)}</h3><p>${esc(g.blurb)}</p><button class="primary" data-play="${g.id}" aria-label="Play ${esc(g.short)}">Play ▶</button></article>`;
+    }).join('');
+  }
+  // Word bank: every key word from every lesson, A to Z.
+  const WORDS = [];
+  LESSONS.forEach((l, i) =>
+    ((EX[l.id] || {}).terms || []).forEach(([w, d]) => {
+      if (!WORDS.some(x => x.w.toLowerCase() === w.toLowerCase())) WORDS.push({ w, d, i });
+    })
+  );
+  WORDS.sort((a, b) => a.w.localeCompare(b.w));
+  function words() {
+    const q = $('wordSearch').value.toLowerCase().trim(),
+      list = WORDS.filter(x => (x.w + ' ' + x.d).toLowerCase().includes(q));
+    $('wordList').innerHTML = list
+      .map(
+        x =>
+          `<div><dt>${esc(x.w)}</dt><dd>${esc(x.d)} <button data-goto="${x.i}">Lesson ${x.i + 1}: ${esc(LESSONS[x.i].title)}</button></dd></div>`
+      )
+      .join('');
+    $('noWords').hidden = list.length > 0;
+  }
+  function triedMarks() {
+    if (audience === 'none') return;
+    document.querySelectorAll('[data-lab]').forEach(b => {
+      b.querySelector('.tried').hidden = !play[audience].labs.includes(b.dataset.lab);
+    });
   }
   function view() {
     document.body.dataset.audience = audience;
@@ -152,9 +269,14 @@ if (typeof document !== 'undefined') {
         ? 'Learn how electricity works. Explore circuits, compare electrical waves, and tell a virtual machine what to do.'
         : 'Build a connected understanding of single-phase power, electronics, three-phase systems, motors, and PLC logic.';
     cards();
+    arcade();
+    words();
+    triedMarks();
     if (!$('reader').hidden) open(lesson, false);
     if (currentLab) lab(currentLab);
   }
+
+  // ---- Lesson reader ----
   // The lesson as the current audience sees it: Kids get their own steps, example and questions.
   const forAudience = l =>
     audience === 'kids'
@@ -166,39 +288,84 @@ if (typeof document !== 'undefined') {
       : { steps: l.steps, example: l.example, pool: l.pool };
   function showStep() {
     const steps = forAudience(LESSONS[lesson]).steps;
+    $('stepDone').innerHTML = steps
+      .slice(0, step)
+      .map((s, i) => `<li data-n="${i + 1}">${esc(s)}</li>`)
+      .join('');
     $('stepNumber').textContent = 'Step ' + (step + 1) + ' of ' + steps.length;
     $('stepText').textContent = steps[step];
     $('prevStep').disabled = step === 0;
     $('nextStep').disabled = step === steps.length - 1;
   }
+  function pips() {
+    $('quizPips').innerHTML = quiz
+      ? quiz.items
+          .map((_, i) => `<span class="${quiz.marks[i] || (i === quiz.i ? 'now' : '')}"></span>`)
+          .join('')
+      : '';
+  }
   function quizIntro() {
     const l = LESSONS[lesson],
       b = scores[audience][l.id];
     quiz = null;
+    pips();
     $('question').textContent =
       'Ready to check your understanding? You will answer 3 questions and need 2 correct to pass.' +
       (b != null ? ' Your best score: ' + b + '/3.' : '');
-    $('answers').innerHTML = '<button data-start="1">Start quiz</button>';
+    $('answers').innerHTML = '<button data-start="1" class="primary big">Start quiz</button>';
     $('feedback').textContent = '';
   }
   function open(i, focus = true) {
     lesson = i;
     step = 0;
-    const l = LESSONS[i];
+    const l = LESSONS[i],
+      x = EX[l.id] || {};
+    document.body.classList.add('reading');
     $('reader').hidden = false;
-    $('readerTag').textContent = l.group + ' · Lesson ' + (i + 1);
+    $('readerTag').textContent = l.group + ' · Lesson ' + (i + 1) + ' of ' + LESSONS.length;
     $('readerTitle').textContent = l.title;
+    $('readerIdea').textContent = ideaOf(l);
+    $('readerDiagram').innerHTML = PICS[l.id] ? PICS[l.id]() : '';
+    $('readerCaption').textContent = x.cap || '';
+    $('readerDiagram').parentNode.hidden = !PICS[l.id];
     $('readerIntro').textContent = audience === 'kids' ? l.kids : l.adult;
+    $('readerAnalogy').textContent = x.analogy || '';
+    $('readerAnalogy').parentNode.hidden = !x.analogy;
+    $('readerMyth').textContent = x.myth || '';
+    $('readerTruth').textContent = x.truth || '';
+    $('readerMyth').closest('section').hidden = !x.myth;
+    $('readerTerms').innerHTML = (x.terms || [])
+      .map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`)
+      .join('');
+    $('r-words').hidden = !(x.terms || []).length;
     $('example').textContent = forAudience(l).example;
-    $('relatedLab').hidden = !l.lab;
+    $('tryLab').hidden = $('relatedLab').hidden = !l.lab;
+    if (l.lab) {
+      $('tryLabText').textContent =
+        `The "${labTitle(l.lab)}" lab lets you test this idea. ` + ((GUIDES[l.lab] || [])[0] || '');
+      $('relatedLab').textContent = 'Open the lab: ' + labTitle(l.lab);
+    }
     $('lessonSource').href = l.source;
     $('lessonSource').textContent = 'Read the reference';
     $('nextLesson').textContent = i === LESSONS.length - 1 ? 'Back to journey' : 'Next lesson →';
+    $('backToLesson').hidden = false;
     quizIntro();
     showStep();
     if (focus) {
-      $('reader').scrollIntoView();
+      window.scrollTo(0, 0);
       $('readerTitle').focus({ preventScroll: true });
+    }
+  }
+  function closeReader(focusCard = true) {
+    if ($('reader').hidden) return;
+    $('reader').hidden = true;
+    document.body.classList.remove('reading');
+    $('backToLesson').hidden = true;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    const b = document.querySelector(`[data-lesson="${lesson}"]`);
+    if (focusCard && b) {
+      b.scrollIntoView({ block: 'center' });
+      b.focus({ preventScroll: true });
     }
   }
   function startQuiz() {
@@ -211,15 +378,16 @@ if (typeof document !== 'undefined') {
       r.from = o.title;
       items.push(r);
     }
-    quiz = { items, i: 0, score: 0, done: false };
+    quiz = { items, i: 0, score: 0, done: false, marks: [] };
     showQ();
   }
   function showQ() {
     const it = quiz.items[quiz.i];
     quiz.done = false;
+    pips();
     $('question').textContent =
       `Question ${quiz.i + 1} of ${quiz.items.length}${it.from ? ' (review from "' + it.from + '")' : ''}: ${it.q}`;
-    $('answers').innerHTML = it.c.map((c, n) => `<button data-answer="${n}">${c}</button>`).join('');
+    $('answers').innerHTML = it.c.map((c, n) => `<button data-answer="${n}">${esc(c)}</button>`).join('');
     $('feedback').textContent = '';
   }
   function pick(n) {
@@ -227,20 +395,28 @@ if (typeof document !== 'undefined') {
     const it = quiz.items[quiz.i],
       ok = n === it.a;
     quiz.done = true;
+    quiz.marks[quiz.i] = ok ? 'ok' : 'no';
     if (ok) quiz.score++;
+    pips();
     $('answers')
       .querySelectorAll('[data-answer]')
       .forEach((b, i) => {
         b.disabled = true;
-        if (i === it.a) b.textContent = '✓ ' + b.textContent;
-        else if (i === n) b.textContent = '✗ ' + b.textContent;
+        if (i === it.a) {
+          b.textContent = '✓ ' + b.textContent;
+          b.classList.add('is-right');
+        } else if (i === n) {
+          b.textContent = '✗ ' + b.textContent;
+          b.classList.add('is-wrong');
+        } else b.classList.add('is-dim');
       });
     $('feedback').textContent = (ok ? 'Correct. ' : 'Not quite. ') + it.w;
     const btn = document.createElement('button');
     btn.dataset.next = '1';
+    btn.className = 'primary';
     btn.textContent = quiz.i === quiz.items.length - 1 ? 'See result' : 'Next question';
     $('answers').appendChild(btn);
-    btn.focus();
+    btn.focus({ preventScroll: true });
   }
   function finish() {
     const total = quiz.items.length,
@@ -252,6 +428,7 @@ if (typeof document !== 'undefined') {
     if (ok && !passed[audience].includes(l.id)) passed[audience].push(l.id);
     save();
     cards();
+    pips();
     quiz = null;
     $('question').textContent =
       `You scored ${sc} of ${total}. ` +
@@ -259,7 +436,11 @@ if (typeof document !== 'undefined') {
         ? 'Lesson passed!'
         : `You need ${Quiz.need(total)} to pass. Review the steps above, then try again with new questions.`);
     $('answers').innerHTML = '<button data-start="1">' + (ok ? 'Practice again' : 'Try again') + '</button>';
-    $('feedback').textContent = '';
+    $('feedback').textContent = ok
+      ? l.lab
+        ? 'Nice work. Try the lab next, or move on to the next lesson.'
+        : 'Nice work. Move on to the next lesson when you are ready.'
+      : '';
   }
   $('answers').onclick = e => {
     const b = e.target.closest('button');
@@ -274,12 +455,23 @@ if (typeof document !== 'undefined') {
       }
     }
   };
+
+  // ---- Labs ----
   const sl = (id, t, min, max, v, s = 1) =>
     `<label for="${id}">${t}: <output id="${id}Value"></output><input id="${id}" type="range" min="${min}" max="${max}" value="${v}" step="${s}"></label>`;
   const out = t => {
     $('labResult').textContent = t;
   };
-  let currentLab = null;
+  // Games call this when a round ends. The best star count is kept per side.
+  const award = (id, stars) => {
+    if (audience === 'none' || !labOrder.includes(id)) return;
+    if (stars > (play[audience].stars[id] || 0)) play[audience].stars[id] = stars;
+    save();
+    arcade();
+    home();
+  };
+  let currentLab = null,
+    guideStep = 0;
   // In the Kids view, put a one-line tip at the top of the lab (kids-content.js).
   function kidTip(name) {
     const tip = audience === 'kids' && typeof KIDS_LAB_TIPS !== 'undefined' && KIDS_LAB_TIPS[name];
@@ -289,40 +481,78 @@ if (typeof document !== 'undefined') {
     el.textContent = '⭐ ' + tip;
     $('labPanel').prepend(el);
   }
-  function lab(name, scroll) {
+  function showGuide() {
+    const g = GUIDES[currentLab] || [];
+    $('labGuide').hidden = !g.length;
+    if (!g.length) return;
+    $('guideCount').textContent = `Guide · ${guideStep + 1} of ${g.length}`;
+    $('guideText').textContent = g[guideStep];
+    $('guidePrev').disabled = guideStep === 0;
+    $('guideNext').disabled = guideStep === g.length - 1;
+  }
+  function lab(name, scroll, user) {
+    if (name !== currentLab) guideStep = 0;
     currentLab = name;
     document
       .querySelectorAll('[data-lab]')
       .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lab === name)));
-    const p = $('labPanel');
-    const xl = XL.find(l => l.id === name);
-    if (xl) {
-      xl.render(p, { $, sl, out, Physics });
-      kidTip(name);
-      if (scroll) $('labs').scrollIntoView();
-      return;
-    }
-    const core = typeof CORE_LABS !== 'undefined' && CORE_LABS[name];
-    if (core) core(p, { $, sl, out, Physics });
+    const p = $('labPanel'),
+      helpers = { $, sl, out, Physics, award },
+      xl = XL.find(l => l.id === name),
+      core = typeof CORE_LABS !== 'undefined' && CORE_LABS[name];
+    if (xl) xl.render(p, helpers);
+    else if (core) core(p, helpers);
     kidTip(name);
-    if (scroll) $('labs').scrollIntoView();
+    $('labGroup').textContent = labGroupOf(name);
+    $('labName').textContent = labTitle(name);
+    const k = labOrder.indexOf(name);
+    $('labPrev').disabled = k <= 0;
+    $('labNext').disabled = k === labOrder.length - 1;
+    showGuide();
+    if (user && audience !== 'none' && !play[audience].labs.includes(name)) {
+      play[audience].labs.push(name);
+      save();
+      home();
+    }
+    triedMarks();
+    if (scroll) $('labStage').scrollIntoView({ block: 'start' });
   }
+  // Bring the lab into view when it is not already near the top of the window.
+  function revealLab() {
+    const top = $('labStage').getBoundingClientRect().top,
+      limit = window.matchMedia('(max-width: 1000px)').matches ? 80 : window.innerHeight * 0.35;
+    if (top > limit || top < -20) $('labStage').scrollIntoView({ block: 'start' });
+  }
+
+  // ---- Build the fixed parts of the page ----
   [...new Set(LESSONS.map(l => l.group))].forEach(g => {
     const o = document.createElement('option');
     o.value = g;
     o.textContent = g;
     $('topic').appendChild(o);
   });
-  $('labNav').innerHTML = LABS.map(
-    ([id, t]) => `<button data-lab="${id}" aria-pressed="false">${t}</button>`
-  ).join('');
+  $('labNav').innerHTML = grouped
+    .map(
+      ([t, ids]) =>
+        `<div class="labgroup" role="group" aria-label="${esc(t)}"><div class="eyebrow">${ico(GROUP_ICON[t])}${esc(t)}</div><div class="row">` +
+        ids
+          .map(
+            id =>
+              `<button data-lab="${id}" aria-pressed="false"><span>${esc(labTitle(id))}</span><span class="tried" hidden>✓<span class="visually-hidden"> tried</span></span></button>`
+          )
+          .join('') +
+        '</div></div>'
+    )
+    .join('');
+
   const setSide = a => {
     audience = a;
     try {
       if (a === 'none') localStorage.removeItem(SIDE_KEY);
       else localStorage.setItem(SIDE_KEY, a);
     } catch (e) {}
-    if (a !== 'none') $('reader').hidden = true;
+    closeReader(false);
+    endTour();
     view();
     window.scrollTo(0, 0);
     if (a === 'none') $('pickKids').focus();
@@ -332,9 +562,18 @@ if (typeof document !== 'undefined') {
   $('pickAdults').onclick = () => setSide('adults');
   $('changeSide').onclick = () => setSide('none');
   $('search').oninput = $('topic').onchange = cards;
+  $('wordSearch').oninput = words;
   $('lessonGrid').onclick = e => {
     const b = e.target.closest('[data-lesson]');
     if (b) open(+b.dataset.lesson);
+  };
+  $('wordList').onclick = e => {
+    const b = e.target.closest('[data-goto]');
+    if (b) open(+b.dataset.goto);
+  };
+  $('arcadeGrid').onclick = e => {
+    const b = e.target.closest('[data-play]');
+    if (b) lab(b.dataset.play, true, true);
   };
   $('prevStep').onclick = () => {
     if (step > 0) step--;
@@ -348,34 +587,155 @@ if (typeof document !== 'undefined') {
     const i = LESSONS.findIndex(l => !passed[audience].includes(l.id));
     open(i < 0 ? 0 : i);
   };
-  $('closeReader').onclick = () => {
-    $('reader').hidden = true;
-    $('continue').focus();
-  };
+  $('closeReader').onclick = () => closeReader();
   $('nextLesson').onclick = () => {
     if (lesson < LESSONS.length - 1) open(lesson + 1);
     else {
-      $('reader').hidden = true;
+      closeReader(false);
       $('learn').scrollIntoView();
     }
   };
   $('relatedLab').onclick = () => {
     const l = LESSONS[lesson];
-    if (l.lab) lab(l.lab, true);
+    if (l.lab) lab(l.lab, true, true);
+  };
+  $('backToLesson').onclick = () => {
+    $('tryLab').scrollIntoView({ block: 'center' });
+    $('relatedLab').focus({ preventScroll: true });
   };
   $('labNav').onclick = e => {
     const b = e.target.closest('[data-lab]');
     if (!b) return;
-    lab(b.dataset.lab);
-    const pr = $('labPanel').getBoundingClientRect();
-    if (pr.top > window.innerHeight * 0.6) $('labPanel').scrollIntoView({ block: 'start' });
+    lab(b.dataset.lab, false, true);
+    revealLab();
   };
+  const stepLab = d => {
+    const id = labOrder[labOrder.indexOf(currentLab) + d];
+    if (id) lab(id, false, true);
+  };
+  $('labPrev').onclick = () => stepLab(-1);
+  $('labNext').onclick = () => stepLab(1);
+  $('guidePrev').onclick = () => {
+    if (guideStep > 0) guideStep--;
+    showGuide();
+  };
+  $('guideNext').onclick = () => {
+    if (guideStep < (GUIDES[currentLab] || []).length - 1) guideStep++;
+    showGuide();
+  };
+  // Menu links to a section that is hidden while a lesson is open close the lesson first.
+  document.querySelector('.top').addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a && ['#home', '#learn', '#arcade'].includes(a.getAttribute('href'))) closeReader(false);
+  });
+
+  // ---- Read aloud ----
+  if ('speechSynthesis' in window && window.SpeechSynthesisUtterance) {
+    const b = $('speakBtn');
+    b.hidden = false;
+    const stop = () => {
+      window.speechSynthesis.cancel();
+      b.setAttribute('aria-pressed', 'false');
+      b.textContent = 'Read aloud';
+    };
+    b.onclick = () => {
+      if (b.getAttribute('aria-pressed') === 'true') return stop();
+      const l = LESSONS[lesson],
+        t = [
+          $('readerTitle').textContent,
+          $('readerIdea').textContent,
+          $('readerIntro').textContent,
+          $('readerAnalogy').textContent,
+          ...forAudience(l).steps.map((s, i) => `Step ${i + 1}. ${s}`),
+          'Example. ' + $('example').textContent
+        ].join('. '),
+        u = new window.SpeechSynthesisUtterance(t);
+      u.rate = 0.95;
+      u.onend = u.onerror = stop;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+      b.setAttribute('aria-pressed', 'true');
+      b.textContent = 'Stop reading';
+    };
+    new MutationObserver(stop).observe($('readerTitle'), {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+  }
+
+  // ---- Guided tour ----
+  const TOUR = [
+    [
+      'home',
+      'Welcome to Spark Academy',
+      'This is home base. The big button always takes you to your next lesson, and the card beside it shows how far you have come.'
+    ],
+    [
+      'learn',
+      'Lessons',
+      'Lessons are grouped into units. Each one has a big idea, a picture, steps, an example and a short quiz. Two right answers out of three is a pass.'
+    ],
+    ['arcade', 'The arcade', 'Six quick games. You can earn up to three stars in each one.'],
+    [
+      'labs',
+      'The discovery lab',
+      'Pick a lab from the list. The guide at the top gives you three things to try. Nothing here is real, so experiment freely.'
+    ],
+    ['words', 'Word bank', 'Forgot what a word means? Every key word from every lesson is listed here.'],
+    [
+      'about',
+      'Your progress',
+      'Save your progress to a file, print a certificate, or reset and start again. That is the whole tour.'
+    ]
+  ];
+  let tourAt = -1;
+  const clearFocus = () =>
+    document.querySelectorAll('.tour-focus').forEach(e => e.classList.remove('tour-focus'));
+  function endTour() {
+    tourAt = -1;
+    clearFocus();
+    $('tour').hidden = true;
+  }
+  function tour(n) {
+    closeReader(false);
+    tourAt = n;
+    const [id, title, text] = TOUR[n];
+    clearFocus();
+    $(id).classList.add('tour-focus');
+    $(id).scrollIntoView({ block: 'start' });
+    $('tour').hidden = false;
+    $('tourCount').textContent = `Tour · ${n + 1} of ${TOUR.length}`;
+    $('tourTitle').textContent = title;
+    $('tourText').textContent = text;
+    $('tourBack').disabled = n === 0;
+    $('tourNext').textContent = n === TOUR.length - 1 ? 'Finish' : 'Next';
+    $('tourTitle').focus({ preventScroll: true });
+  }
+  $('tourStart').onclick = () => tour(0);
+  $('tourBack').onclick = () => tourAt > 0 && tour(tourAt - 1);
+  $('tourNext').onclick = () => {
+    if (tourAt < TOUR.length - 1) return tour(tourAt + 1);
+    endTour();
+    window.scrollTo(0, 0);
+    $('continue').focus({ preventScroll: true });
+  };
+  $('tourClose').onclick = () => {
+    endTour();
+    $('tourStart').focus();
+  };
+
   $('resetProgress').onclick = () => {
-    if (confirm('Reset ' + audience + ' lesson progress and quiz scores saved in this browser?')) {
+    if (
+      confirm('Reset ' + audience + ' lesson progress, quiz scores and game stars saved in this browser?')
+    ) {
       passed[audience] = [];
       scores[audience] = {};
+      play[audience] = { labs: [], stars: {} };
       save();
       cards();
+      arcade();
+      triedMarks();
       if (!$('reader').hidden) quizIntro();
     }
   };
@@ -419,7 +779,7 @@ if (typeof document !== 'undefined') {
       (all ? 'has passed every lesson in ' : `has passed ${done.length} of ${LESSONS.length} lessons in `) +
       `Spark Academy (${audience === 'kids' ? 'Kids' : 'Adults'} view).`;
     $('certList').innerHTML = done
-      .map(l => `<li>${l.title} — best score ${scores[audience][l.id] ?? '–'}/3</li>`)
+      .map(l => `<li>${esc(l.title)} — best score ${scores[audience][l.id] ?? '–'}/3</li>`)
       .join('');
     $('certDate').textContent = new Date().toLocaleDateString(undefined, {
       year: 'numeric',
