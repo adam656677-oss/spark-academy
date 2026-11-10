@@ -93,9 +93,103 @@ let root;
     assert.equal(await page.evaluate(() => document.body.dataset.audience), 'kids', 'side not remembered');
     pass('Start screen shows two doors, opens the chosen side, and remembers it');
     const labs = await page.$$eval('[data-lab]', bs => bs.map(b => b.dataset.lab));
-    assert.equal(labs.length, 28);
+    assert.equal(labs.length, 31);
     assert.equal(await page.locator('[data-lesson]').count(), 28);
-    pass('Page loads with 28 labs and 28 lessons');
+    pass('Page loads with 31 labs and 28 lessons');
+    await a11y(page, 'kids home');
+
+    // Guided tour: six stops, each one highlighted, and it can be ended at any time.
+    await page.click('#tourStart');
+    for (let s = 0; s < 6; s++) {
+      assert(await page.locator('#tour').isVisible(), 'tour card missing at stop ' + s);
+      assert.equal(await page.locator('.tour-focus').count(), 1);
+      assert((await page.textContent('#tourCount')).includes(`${s + 1} of 6`));
+      if (s === 2) await a11y(page, 'tour');
+      await page.click('#tourNext');
+    }
+    assert(!(await page.locator('#tour').isVisible()), 'tour did not finish');
+    assert.equal(await page.locator('.tour-focus').count(), 0);
+    await page.click('#tourStart');
+    await page.click('#tourClose');
+    assert(!(await page.locator('#tour').isVisible()));
+    pass('Guided tour visits six sections and closes');
+
+    // Word bank: filter, then jump from a word to its lesson.
+    assert((await page.locator('#wordList dt').count()) >= 84, 'word bank is short');
+    await page.fill('#wordSearch', 'neutral');
+    assert((await page.locator('#wordList dt').count()) < 10);
+    await page.fill('#wordSearch', 'zzzz');
+    assert(await page.locator('#noWords').isVisible());
+    await page.fill('#wordSearch', 'seal-in');
+    await page.click('#wordList [data-goto]');
+    assert((await page.innerText('#readerTitle')).includes('seal-in'));
+    await page.click('#closeReader');
+    await page.fill('#wordSearch', '');
+    pass('Word bank filters and links to lessons');
+
+    // Arcade: play each game to the end and collect stars.
+    assert.equal(await page.locator('[data-play]').count(), 6);
+    const finishRounds = async () => {
+      for (let k = 0; k < 12 && !(await page.locator('#gAgain').count()); k++) {
+        await page.click('#gC [data-g="0"]');
+        await page.click('#gNext');
+      }
+    };
+    for (const g of ['game-conduct', 'game-safe', 'game-ohm', 'game-logic']) {
+      await page.click(`[data-play="${g}"]`);
+      assert.equal(await page.getAttribute(`[data-lab="${g}"]`, 'aria-pressed'), 'true');
+      await finishRounds();
+      assert(/stars/.test(await page.innerText('#gStage')), g + ' did not finish');
+      assert(/You got \d of \d+ right/.test(await page.innerText('#labResult')), g + ' result');
+    }
+    // Symbol match: turn every card over once to learn the deck, then pair them up.
+    await page.click('[data-play="game-symbols"]');
+    assert.equal(await page.locator('#gCards [data-card]').count(), 12);
+    const where = {};
+    const isMatched = async i => (await page.locator(`[data-card="${i}"].matched`).count()) > 0;
+    for (let i = 0; i < 12; i++) {
+      if (!(await isMatched(i))) await page.click(`[data-card="${i}"]`);
+      const key = (await page.getAttribute(`[data-card="${i}"]`, 'aria-label'))
+        .replace(/^Card \d+: /, '')
+        .replace(/ (symbol|name)$/, '');
+      (where[key] = where[key] || []).push(i);
+    }
+    assert.equal(Object.keys(where).length, 6);
+    const won = async () => (await page.locator('#gAgain').count()) > 0;
+    for (const [x, y] of Object.values(where))
+      for (let tries = 0; tries < 3 && !(await won()) && !(await isMatched(x)); tries++) {
+        await page.click(`[data-card="${x}"]`);
+        if (!(await won()) && !(await isMatched(x))) await page.click(`[data-card="${y}"]`);
+      }
+    assert(await page.locator('#gAgain').count(), 'symbol match did not finish');
+    await page.click('[data-play="game-breaker"]');
+    for (let k = 0; k < 3; k++) {
+      await page.click('#gPicks [data-pick] >> nth=5');
+      await page.click('#gLock');
+      assert(/best possible load/.test(await page.innerText('#labResult')));
+      await page.click('#gNext');
+    }
+    assert(/You scored \d+ of 300/.test(await page.innerText('#labResult')));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    assert(+(await page.innerText('#statLabs')) >= 6, 'labs tried not counted');
+    assert(
+      (await page.evaluate(() => JSON.parse(localStorage.getItem('spark-academy-play-v1')).kids.stars)) !=
+        null
+    );
+    pass('All six arcade games can be played to the end, and stars and labs tried are saved');
+
+    // Lab guide and previous/next buttons.
+    await page.click('[data-lab="ohm"]');
+    assert((await page.innerText('#guideCount')).includes('1 of 3'));
+    const g1 = await page.innerText('#guideText');
+    await page.click('#guideNext');
+    assert.notEqual(await page.innerText('#guideText'), g1);
+    await page.click('#labNext');
+    assert.equal(await page.getAttribute('[data-lab="network"]', 'aria-pressed'), 'true');
+    assert((await page.innerText('#guideCount')).includes('1 of 3'), 'guide did not restart for a new lab');
+    await page.click('#labPrev');
+    assert.equal(await page.getAttribute('[data-lab="ohm"]', 'aria-pressed'), 'true');
+    pass('Every lab has a step guide, and labs can be stepped through in order');
 
     for (const lab of labs) {
       const before = errors.length;
@@ -143,6 +237,16 @@ let root;
           `${aud} ${title}: quiz did not finish`
         );
         assert(!/undefined|NaN/.test(await page.innerText('#reader')), `${aud} ${title}: shows undefined`);
+        for (const id of ['readerIdea', 'readerAnalogy', 'readerMyth', 'readerTruth', 'readerCaption'])
+          assert((await page.innerText('#' + id)).trim(), `${aud} ${title}: ${id} is empty`);
+        assert.equal(await page.locator('#readerDiagram svg').count(), 1, `${aud} ${title}: no picture`);
+        assert((await page.locator('#readerTerms dt').count()) >= 3, `${aud} ${title}: key words missing`);
+        assert.equal(
+          await page.locator('#stepDone li').count(),
+          3,
+          `${aud} ${title}: earlier steps not kept`
+        );
+        assert(!(await page.locator('#learn').isVisible()), 'lesson list still showing behind the lesson');
         if (await page.isVisible('#relatedLab')) await page.click('#relatedLab');
         if (i === 0) await a11y(page, aud + ' lesson reader');
         await page.click('#closeReader');
@@ -152,11 +256,14 @@ let root;
     await page.click('[data-lab="circuit"]');
     assert(await page.locator('#labPanel .kid-tip').isVisible(), 'Kids lab tip missing');
     await page.click('[data-lesson="1"]');
-    const kidStep = await page.innerText('#stepText');
+    const kidStep = await page.innerText('#stepText'),
+      kidIdea = await page.innerText('#readerIdea');
     await side('adults');
     assert.equal(await page.locator('#labPanel .kid-tip').count(), 0, 'Kids tip shown to Adults');
     await page.click('[data-lesson="1"]');
     assert.notEqual(await page.innerText('#stepText'), kidStep, 'Adults side shows the Kids steps');
+    assert.notEqual(await page.innerText('#readerIdea'), kidIdea, 'Adults side shows the Kids big idea');
+    await a11y(page, 'adults home and lesson');
     await page.click('#closeReader');
     // Progress: download a file, load it back, and fill in the certificate.
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#downloadProgress')]);
