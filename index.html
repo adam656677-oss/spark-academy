@@ -9,6 +9,7 @@
     />
     <title>Spark Academy · Electricity for everyone</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="gfx3d.css" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23ffd166%22/%3E%3Cpath d=%22M37 6 17 36h13l-4 22 21-31H34z%22 fill=%22%231b2440%22/%3E%3C/svg%3E"
@@ -89,7 +90,8 @@
       <a href="#home" class="brand"><span class="bolt" aria-hidden="true">ϟ</span>Spark Academy</a>
       <nav aria-label="Main">
         <a href="#learn">Lessons</a><a href="#arcade">Games</a><a href="#labs">Lab</a
-        ><a href="#words">Words</a><a href="nec-guide.html">NEC guide</a><a href="#about">About</a>
+        ><a href="#words">Words</a><a href="plc-academy.html">PLC Academy</a
+        ><a href="nec-guide.html">NEC guide</a><a href="#about">About</a>
       </nav>
       <span class="side-badge" id="sideBadge"></span>
     </header>
@@ -126,6 +128,28 @@
           damaged electrical equipment, stay away and tell a trusted adult.
         </p>
       </aside>
+      <section id="see3d" aria-labelledby="see3dTitle">
+        <div class="sec-head">
+          <div class="eyebrow">New · in 3D</div>
+          <h2 id="see3dTitle">See electricity move</h2>
+        </div>
+        <div class="see3d-grid">
+          <div id="hero3d" class="hero3d"></div>
+          <div class="card see3d-card">
+            <h3>Three-phase power, spinning</h3>
+            <p>
+              Three AC waves, one third of a cycle apart, make six coils light in turn. The magnetic field
+              spins, and the rotor chases it. That is how most factory motors turn.
+            </p>
+            <h3>New: PLC Academy</h3>
+            <p>
+              Learn PLCs with seven animated 3D labs, a ladder logic workbench, quizzes and the best free
+              tutorials: from the scan cycle to star-delta starters.
+            </p>
+            <a class="button primary big" href="plc-academy.html">Open PLC Academy →</a>
+          </div>
+        </div>
+      </section>
       <section id="how" aria-labelledby="howTitle">
         <div class="sec-head">
           <div class="eyebrow">How it works</div>
@@ -393,6 +417,8 @@
       <button id="changeSide" class="linklike">Change side (Kids or Adults)</button>
     </footer>
     <noscript>This site needs JavaScript enabled.</noscript>
+    <script src="gfx3d.js"></script>
+    <script src="hero3d.js"></script>
     <script src="curriculum.js"></script>
     <script src="questions.js"></script>
     <script src="content-power.js"></script>

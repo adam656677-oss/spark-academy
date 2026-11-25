@@ -25,7 +25,10 @@ t('A start/stop seal-in remembers, and a normally-closed STOP wired as 1 = not p
 });
 
 t('A broken STOP wire (reads 0) stops the motor, which is why stop buttons are normally closed', () => {
-  const p = run('[XIC(START) | XIC(MOTOR)] XIC(STOP) OTE(MOTOR)', { inputs: ['START', 'STOP'], outputs: ['MOTOR'] });
+  const p = run('[XIC(START) | XIC(MOTOR)] XIC(STOP) OTE(MOTOR)', {
+    inputs: ['START', 'STOP'],
+    outputs: ['MOTOR']
+  });
   p.scan({ START: true, STOP: true });
   assert.equal(p.scan({ START: false, STOP: true }).outputs.MOTOR, true);
   assert.equal(p.scan({ START: false, STOP: false }).outputs.MOTOR, false);
@@ -107,7 +110,10 @@ t('CTU counts rising edges only, sets DN at the preset, and RES clears it', () =
 });
 
 t('OTL latches and OTU unlatches, and the latch survives with no input', () => {
-  const p = run('XIC(SET) OTL(Q)\nXIC(CLR) OTU(Q)\nXIC(Q) OTE(LAMP)', { inputs: ['SET', 'CLR'], outputs: ['LAMP'] });
+  const p = run('XIC(SET) OTL(Q)\nXIC(CLR) OTU(Q)\nXIC(Q) OTE(LAMP)', {
+    inputs: ['SET', 'CLR'],
+    outputs: ['LAMP']
+  });
   assert.equal(p.scan({ SET: true }).outputs.LAMP, true);
   assert.equal(p.scan({}).outputs.LAMP, true);
   assert.equal(p.scan({ CLR: true }).outputs.LAMP, false);
@@ -123,7 +129,10 @@ t('A one-shot makes a push button toggle: press, release, press again', () => {
 });
 
 t('Comparisons and 16-bit integer math, including wrap-around on overflow', () => {
-  const p = run('XIC(GO) ADD(32767,1,X)\nGRT(X,0) OTE(POS)\nLES(X,0) OTE(NEG)', { inputs: ['GO'], outputs: ['POS', 'NEG'] });
+  const p = run('XIC(GO) ADD(32767,1,X)\nGRT(X,0) OTE(POS)\nLES(X,0) OTE(NEG)', {
+    inputs: ['GO'],
+    outputs: ['POS', 'NEG']
+  });
   const r = p.scan({ GO: true });
   assert.equal(p.mem.X, -32768);
   assert.equal(r.outputs.NEG, true);
@@ -155,7 +164,8 @@ t('Power flow is reported for every element, for animation', () => {
 });
 
 t('Structured Text matches the ladder logic', () => {
-  const src = '// seal-in\n[XIC(START) | XIC(MOTOR)] XIC(STOP) OTE(MOTOR)\nXIC(IN) TON(T1,3s)\nXIC(PE) CTU(C1,5)';
+  const src =
+    '// seal-in\n[XIC(START) | XIC(MOTOR)] XIC(STOP) OTE(MOTOR)\nXIC(IN) TON(T1,3s)\nXIC(PE) CTU(C1,5)';
   const st = E.toST(E.parse(src));
   assert(st.includes('MOTOR := (START OR MOTOR) AND STOP;'), st);
   assert(st.includes('T1(IN := IN, PT := T#3s);'), st);

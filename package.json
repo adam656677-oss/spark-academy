@@ -6,8 +6,8 @@
   "license": "MIT",
   "scripts": {
     "test": "node run-tests.cjs",
-    "test:browser": "node tests-browser.cjs",
-    "test:all": "node run-tests.cjs && node tests-browser.cjs"
+    "test:browser": "node tests-browser.cjs && node tests-plc-browser.cjs",
+    "test:all": "node run-tests.cjs && node tests-browser.cjs && node tests-plc-browser.cjs"
   },
   "engines": {
     "node": ">=18"

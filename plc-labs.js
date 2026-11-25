@@ -20,7 +20,8 @@ const PLCLabs = (() => {
   };
   let uid = 0;
   const nextId = p => p + ++uid;
-  const button = (text, onclick, props = {}) => el('button', Object.assign({ type: 'button', text, onclick }, props));
+  const button = (text, onclick, props = {}) =>
+    el('button', Object.assign({ type: 'button', text, onclick }, props));
   /** A row of toggle buttons where one is pressed. */
   const segmented = (label, options, current, onchange) => {
     const wrap = el('div', { class: 'seg', role: 'group', 'aria-label': label });
@@ -78,7 +79,10 @@ const PLCLabs = (() => {
       src: `// Series contacts are AND: both must be closed to pass power\nXIC(A) XIC(B) OTE(LAMP)`,
       inputs: [sw('A', 'Switch A'), sw('B', 'Switch B')],
       outputs: ['LAMP'],
-      tips: ['Try all four combinations of A and B. Which one lights the lamp?', 'Watch the power-flow dashes: they stop at the first open contact.']
+      tips: [
+        'Try all four combinations of A and B. Which one lights the lamp?',
+        'Watch the power-flow dashes: they stop at the first open contact.'
+      ]
     },
     {
       id: 'or',
@@ -94,7 +98,9 @@ const PLCLabs = (() => {
       src: `// XIO passes power when its bit is OFF\nXIO(A) OTE(LAMP)`,
       inputs: [sw('A', 'Switch A')],
       outputs: ['LAMP'],
-      tips: ['The lamp is ON when A is OFF. Examine-if-closed (XIC) asks "is it on?"; examine-if-open (XIO) asks "is it off?".']
+      tips: [
+        'The lamp is ON when A is OFF. Examine-if-closed (XIC) asks "is it on?"; examine-if-open (XIO) asks "is it off?".'
+      ]
     },
     {
       id: 'xor',
@@ -110,7 +116,11 @@ const PLCLabs = (() => {
       src: `// START is momentary. The MOTOR contact in parallel with it holds the rung true.\n// STOP and OVL are normally closed, so they read 1 until pressed or tripped.\n[XIC(START) | XIC(MOTOR)] XIC(STOP) XIC(OVL) OTE(MOTOR)`,
       inputs: [pb('START', 'START (hold)'), nc('STOP', 'STOP (hold)'), nc('OVL', 'Overload trip (hold)')],
       outputs: ['MOTOR'],
-      tips: ['Tap START. Release. Why does MOTOR stay on?', 'Hold STOP: the motor drops out and stays off after you let go.', 'Look at the STOP terminal value while the button is NOT pressed. It is 1. A broken wire would read 0 and stop the motor.']
+      tips: [
+        'Tap START. Release. Why does MOTOR stay on?',
+        'Hold STOP: the motor drops out and stays off after you let go.',
+        'Look at the STOP terminal value while the button is NOT pressed. It is 1. A broken wire would read 0 and stop the motor.'
+      ]
     },
     {
       id: 'latch',
@@ -118,7 +128,10 @@ const PLCLabs = (() => {
       src: `// OTL sets a bit and OTU clears it. The bit keeps its state with no input.\nXIC(SET) OTL(Q)\nXIC(CLR) OTU(Q)\nXIC(Q) OTE(LAMP)`,
       inputs: [pb('SET', 'SET (hold)'), pb('CLR', 'CLEAR (hold)')],
       outputs: ['LAMP'],
-      tips: ['Unlike the seal-in, a latch keeps its state when the PLC loses power, if the bit is retentive. Is that always what you want after a power cut?', 'Hold SET and CLEAR together. Which wins? (Rung order decides.)']
+      tips: [
+        'Unlike the seal-in, a latch keeps its state when the PLC loses power, if the bit is retentive. Is that always what you want after a power cut?',
+        'Hold SET and CLEAR together. Which wins? (Rung order decides.)'
+      ]
     },
     {
       id: 'interlock',
@@ -126,7 +139,10 @@ const PLCLabs = (() => {
       src: `// Each direction is blocked while the other is running.\n[XIC(FWD) | XIC(F_RUN)] XIC(STOP) XIO(R_RUN) OTE(F_RUN)\n[XIC(REV) | XIC(R_RUN)] XIC(STOP) XIO(F_RUN) OTE(R_RUN)`,
       inputs: [pb('FWD', 'FORWARD (hold)'), pb('REV', 'REVERSE (hold)'), nc('STOP', 'STOP (hold)')],
       outputs: ['F_RUN', 'R_RUN'],
-      tips: ['Start forward, then press REVERSE. Nothing happens: that is the interlock.', 'Real reversing starters also add a hardwired mechanical or electrical interlock. Software alone is not enough to prevent a short circuit.']
+      tips: [
+        'Start forward, then press REVERSE. Nothing happens: that is the interlock.',
+        'Real reversing starters also add a hardwired mechanical or electrical interlock. Software alone is not enough to prevent a short circuit.'
+      ]
     },
     {
       id: 'toggle',
@@ -134,7 +150,10 @@ const PLCLabs = (() => {
       src: `// ONS passes power for ONE scan when its input turns on.\nXIC(PB) ONS(S1) XIO(LAMP) OTL(NEXT)\nXIC(PB) ONS(S2) XIC(LAMP) OTU(NEXT)\nXIC(NEXT) OTE(LAMP)`,
       inputs: [pb('PB', 'Push button (hold)')],
       outputs: ['LAMP'],
-      tips: ['Press and release: on. Press again: off. Hold the button for a long time. Why does it not flicker?', 'Remove the ONS(S1) and ONS(S2) and run again to see what happens without edge detection.']
+      tips: [
+        'Press and release: on. Press again: off. Hold the button for a long time. Why does it not flicker?',
+        'Remove the ONS(S1) and ONS(S2) and run again to see what happens without edge detection.'
+      ]
     },
     {
       id: 'ton',
@@ -142,7 +161,10 @@ const PLCLabs = (() => {
       src: `// TON counts while its rung is true and resets the instant it goes false.\nXIC(START) TON(T1,3s)\nXIC(T1.TT) OTE(WAITING)\nXIC(T1.DN) OTE(LAMP)`,
       inputs: [sw('START', 'START (switch)')],
       outputs: ['WAITING', 'LAMP'],
-      tips: ['Turn START on. LAMP comes on after 3 seconds. Turn it off after 2 seconds: what does the accumulator do?', 'TT is "timer timing", DN is "done". Look for them on the timing diagram.']
+      tips: [
+        'Turn START on. LAMP comes on after 3 seconds. Turn it off after 2 seconds: what does the accumulator do?',
+        'TT is "timer timing", DN is "done". Look for them on the timing diagram.'
+      ]
     },
     {
       id: 'tof',
@@ -158,7 +180,10 @@ const PLCLabs = (() => {
       src: `// RTO keeps its time when the rung goes false, until RES clears it.\nXIC(RUNNING) RTO(T1,6s)\nXIC(T1.DN) OTE(SERVICE)\nXIC(RESET) RES(T1)`,
       inputs: [sw('RUNNING', 'Machine running (switch)'), pb('RESET', 'RESET (hold)')],
       outputs: ['SERVICE'],
-      tips: ['Run for 3 s, stop, run for 3 s more: SERVICE comes on. The timer added the run times together.', 'Use RESET after the service is done.']
+      tips: [
+        'Run for 3 s, stop, run for 3 s more: SERVICE comes on. The timer added the run times together.',
+        'Use RESET after the service is done.'
+      ]
     },
     {
       id: 'flasher',
@@ -166,7 +191,10 @@ const PLCLabs = (() => {
       src: `// T1 times the "on" half, T2 the "off" half, and each restarts the other.\nXIC(ENABLE) XIO(T2.DN) TON(T1,500ms)\nXIC(T1.DN) TON(T2,500ms)\nXIC(ENABLE) XIC(T1.DN) OTE(LAMP)`,
       inputs: [sw('ENABLE', 'ENABLE (switch)')],
       outputs: ['LAMP'],
-      tips: ['Turn ENABLE on and watch the timing diagram make a square wave.', 'Change 500ms to 250ms in the program text and press Run program.']
+      tips: [
+        'Turn ENABLE on and watch the timing diagram make a square wave.',
+        'Change 500ms to 250ms in the program text and press Run program.'
+      ]
     },
     {
       id: 'ctu',
@@ -174,7 +202,10 @@ const PLCLabs = (() => {
       src: `// CTU adds 1 each time its rung goes from false to true.\nXIC(PE) CTU(C1,5)\nXIC(C1.DN) OTE(FULL)\nXIC(RESET) RES(C1)`,
       inputs: [pb('PE', 'Sensor pulse (hold)'), pb('RESET', 'RESET (hold)')],
       outputs: ['FULL'],
-      tips: ['Tap the sensor five times. Then press RESET.', 'Hold the sensor for a long time. It counts only once: the counter needs a new rising edge for each count.']
+      tips: [
+        'Tap the sensor five times. Then press RESET.',
+        'Hold the sensor for a long time. It counts only once: the counter needs a new rising edge for each count.'
+      ]
     },
     {
       id: 'compare',
@@ -182,7 +213,10 @@ const PLCLabs = (() => {
       src: `// Compare instructions are contacts that pass power when the comparison is true.\nGRT(LEVEL,80) OTE(HIGH)\nLES(LEVEL,20) OTE(LOW)\nGEQ(LEVEL,20) LEQ(LEVEL,80) OTE(NORMAL)`,
       inputs: [{ tag: 'LEVEL', label: 'Level %', kind: 'num', min: 0, max: 100, val: 50 }],
       outputs: ['HIGH', 'LOW', 'NORMAL'],
-      tips: ['Drag LEVEL through 20 and 80. At exactly 80 is HIGH on? Why not?', 'Real alarms add a deadband so a noisy signal does not chatter on and off.']
+      tips: [
+        'Drag LEVEL through 20 and 80. At exactly 80 is HIGH on? Why not?',
+        'Real alarms add a deadband so a noisy signal does not chatter on and off.'
+      ]
     },
     {
       id: 'blank',
@@ -190,7 +224,10 @@ const PLCLabs = (() => {
       src: `// Write rungs here, one per line. Press Run program.\n// Series contacts are AND, [a | b] is OR.\n[XIC(A) | XIC(B)] XIO(C) OTE(Y)`,
       inputs: null,
       outputs: null,
-      tips: ['Instructions: XIC XIO ONS OTE OTL OTU TON TOF RTO CTU RES MOV ADD SUB MUL DIV EQU NEQ GRT GEQ LES LEQ.', 'Any tag that no rung writes becomes an input switch automatically.']
+      tips: [
+        'Instructions: XIC XIO ONS OTE OTL OTU TON TOF RTO CTU RES MOV ADD SUB MUL DIV EQU NEQ GRT GEQ LES LEQ.',
+        'Any tag that no rung writes becomes an input switch automatically.'
+      ]
     }
   ];
 
@@ -257,7 +294,15 @@ const PLCLabs = (() => {
       left.append(field('Program (one rung per line)', ta));
       const err = el('p', { class: 'lab-error', role: 'alert' });
       const runProg = button('Run program', () => load(ta.value), { class: 'primary' });
-      left.append(el('div', { class: 'row' }, runProg, button('Restore example', () => select(preset.id))), err);
+      left.append(
+        el(
+          'div',
+          { class: 'row' },
+          runProg,
+          button('Restore example', () => select(preset.id))
+        ),
+        err
+      );
       left.append(
         el('p', {
           id: 'ws-help',
@@ -272,10 +317,22 @@ const PLCLabs = (() => {
       const runBtn = button('Pause', () => setRun(!running), { 'aria-pressed': 'false' });
       const stepBtn = button('Run one scan', () => doScan(), { disabled: true });
       const resetBtn = button('Reset', () => load(ta.value, true));
-      const spd = el('select', {}, ...[[0.25, '0.25×'], [1, '1×'], [3, '3×']].map(([v, t]) => el('option', { value: v, text: t })));
+      const spd = el(
+        'select',
+        {},
+        ...[
+          [0.25, '0.25×'],
+          [1, '1×'],
+          [3, '3×']
+        ].map(([v, t]) => el('option', { value: v, text: t }))
+      );
       spd.value = '1';
       spd.onchange = () => (speed = +spd.value);
-      const scn = el('select', {}, ...[10, 20, 50, 100, 250].map(v => el('option', { value: v, text: v + ' ms' })));
+      const scn = el(
+        'select',
+        {},
+        ...[10, 20, 50, 100, 250].map(v => el('option', { value: v, text: v + ' ms' }))
+      );
       scn.value = '50';
       scn.onchange = () => {
         scanMs = +scn.value;
@@ -283,13 +340,22 @@ const PLCLabs = (() => {
       };
       ctrl.append(runBtn, stepBtn, resetBtn, field('Speed', spd), field('Scan time', scn));
       right.append(ctrl);
-      const ladderHost = el('div', { class: 'lv-host', role: 'region', 'aria-label': 'Ladder diagram', tabindex: '0' });
+      const ladderHost = el('div', {
+        class: 'lv-host',
+        role: 'region',
+        'aria-label': 'Ladder diagram',
+        tabindex: '0'
+      });
       right.append(ladderHost);
       const outs = el('div', { class: 'outputs', role: 'status', 'aria-label': 'Outputs' });
       right.append(el('h4', { text: 'Outputs' }), outs);
       const traceHost = el('div', { class: 'trace-host' });
       right.append(el('h4', { text: 'Timing diagram (the last 15 seconds)' }), traceHost);
-      const stBox = el('details', { class: 'st' }, el('summary', { text: 'The same logic as Structured Text (IEC 61131-3)' }));
+      const stBox = el(
+        'details',
+        { class: 'st' },
+        el('summary', { text: 'The same logic as Structured Text (IEC 61131-3)' })
+      );
       const stPre = el('pre', { class: 'code-view' });
       stBox.append(stPre);
       right.append(stBox);
@@ -298,7 +364,10 @@ const PLCLabs = (() => {
       const buildInputs = () => {
         inputsBox.innerHTML = '';
         devs = {};
-        const list = preset.inputs && preset.id === sel.value && !ta.dataset.custom ? preset.inputs : io.inputs.map(t => sw(t));
+        const list =
+          preset.inputs && preset.id === sel.value && !ta.dataset.custom
+            ? preset.inputs
+            : io.inputs.map(t => sw(t));
         list.forEach(d => {
           const dev = Object.assign({ on: false, val: d.val }, d);
           devs[d.tag] = dev;
@@ -311,14 +380,17 @@ const PLCLabs = (() => {
           const upd = () => {
             b.setAttribute('aria-pressed', String(dev.on));
             b.innerHTML = '';
-            b.append(el('span', { class: 'dn', text: d.label }), el('span', { class: 'dv', text: 'terminal ' + tag(+terminal(dev)) }));
+            b.append(
+              el('span', { class: 'dn', text: d.label }),
+              el('span', { class: 'dv', text: 'terminal ' + tag(+terminal(dev)) })
+            );
           };
           const tag = v => v;
           dev.upd = upd;
           if (d.kind === 'switch') b.onclick = () => ((dev.on = !dev.on), upd());
           else {
             const down = e => {
-              if (e.type === 'keydown' && (e.key !== ' ' && e.key !== 'Enter')) return;
+              if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return;
               e.preventDefault();
               dev.on = true;
               upd();
@@ -331,7 +403,9 @@ const PLCLabs = (() => {
             };
             b.addEventListener('pointerdown', down);
             b.addEventListener('keydown', down);
-            ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach(ev => b.addEventListener(ev, up));
+            ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach(ev =>
+              b.addEventListener(ev, up)
+            );
           }
           upd();
           inputsBox.append(b);
@@ -372,7 +446,9 @@ const PLCLabs = (() => {
         err.textContent = '';
         const inf = inferIO(prog);
         const known = preset.id === sel.value && text.trim() === preset.src.trim() && preset.inputs;
-        io = known ? { inputs: preset.inputs.map(d => d.tag), outputs: preset.outputs } : { inputs: inf.inputs, outputs: inf.outputs };
+        io = known
+          ? { inputs: preset.inputs.map(d => d.tag), outputs: preset.outputs }
+          : { inputs: inf.inputs, outputs: inf.outputs };
         if (known) delete ta.dataset.custom;
         else ta.dataset.custom = '1';
         const keep = keepDevs ? Object.fromEntries(Object.entries(devs).map(([k, d]) => [k, d.val])) : {};
@@ -383,22 +459,36 @@ const PLCLabs = (() => {
           inputs: io.inputs,
           onToggle: t => {
             const d = devs[t];
-            if (d && d.kind === 'switch') (d.on = !d.on), d.upd();
+            if (d && d.kind === 'switch') ((d.on = !d.on), d.upd());
           }
         });
-        if (trace) trace.dispose(), (traceHost.innerHTML = '');
+        if (trace) (trace.dispose(), (traceHost.innerHTML = ''));
         const tracks = [];
         io.inputs.slice(0, 3).forEach(t => tracks.push({ tag: t, label: t }));
         const tm = [...new Set(PLCEngine.tagsOf(prog).filter(t => /^[TC]\d/.test(t) && !t.includes('.')))];
         tm.forEach(t => {
-          const timer = prog.rungs.some(r => JSON.stringify(r.root).includes('"TON","args":["' + t) || JSON.stringify(r.root).includes('"TOF","args":["' + t) || JSON.stringify(r.root).includes('"RTO","args":["' + t));
+          const timer = prog.rungs.some(
+            r =>
+              JSON.stringify(r.root).includes('"TON","args":["' + t) ||
+              JSON.stringify(r.root).includes('"TOF","args":["' + t) ||
+              JSON.stringify(r.root).includes('"RTO","args":["' + t)
+          );
           const pre = findPreset(prog, t);
-          tracks.push({ tag: t + '.ACC', label: t + ' acc', kind: 'num', max: pre || 1000, color: '#c4a6ff' });
+          tracks.push({
+            tag: t + '.ACC',
+            label: t + ' acc',
+            kind: 'num',
+            max: pre || 1000,
+            color: '#c4a6ff'
+          });
           tracks.push({ tag: t + '.DN', label: t + '.DN', color: '#8fb8ff' });
           void timer;
         });
         io.outputs.slice(0, 3).forEach(t => tracks.push({ tag: t, label: t, color: '#ffd166' }));
-        trace = new LadderView.Trace(traceHost, tracks.slice(0, 8), { dt: scanMs, keep: Math.round(15000 / scanMs) });
+        trace = new LadderView.Trace(traceHost, tracks.slice(0, 8), {
+          dt: scanMs,
+          keep: Math.round(15000 / scanMs)
+        });
         buildInputs();
         Object.entries(keep).forEach(([k, v]) => devs[k] && v !== undefined && (devs[k].val = v));
         stPre.textContent = PLCEngine.toST(prog);
@@ -461,37 +551,43 @@ const PLCLabs = (() => {
     psu: {
       name: 'Power supply (PSU)',
       what: 'Turns the incoming mains voltage (for example 120 or 230 V AC) into a steady 24 V DC that feeds the CPU, the I/O modules and often the sensors.',
-      notice: 'Look for the green "24 V OK" light. Size the supply for the total load plus about 20 to 25 % spare, and protect each branch with its own fuse or breaker.',
+      notice:
+        'Look for the green "24 V OK" light. Size the supply for the total load plus about 20 to 25 % spare, and protect each branch with its own fuse or breaker.',
       safety: 'The mains side of a supply can kill. Only qualified people open or wire it.'
     },
     cpu: {
       name: 'CPU (processor)',
       what: 'The brain. It stores the program and the data, runs the scan, and talks to the other modules over the backplane. The mode switch or software chooses RUN (execute) or STOP (program).',
-      notice: 'Three LEDs tell the story: RUN (green) means the program is executing, STOP means it is halted, ERR (red) means a fault. The small screen shows the scan counter ticking.',
+      notice:
+        'Three LEDs tell the story: RUN (green) means the program is executing, STOP means it is halted, ERR (red) means a fault. The small screen shows the scan counter ticking.',
       safety: 'Putting a PLC into RUN can start machinery. Check that the area is clear first.'
     },
     di: {
       name: 'Digital input module',
       what: 'Reads on/off signals from pushbuttons, limit switches and sensors. Each terminal sees a voltage (for example 24 V DC) as 1 and no voltage as 0, and its LED shows what the PLC sees.',
-      notice: 'Click the pushbutton in the 3D view. Input LED 0 lights, a moment later the CPU has scanned it. If the LED is off but the button is pressed, the problem is in the wiring or the sensor, not the program.',
+      notice:
+        'Click the pushbutton in the 3D view. Input LED 0 lights, a moment later the CPU has scanned it. If the LED is off but the button is pressed, the problem is in the wiring or the sensor, not the program.',
       safety: 'Inputs are not isolation points. A dead input LED never proves a circuit is safe to touch.'
     },
     do: {
       name: 'Digital output module',
       what: 'Switches loads on and off: lamps, relay coils, solenoid valves, contactor coils. The three main types are relay (any voltage, slow, wears), transistor (DC only, fast, silent) and triac (AC only).',
-      notice: 'Output LED 0 follows the program. The lamp lights when the module closes its contact. A lit LED means the PLC is asking for it, not that the load really moved.',
+      notice:
+        'Output LED 0 follows the program. The lamp lights when the module closes its contact. A lit LED means the PLC is asking for it, not that the load really moved.',
       safety: 'A relay output switches a real, possibly hazardous voltage even when the PLC is in STOP.'
     },
     ai: {
       name: 'Analog input module',
       what: 'Measures a range, not just on/off: for example a 4 to 20 mA signal from a level or pressure transmitter, converted to a number (counts) the program can scale.',
-      notice: 'The tank lab later shows 4 mA = empty and 20 mA = full. A reading near 0 mA means a broken wire, which is why the scale starts at 4 mA.',
+      notice:
+        'The tank lab later shows 4 mA = empty and 20 mA = full. A reading near 0 mA means a broken wire, which is why the scale starts at 4 mA.',
       safety: 'Never assume a loop is dead: it can still carry current from its own supply.'
     },
     com: {
       name: 'Communication module',
       what: 'Connects the PLC to networks: Ethernet for programming, HMIs, SCADA and other PLCs, or fieldbus links to drives and remote I/O. Protocols include Modbus, EtherNet/IP, PROFINET and OPC UA.',
-      notice: 'The activity LED flickers whenever data moves. The Network lab shows what travels over those cables.',
+      notice:
+        'The activity LED flickers whenever data moves. The Network lab shows what travels over those cables.',
       safety: 'An open network port is an open door. Keep control networks separate from office networks.'
     }
   };
@@ -505,7 +601,9 @@ const PLCLabs = (() => {
       grid.append(stageWrap, side);
       const { ctl } = await mountStage(stageWrap, Scenes.rack, 'tall');
       if (!ctl) {
-        side.append(note('warn', 'The 3D view needs WebGL. Try a different browser. The explanations below still work.'));
+        side.append(
+          note('warn', 'The 3D view needs WebGL. Try a different browser. The explanations below still work.')
+        );
       }
       const card = el('div', { class: 'infocard', 'aria-live': 'polite' });
       const show = id => {
@@ -513,24 +611,44 @@ const PLCLabs = (() => {
         if (!id) {
           card.append(
             el('h4', { text: 'A modular PLC' }),
-            el('p', { text: 'Pick a part, or click one in the 3D view. A real PLC is a row of modules on a DIN rail, all talking over a shared backplane bus (the glowing blue line).' })
+            el('p', {
+              text: 'Pick a part, or click one in the 3D view. A real PLC is a row of modules on a DIN rail, all talking over a shared backplane bus (the glowing blue line).'
+            })
           );
           return;
         }
         const p = PARTS[id];
-        card.append(el('h4', { text: p.name }), el('p', { text: p.what }), el('p', { class: 'see', html: '<b>What to notice:</b> ' }), note('safe', '<b>Safety:</b> ' + p.safety));
+        card.append(
+          el('h4', { text: p.name }),
+          el('p', { text: p.what }),
+          el('p', { class: 'see', html: '<b>What to notice:</b> ' }),
+          note('safe', '<b>Safety:</b> ' + p.safety)
+        );
         card.querySelector('.see').append(p.notice);
       };
       const list = el('div', { class: 'seg vert', role: 'group', 'aria-label': 'PLC parts' });
       const btns = {};
       Object.keys(PARTS).forEach(id => {
-        const b = button(PARTS[id].name, () => (ctl ? ctl.select(id) : show(id)), { 'aria-pressed': 'false' });
+        const b = button(PARTS[id].name, () => (ctl ? ctl.select(id) : show(id)), {
+          'aria-pressed': 'false'
+        });
         list.append(b);
         btns[id] = b;
       });
-      const mark = id => Object.entries(btns).forEach(([k, b]) => b.setAttribute('aria-pressed', String(k === id)));
-      const press = button('Press the field pushbutton', () => ctl && ctl.press(), { 'aria-pressed': 'false' });
-      const ex = range('Explode the rack', 0, 100, 0, 1, v => ctl && ctl.setExplode(v / 100), v => v + ' %');
+      const mark = id =>
+        Object.entries(btns).forEach(([k, b]) => b.setAttribute('aria-pressed', String(k === id)));
+      const press = button('Press the field pushbutton', () => ctl && ctl.press(), {
+        'aria-pressed': 'false'
+      });
+      const ex = range(
+        'Explode the rack',
+        0,
+        100,
+        0,
+        1,
+        v => ctl && ctl.setExplode(v / 100),
+        v => v + ' %'
+      );
       let tourT = 0;
       const stopTour = () => {
         clearInterval(tourT);
@@ -552,7 +670,18 @@ const PLCLabs = (() => {
           ctl.select(ids[i]);
         }, 6500);
       });
-      side.append(card, list, el('div', { class: 'row' }, press, button('Overview', () => (stopTour(), ctl ? ctl.overview() : show(null)))), ex, tourBtn);
+      side.append(
+        card,
+        list,
+        el(
+          'div',
+          { class: 'row' },
+          press,
+          button('Overview', () => (stopTour(), ctl ? ctl.overview() : show(null)))
+        ),
+        ex,
+        tourBtn
+      );
       if (ctl) {
         ctl.onSelect((ev, v) => {
           if (ev === 'select') (mark(v), show(v));
@@ -580,48 +709,124 @@ const PLCLabs = (() => {
       grid.append(stageWrap, side);
       const { ctl } = await mountStage(stageWrap, Scenes.scan, 'tall');
       if (!ctl) {
-        side.append(note('warn', 'The 3D view needs WebGL. Use the Ladder workbench to practise the same logic.'));
+        side.append(
+          note('warn', 'The 3D view needs WebGL. Use the Ladder workbench to practise the same logic.')
+        );
         return () => {};
       }
       const cap = el('div', { class: 'phasecard', 'aria-live': 'polite' });
       const rows = el('table', { class: 'iotable' });
       const devBtns = {};
       const devs = el('div', { class: 'seg', role: 'group', 'aria-label': 'Field devices' });
-      [['START', 'START button'], ['STOP', 'STOP button (normally closed)'], ['SENSOR', 'Box sensor']].forEach(([id, t]) => {
+      [
+        ['START', 'START button'],
+        ['STOP', 'STOP button (normally closed)'],
+        ['SENSOR', 'Box sensor']
+      ].forEach(([id, t]) => {
         const b = button(t + ': released', () => ctl.toggle(id), { 'aria-pressed': 'false' });
         devBtns[id] = b;
         devs.append(b);
       });
-      const modeSeg = segmented('Scan mode', [['run', 'Run'], ['step', 'Step through']], 'run', m => ctl.setMode(m));
+      const modeSeg = segmented(
+        'Scan mode',
+        [
+          ['run', 'Run'],
+          ['step', 'Step through']
+        ],
+        'run',
+        m => ctl.setMode(m)
+      );
       const stepBtn = button('Next phase', () => ctl.step(), { disabled: true });
-      const spd = segmented('Speed', [[0.5, '0.5×'], [1, '1×'], [2, '2×'], [4, '4×']], 1, v => ctl.setSpeed(v));
-      const focus = el('div', { class: 'seg', role: 'group', 'aria-label': 'Camera views' }, ...[['overview', 'Overview'], ['inputs', 'Inputs'], ['program', 'Program'], ['outputs', 'Outputs']].map(([v, t]) => button(t, () => ctl.focus(v))));
+      const spd = segmented(
+        'Speed',
+        [
+          [0.5, '0.5×'],
+          [1, '1×'],
+          [2, '2×'],
+          [4, '4×']
+        ],
+        1,
+        v => ctl.setSpeed(v)
+      );
+      const focus = el(
+        'div',
+        { class: 'seg', role: 'group', 'aria-label': 'Camera views' },
+        ...[
+          ['overview', 'Overview'],
+          ['inputs', 'Inputs'],
+          ['program', 'Program'],
+          ['outputs', 'Outputs']
+        ].map(([v, t]) => button(t, () => ctl.focus(v)))
+      );
       const challenges = el(
         'ol',
         { class: 'tips' },
         el('li', { text: 'Step through one scan. Which phase changes the motor? (Only WRITE.)' }),
-        el('li', { text: 'Click START. Run: the motor starts. Click START again to release: the motor stays on. Why? (The seal-in contact in rung 1.)' }),
-        el('li', { text: 'In Step mode, stop at SOLVE, then click STOP. Does this scan notice? Watch the orange "changed!" tag. (No: the PLC uses the frozen copy. It sees it next scan.)' }),
-        el('li', { text: 'Turn on the sensor while the motor runs: the lamp turns on. Break the AND: release the sensor.' })
+        el('li', {
+          text: 'Click START. Run: the motor starts. Click START again to release: the motor stays on. Why? (The seal-in contact in rung 1.)'
+        }),
+        el('li', {
+          text: 'In Step mode, stop at SOLVE, then click STOP. Does this scan notice? Watch the orange "changed!" tag. (No: the PLC uses the frozen copy. It sees it next scan.)'
+        }),
+        el('li', {
+          text: 'Turn on the sensor while the motor runs: the lamp turns on. Break the AND: release the sensor.'
+        })
       );
-      side.append(cap, devs, el('div', { class: 'row' }, modeSeg, stepBtn), spd, focus, rows, el('div', { class: 'tipbox' }, el('b', { text: 'Try this' }), challenges), button('Reset', () => ctl.reset()));
-      const ladderHost = el('div', { class: 'lv-host', role: 'region', 'aria-label': 'Ladder program of the scan theater', tabindex: '0' });
+      side.append(
+        cap,
+        devs,
+        el('div', { class: 'row' }, modeSeg, stepBtn),
+        spd,
+        focus,
+        rows,
+        el('div', { class: 'tipbox' }, el('b', { text: 'Try this' }), challenges),
+        button('Reset', () => ctl.reset())
+      );
+      const ladderHost = el('div', {
+        class: 'lv-host',
+        role: 'region',
+        'aria-label': 'Ladder program of the scan theater',
+        tabindex: '0'
+      });
       panel.append(el('h4', { text: 'The program the PLC is running' }), ladderHost);
       const lv = new LadderView.View(ladderHost, ctl.prog);
       const upd = st => {
         cap.innerHTML = '';
         cap.append(el('b', { text: st.phaseTitle }), el('p', { text: st.phaseText }));
-        if (st.stale.length) cap.append(el('p', { class: 'warn', text: 'Changed after the READ phase, so the PLC has not seen it yet: ' + st.stale.join(', ') + '.' }));
+        if (st.stale.length)
+          cap.append(
+            el('p', {
+              class: 'warn',
+              text:
+                'Changed after the READ phase, so the PLC has not seen it yet: ' + st.stale.join(', ') + '.'
+            })
+          );
         stepBtn.disabled = !st.waiting;
         Object.entries(devBtns).forEach(([id, b]) => {
           const on = st.dev[id];
           b.setAttribute('aria-pressed', String(on));
           const word = id === 'SENSOR' ? (on ? 'box present' : 'clear') : on ? 'pressed' : 'released';
-          b.textContent = { START: 'START button', STOP: 'STOP button (normally closed)', SENSOR: 'Box sensor' }[id] + ': ' + word;
+          b.textContent =
+            { START: 'START button', STOP: 'STOP button (normally closed)', SENSOR: 'Box sensor' }[id] +
+            ': ' +
+            word;
         });
-        rows.innerHTML = '<caption>Scan #' + st.scans + '</caption><thead><tr><th scope="col">Tag</th><th scope="col">Terminal now</th><th scope="col">Frozen copy (input image)</th></tr></thead>';
+        rows.innerHTML =
+          '<caption>Scan #' +
+          st.scans +
+          '</caption><thead><tr><th scope="col">Tag</th><th scope="col">Terminal now</th><th scope="col">Frozen copy (input image)</th></tr></thead>';
         const tb = el('tbody');
-        ['START', 'STOP', 'SENSOR'].forEach(t => tb.append(el('tr', {}, el('th', { scope: 'row', text: t }), el('td', { text: String(+st.terminals[t]) }), el('td', { text: String(+st.snapshot[t]) }))));
+        ['START', 'STOP', 'SENSOR'].forEach(t =>
+          tb.append(
+            el(
+              'tr',
+              {},
+              el('th', { scope: 'row', text: t }),
+              el('td', { text: String(+st.terminals[t]) }),
+              el('td', { text: String(+st.snapshot[t]) })
+            )
+          )
+        );
         rows.append(tb);
         lv.update(ctl.rt);
       };

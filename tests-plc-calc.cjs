@@ -19,15 +19,18 @@ t('Sinking inputs need PNP (sourcing) sensors; sourcing inputs need NPN; dry con
   assert.equal(C.wiring('sinking', 'npn', true).compatible, false);
 });
 
-t('Output modules: relay fits everything, transistor is DC only and needs a flyback diode on coils, triac is AC only', () => {
-  for (const l of Object.keys(C.LOADS)) assert.equal(C.outputFit('relay', l, false).ok, true);
-  assert.equal(C.outputFit('transistor', 'lamp_dc', false).ok, true);
-  assert.equal(C.outputFit('transistor', 'sol_dc', false).ok, false);
-  assert.equal(C.outputFit('transistor', 'sol_dc', true).ok, true);
-  assert.equal(C.outputFit('transistor', 'lamp_ac', true).ok, false);
-  assert.equal(C.outputFit('triac', 'lamp_ac', false).ok, true);
-  assert.equal(C.outputFit('triac', 'lamp_dc', false).ok, false);
-});
+t(
+  'Output modules: relay fits everything, transistor is DC only and needs a flyback diode on coils, triac is AC only',
+  () => {
+    for (const l of Object.keys(C.LOADS)) assert.equal(C.outputFit('relay', l, false).ok, true);
+    assert.equal(C.outputFit('transistor', 'lamp_dc', false).ok, true);
+    assert.equal(C.outputFit('transistor', 'sol_dc', false).ok, false);
+    assert.equal(C.outputFit('transistor', 'sol_dc', true).ok, true);
+    assert.equal(C.outputFit('transistor', 'lamp_ac', true).ok, false);
+    assert.equal(C.outputFit('triac', 'lamp_ac', false).ok, true);
+    assert.equal(C.outputFit('triac', 'lamp_dc', false).ok, false);
+  }
+);
 
 t('Scaling: 4 to 20 mA counts to percent, and 16-bit integer math can overflow', () => {
   assert.equal(C.scaleReal(6400, 6400, 32000, 0, 100), 0);
@@ -53,7 +56,8 @@ t('A dual-channel E-stop stops the machine and notices a stuck contact; a single
   s = C.safetyStep(s, { estop: false, reset: true, stuck: 'ch1', dual: true }, 0.05);
   s = C.safetyStep(s, { estop: true, reset: false, stuck: 'ch1', dual: true }, 0.05);
   assert.equal(s.outputsOn, false);
-  for (let i = 0; i < 12; i++) s = C.safetyStep(s, { estop: true, reset: false, stuck: 'ch1', dual: true }, 0.05);
+  for (let i = 0; i < 12; i++)
+    s = C.safetyStep(s, { estop: true, reset: false, stuck: 'ch1', dual: true }, 0.05);
   assert.equal(s.latched, true);
   // the same failure on a single channel is dangerous
   let u = { outputsOn: false };
@@ -72,10 +76,11 @@ t('Every troubleshooting scenario reproduces its symptom in the engine and has a
     assert(sc.explain && sc.symptom && sc.evidence, sc.id);
     const { rt } = C.runScenario(sc);
     const m = rt.mem;
-    if (sc.id === 'stop-open') assert.equal(m.MOTOR, false), assert.equal(m.STOP, false);
-    if (sc.id === 'ovl') assert.equal(m.MOTOR, false), assert.equal(m.OVL, false);
-    if (sc.id === 'guard') assert.equal(m['T1.ACC'], 0), assert.equal(m.LAMP === undefined || m.LAMP === false, true);
-    if (sc.id === 'double-coil') assert.equal(m.Y, false), assert.equal(m.A, true);
+    if (sc.id === 'stop-open') (assert.equal(m.MOTOR, false), assert.equal(m.STOP, false));
+    if (sc.id === 'ovl') (assert.equal(m.MOTOR, false), assert.equal(m.OVL, false));
+    if (sc.id === 'guard')
+      (assert.equal(m['T1.ACC'], 0), assert.equal(m.LAMP === undefined || m.LAMP === false, true));
+    if (sc.id === 'double-coil') (assert.equal(m.Y, false), assert.equal(m.A, true));
     if (sc.id === 'stuck-sensor') assert.equal(m['C1.ACC'], 1);
     if (sc.id === 'field-side') assert.equal(m.VALVE, true);
   }

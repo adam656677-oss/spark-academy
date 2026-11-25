@@ -10,13 +10,45 @@
    Timers take a preset such as 3s or 500ms; counters take a whole-number preset.
    Simplified on purpose: ideal I/O, fixed simulated scan time, integers stored as 16-bit signed. */
 const PLCEngine = (() => {
-  const OUTPUT_OPS = new Set(['OTE', 'OTL', 'OTU', 'TON', 'TOF', 'RTO', 'CTU', 'RES', 'MOV', 'ADD', 'SUB', 'MUL', 'DIV']);
+  const OUTPUT_OPS = new Set([
+    'OTE',
+    'OTL',
+    'OTU',
+    'TON',
+    'TOF',
+    'RTO',
+    'CTU',
+    'RES',
+    'MOV',
+    'ADD',
+    'SUB',
+    'MUL',
+    'DIV'
+  ]);
   const COND_OPS = new Set(['XIC', 'XIO', 'ONS', 'EQU', 'NEQ', 'GRT', 'GEQ', 'LES', 'LEQ']);
   const ARITY = {
-    XIC: 1, XIO: 1, ONS: 1, OTE: 1, OTL: 1, OTU: 1, RES: 1,
-    TON: 2, TOF: 2, RTO: 2, CTU: 2, MOV: 2,
-    EQU: 2, NEQ: 2, GRT: 2, GEQ: 2, LES: 2, LEQ: 2,
-    ADD: 3, SUB: 3, MUL: 3, DIV: 3
+    XIC: 1,
+    XIO: 1,
+    ONS: 1,
+    OTE: 1,
+    OTL: 1,
+    OTU: 1,
+    RES: 1,
+    TON: 2,
+    TOF: 2,
+    RTO: 2,
+    CTU: 2,
+    MOV: 2,
+    EQU: 2,
+    NEQ: 2,
+    GRT: 2,
+    GEQ: 2,
+    LES: 2,
+    LEQ: 2,
+    ADD: 3,
+    SUB: 3,
+    MUL: 3,
+    DIV: 3
   };
   const TIMERS = new Set(['TON', 'TOF', 'RTO']);
   const wrap16 = n => {
@@ -115,7 +147,8 @@ const PLCEngine = (() => {
         if (!(isNum(args[0]) || tagOK(args[0])) || !(isNum(args[1]) || tagOK(args[1])) || !tagOK(args[2]))
           err(op + ' needs two values and a destination tag');
       } else if (op === 'MOV') {
-        if (!(isNum(args[0]) || tagOK(args[0])) || !tagOK(args[1])) err('MOV needs a value and a destination tag');
+        if (!(isNum(args[0]) || tagOK(args[0])) || !tagOK(args[1]))
+          err('MOV needs a value and a destination tag');
       } else {
         args.forEach(a => {
           if (!tagOK(a)) err(a + ' is not a valid tag name');
@@ -304,7 +337,16 @@ const PLCEngine = (() => {
         if (pin) {
           const x = num(mem, a[0]),
             y = num(mem, a[1]);
-          const r = node.op === 'ADD' ? x + y : node.op === 'SUB' ? x - y : node.op === 'MUL' ? x * y : y === 0 ? 0 : x / y;
+          const r =
+            node.op === 'ADD'
+              ? x + y
+              : node.op === 'SUB'
+                ? x - y
+                : node.op === 'MUL'
+                  ? x * y
+                  : y === 0
+                    ? 0
+                    : x / y;
           mem[a[2]] = wrap16(r);
           if (node.op === 'DIV' && y === 0) mem['S.FAULT'] = true;
         }
@@ -407,7 +449,11 @@ const PLCEngine = (() => {
     return top ? s : '(' + s + ')';
   }
   const isOutputNode = n =>
-    n.k === 'ins' ? OUTPUT_OPS.has(n.op) : n.k === 'series' ? n.items.some(isOutputNode) : n.branches.some(isOutputNode);
+    n.k === 'ins'
+      ? OUTPUT_OPS.has(n.op)
+      : n.k === 'series'
+        ? n.items.some(isOutputNode)
+        : n.branches.some(isOutputNode);
 
   function stOut(node, cond, lines, ind) {
     const a = node.args,
@@ -426,10 +472,34 @@ const PLCEngine = (() => {
       case 'TON':
       case 'TOF':
       case 'RTO':
-        lines.push(p + a[0] + '(IN := ' + c + ', PT := ' + stTime(node.pre) + ');  // ' + (node.op === 'TON' ? 'on-delay' : node.op === 'TOF' ? 'off-delay' : 'retentive') + ' timer; result is ' + a[0] + '.Q');
+        lines.push(
+          p +
+            a[0] +
+            '(IN := ' +
+            c +
+            ', PT := ' +
+            stTime(node.pre) +
+            ');  // ' +
+            (node.op === 'TON' ? 'on-delay' : node.op === 'TOF' ? 'off-delay' : 'retentive') +
+            ' timer; result is ' +
+            a[0] +
+            '.Q'
+        );
         break;
       case 'CTU':
-        lines.push(p + a[0] + '(CU := ' + c + ', PV := ' + node.pre + ');  // count up; result is ' + a[0] + '.Q, count is ' + a[0] + '.CV');
+        lines.push(
+          p +
+            a[0] +
+            '(CU := ' +
+            c +
+            ', PV := ' +
+            node.pre +
+            ');  // count up; result is ' +
+            a[0] +
+            '.Q, count is ' +
+            a[0] +
+            '.CV'
+        );
         break;
       case 'RES':
         lines.push(p + 'IF ' + c + ' THEN ' + a[0] + '(R := TRUE); END_IF;  // reset');
@@ -442,7 +512,20 @@ const PLCEngine = (() => {
       case 'MUL':
       case 'DIV': {
         const sym = { ADD: '+', SUB: '-', MUL: '*', DIV: '/' }[node.op];
-        lines.push(p + 'IF ' + c + ' THEN ' + stName(a[2]) + ' := ' + stVal(a[0]) + ' ' + sym + ' ' + stVal(a[1]) + '; END_IF;');
+        lines.push(
+          p +
+            'IF ' +
+            c +
+            ' THEN ' +
+            stName(a[2]) +
+            ' := ' +
+            stVal(a[0]) +
+            ' ' +
+            sym +
+            ' ' +
+            stVal(a[1]) +
+            '; END_IF;'
+        );
         break;
       }
     }
@@ -474,7 +557,14 @@ const PLCEngine = (() => {
       if (r.comment) lines.push('(* ' + r.comment + ' *)');
       const pre = [];
       (function walk(n) {
-        if (n.k === 'ins' && n.op === 'ONS') pre.push('R_TRIG_' + n.args[0] + '(CLK := ' + n.args[0] + ');  // one-shot: true for one scan on a rising edge');
+        if (n.k === 'ins' && n.op === 'ONS')
+          pre.push(
+            'R_TRIG_' +
+              n.args[0] +
+              '(CLK := ' +
+              n.args[0] +
+              ');  // one-shot: true for one scan on a rising edge'
+          );
         else if (n.k === 'series') n.items.forEach(walk);
         else if (n.k === 'par') n.branches.forEach(walk);
       })(r.root);

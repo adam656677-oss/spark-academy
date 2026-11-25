@@ -8,7 +8,10 @@
   /* ================================================================== */
   /*  TANK: analog level, 4-20 mA, ON/OFF vs PID                         */
   /* ================================================================== */
-  const tankSrc = (lo, hi) => `// ON/OFF control with a hysteresis band: pump starts below ${lo} %, stops above ${hi} %
+  const tankSrc = (
+    lo,
+    hi
+  ) => `// ON/OFF control with a hysteresis band: pump starts below ${lo} %, stops above ${hi} %
 LES(LEVEL,${lo}) OTL(RUN_P)
 GRT(LEVEL,${hi}) OTU(RUN_P)
 // A broken transmitter wire reads under 3.6 mA (raw 5760): flag a fault
@@ -18,7 +21,8 @@ XIC(RUN_P) XIO(LSH) XIO(LT_FAULT) OTE(PUMP)`;
 
   async function tank(host) {
     const S = await Gfx3D.stage(host, {
-      label: '3D water tank with a pump, outlet valve, 4 to 20 milliamp level transmitter and float switches, controlled by a PLC',
+      label:
+        '3D water tank with a pump, outlet valve, 4 to 20 milliamp level transmitter and float switches, controlled by a PLC',
       cam: { az: 0.5, el: 0.3, r: 17, target: [0, 2.6, 0] },
       min: 7,
       max: 32,
@@ -79,12 +83,19 @@ XIC(RUN_P) XIO(LSH) XIO(LT_FAULT) OTE(PUMP)`;
     tank.add(liquid);
     const surf = new T.Mesh(
       new T.CircleGeometry(2.12, 48),
-      new T.MeshBasicMaterial({ color: 0x8fdcff, transparent: true, opacity: 0.55, toneMapped: false, side: T.DoubleSide })
+      new T.MeshBasicMaterial({
+        color: 0x8fdcff,
+        transparent: true,
+        opacity: 0.55,
+        toneMapped: false,
+        side: T.DoubleSide
+      })
     );
     surf.rotation.x = -Math.PI / 2;
     tank.add(surf);
     // scale marks
-    for (let i = 0; i <= 4; i++) k.label(i * 25 + '%', { pos: [2.55, 0.25 + i * 1.2, 0], parent: tank, h: 0.3, fs: 18 });
+    for (let i = 0; i <= 4; i++)
+      k.label(i * 25 + '%', { pos: [2.55, 0.25 + i * 1.2, 0], parent: tank, h: 0.3, fs: 18 });
 
     /* ----- reservoir, pump, pipes ----- */
     const res = k.rbox(3.2, 1.4, 3.2, 0.2, k.mat(0x3c5a7a, { m: 0.4, r: 0.5 }), [-7.2, 0.7, 0.8]);
@@ -219,10 +230,20 @@ XIC(RUN_P) XIO(LSH) XIO(LT_FAULT) OTE(PUMP)`;
         row(0, 'Current', ctl.mA.toFixed(2) + ' mA');
         row(1, 'Raw count', String(ctl.raw));
         row(2, 'Scaled level', ctl.scaled.toFixed(1) + ' %', ctl.rt.physOut.LT_FAULT ? '#ff7a7a' : '#7dffcb');
-        row(3, ctl.mode === 'pid' ? 'Setpoint' : 'Band', ctl.mode === 'pid' ? ctl.sp + ' %' : ctl.lo + '–' + ctl.hi + ' %', '#ffd166');
+        row(
+          3,
+          ctl.mode === 'pid' ? 'Setpoint' : 'Band',
+          ctl.mode === 'pid' ? ctl.sp + ' %' : ctl.lo + '–' + ctl.hi + ' %',
+          '#ffd166'
+        );
         row(4, 'Pump', Math.round(ctl.u * 100) + ' %', ctl.u > 0.05 ? '#4df0c6' : '#8aa0bd');
         row(5, 'High float LSH', ctl.lsh ? 'TRIPPED' : 'clear', ctl.lsh ? '#ff7a7a' : '#8aa0bd');
-        row(6, 'Transmitter', ctl.rt.physOut.LT_FAULT ? 'WIRE FAULT' : 'OK', ctl.rt.physOut.LT_FAULT ? '#ff7a7a' : '#8aa0bd');
+        row(
+          6,
+          'Transmitter',
+          ctl.rt.physOut.LT_FAULT ? 'WIRE FAULT' : 'OK',
+          ctl.rt.physOut.LT_FAULT ? '#ff7a7a' : '#8aa0bd'
+        );
       });
     const drawLT = () =>
       ltScr.userData.draw((g, w, h) => {
@@ -332,7 +353,8 @@ XIC(RUN) OTE(K1)`;
 
   async function starter(host) {
     const S = await Gfx3D.stage(host, {
-      label: '3D three-phase motor cutaway with rotating magnetic field, three contactors and a PLC running a star-delta start',
+      label:
+        '3D three-phase motor cutaway with rotating magnetic field, three contactors and a PLC running a star-delta start',
       cam: { az: -0.25, el: 0.22, r: 17, target: [0.5, 2.3, 0] },
       min: 6,
       max: 30,
@@ -397,10 +419,18 @@ XIC(RUN) OTE(K1)`;
     });
     const rotor = new T.Group();
     M.add(rotor);
-    k.cyl(0.75, 0.75, 2.3, k.mat(0x6c7a90, { m: 0.85, r: 0.35 }), [0, 0, 0], rotor, 32).rotation.x = Math.PI / 2;
+    k.cyl(0.75, 0.75, 2.3, k.mat(0x6c7a90, { m: 0.85, r: 0.35 }), [0, 0, 0], rotor, 32).rotation.x =
+      Math.PI / 2;
     for (let i = 0; i < 12; i++) {
       const a = (i * Math.PI * 2) / 12;
-      k.box(0.12, 0.12, 2.35, k.mat(0xd9a05b, { m: 0.9, r: 0.3 }), [Math.cos(a) * 0.74, Math.sin(a) * 0.74, 0], rotor);
+      k.box(
+        0.12,
+        0.12,
+        2.35,
+        k.mat(0xd9a05b, { m: 0.9, r: 0.3 }),
+        [Math.cos(a) * 0.74, Math.sin(a) * 0.74, 0],
+        rotor
+      );
     }
     k.box(0.3, 0.9, 0.08, k.mat(0xffffff, { e: 0xffffff, ei: 1, unique: true }), [0, 0.45, 1.2], rotor);
     // field arrow
@@ -443,7 +473,13 @@ XIC(RUN) OTE(K1)`;
       const bar = k.box(0.1, 0.08, len, linkMat, [(p[0] + q[0]) / 2, 0.7, (p[1] + q[1]) / 2], deltaLinks);
       bar.rotation.y = Math.atan2(q[0] - p[0], q[1] - p[1]);
     });
-    const linkLabel = k.label('STAR link', { pos: [0, 2.1, 0], parent: tbx, h: 0.4, fs: 20, color: '#ffc29a' });
+    const linkLabel = k.label('STAR link', {
+      pos: [0, 2.1, 0],
+      parent: tbx,
+      h: 0.4,
+      fs: 20,
+      color: '#ffc29a'
+    });
 
     /* ----- contactors ----- */
     const names = [
@@ -492,8 +528,24 @@ XIC(RUN) OTE(K1)`;
     // operator buttons
     const ped = k.group([-5.2, 0, 3.4]);
     k.rbox(1.8, 1.0, 0.8, 0.1, k.mat(0x3a475c, { m: 0.5, r: 0.45 }), [0, 0.5, 0], ped);
-    const bS = k.cyl(0.26, 0.28, 0.18, k.mat(HEX.green, { m: 0.1, r: 0.35, e: 0x0d6b43, ei: 0.6, unique: true }), [-0.45, 1.1, 0], ped, 28);
-    const bT = k.cyl(0.26, 0.28, 0.18, k.mat(HEX.red, { m: 0.1, r: 0.35, e: 0x7a1020, ei: 0.5, unique: true }), [0.45, 1.1, 0], ped, 28);
+    const bS = k.cyl(
+      0.26,
+      0.28,
+      0.18,
+      k.mat(HEX.green, { m: 0.1, r: 0.35, e: 0x0d6b43, ei: 0.6, unique: true }),
+      [-0.45, 1.1, 0],
+      ped,
+      28
+    );
+    const bT = k.cyl(
+      0.26,
+      0.28,
+      0.18,
+      k.mat(HEX.red, { m: 0.1, r: 0.35, e: 0x7a1020, ei: 0.5, unique: true }),
+      [0.45, 1.1, 0],
+      ped,
+      28
+    );
     k.label('START', { pos: [-0.45, 1.6, 0], parent: ped, h: 0.34, fs: 20 });
     k.label('STOP', { pos: [0.45, 1.6, 0], parent: ped, h: 0.34, fs: 20 });
     const hS = k.cyl(0.45, 0.45, 0.6, k.mat(0, { a: 0.0001 }), [-0.45, 1.1, 0], ped, 12);
@@ -552,7 +604,8 @@ XIC(RUN) OTE(K1)`;
       if (ctl.mode !== 'dol' && star && delta && !ctl.tripped) {
         ctl.tripped = true;
         sparkT = 1.2;
-        ctl.event = 'SHORT CIRCUIT: star and delta contactors were closed together. The breaker tripped. (Simulation only.)';
+        ctl.event =
+          'SHORT CIRCUIT: star and delta contactors were closed together. The breaker tripped. (Simulation only.)';
       }
       const powered = k1 && (ctl.mode === 'dol' || star || delta) && !ctl.tripped;
       const vf = ctl.mode === 'dol' ? 1 : delta ? 1 : star ? 0.577 : 0;
@@ -563,7 +616,10 @@ XIC(RUN) OTE(K1)`;
         const accel = (vf * vf) / 1.5;
         ctl.speed += (target - ctl.speed) * accel * SCAN * 1.6;
         const slipFrac = clamp(1 - ctl.speed / target, 0, 1);
-        ctl.current = (vf < 1 ? 1 / 3 : 1) * (0.55 + 5.5 * Math.pow(slipFrac, 1.4)) * (ctl.mode === 'dol' || delta ? 1 : 1);
+        ctl.current =
+          (vf < 1 ? 1 / 3 : 1) *
+          (0.55 + 5.5 * Math.pow(slipFrac, 1.4)) *
+          (ctl.mode === 'dol' || delta ? 1 : 1);
       } else {
         ctl.speed = Math.max(0, ctl.speed - ctl.speed * SCAN * 0.4);
         ctl.current = 0;
@@ -628,7 +684,9 @@ XIC(RUN) OTE(K1)`;
       ctl.tripped = false;
       ctl.speed = ctl.current = 0;
       ctl.event = '';
-      Object.values(KC).forEach(c => Object.assign(c, { t: 0, main: false, aux: false, coil: false, dropT: 0 }));
+      Object.values(KC).forEach(c =>
+        Object.assign(c, { t: 0, main: false, aux: false, coil: false, dropT: 0 })
+      );
       build();
       ctl.handlers.forEach(h => h(ctl, true));
     };

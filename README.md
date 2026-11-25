@@ -1,6 +1,6 @@
 # Spark Academy
 
-An interactive website for Windows computers that teaches electricity, electronics, single-phase and three-phase power, motors, and PLC logic. It has a Kids side and an Adults side, 28 lessons, 31 virtual labs and games, a word bank, a guided tour, and a separate NEC 2020 visual guide with eight topics.
+An interactive website for Windows computers that teaches electricity, electronics, single-phase and three-phase power, motors, and PLC logic. It has a Kids side and an Adults side, 28 lessons, 31 virtual labs and games, a word bank, a guided tour, a separate NEC 2020 visual guide with eight topics, and **PLC Academy**: a separate section with 17 PLC modules, seven animated 3D labs and a ladder logic workbench.
 
 **This is a learning aid, not a qualification.** All labs are simulations. Nothing here replaces training, supervision, or the adopted electrical code. The lesson content and the NEC guide have not yet been reviewed by a licensed electrician; a ready-to-sign review packet is in `review/electrician-review.html`.
 
@@ -32,6 +32,45 @@ All key words are collected in the Word bank section. "Take the tour" on the hom
 ## Games
 
 The arcade has six games, each worth up to three stars: conductor or insulator, symbol match (a memory game), safe or unsafe, Ohm's law dash, breaker budget, and rung reader. None are timed. Stars and the list of labs tried are saved per side in the browser.
+
+## PLC Academy (3D labs and a full PLC course)
+
+Open `plc-academy.html` (linked from the home page and its menu). It follows the Kids or Adults side chosen on the start screen and keeps its own progress (`spark-plc-v1` in `localStorage`).
+
+**17 modules in four stages:** what a PLC is, hardware, the scan cycle, I/O wiring (sinking and sourcing), ladder logic, memory (seal-in, latch, interlock, one-shot), timers, counters, data and math, analog signals and PID, the five IEC 61131-3 languages, sequences, motor control, networks and HMI/SCADA, machine safety, troubleshooting and commissioning, and capstone projects. Each module has a big idea (Kids and Adults wording), explanations, a lab, a five-question quiz (4 of 5 passes), key words, and curated free tutorials.
+
+**Seven 3D labs** (three.js, drag to orbit, keyboard and touch work too): an exploded PLC rack, the scan cycle in slow motion, a conveyor and carton packer, an analog water tank (ON/OFF and PID, 4-20 mA), a star-delta starter with a rotating magnetic field, a traffic-light sequencer, and a network with Modbus, EtherNet/IP, PROFINET, OPC UA and MQTT packets. The plant scenes are driven by the same PLC engine as the ladder views next to them, so what moves is exactly what the logic decided.
+
+**Six 2D labs:** the ladder workbench (14 examples or your own program, live power flow, timing diagram, Structured Text output), wiring and output modules, integer overflow and scaling, one logic in four languages, a one- versus two-channel E-stop, and a troubleshooting game.
+
+The home page also has a 3D three-phase motor section. three.js is loaded only when a 3D view is about to be shown, so the rest of the site stays light. If WebGL is not available, each 3D lab explains that and the ladder workbench still works. Animation respects "reduce motion", and every 3D view has a Pause button.
+
+### PLC Academy files
+
+| File                                                    | Purpose                                                                                                                              |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `plc-academy.html`, `plc-academy.css`, `plc-academy.js` | The page, its styles, and the router, lesson reader, quizzes and progress                                                            |
+| `plc-content.js`                                        | The 17 modules, quizzes, key words and the curated tutorial list                                                                     |
+| `plc-engine.js`                                         | The PLC engine: parses ladder text, runs scans, timers, counters, one-shots, 16-bit math, reports power flow, writes Structured Text |
+| `plc-calc.js`                                           | Plain functions for wiring rules, output fit, scaling, the E-stop model and the troubleshooting scenarios                            |
+| `ladder-view.js`                                        | Draws ladder logic as animated SVG and the timing diagram                                                                            |
+| `gfx3d.js`, `gfx3d.css`                                 | Shared 3D toolkit: stage, lighting, orbit camera, picking, labels, particle "current flow", clean dispose                            |
+| `plc-scenes-a.js` to `plc-scenes-e.js`                  | The seven 3D scenes                                                                                                                  |
+| `plc-labs.js`, `plc-labs-scenes.js`, `plc-labs-more.js` | The 13 labs and their controls                                                                                                       |
+| `hero3d.js`                                             | The 3D motor on the home page                                                                                                        |
+| `vendor/`                                               | three.js r160 (MIT) with one console warning removed; see `vendor/README.md`                                                         |
+
+### Ladder text format
+
+One rung per line; `//` starts a comment; `[a | b]` is a parallel branch; everything else is in series.
+
+```
+// Start/stop with a seal-in
+[XIC(START) | XIC(MOTOR)] XIC(STOP) XIC(OVL) OTE(MOTOR)
+XIC(MOTOR) TON(T1,3s)
+```
+
+Instructions: `XIC XIO ONS OTE OTL OTU TON TOF RTO CTU RES MOV ADD SUB MUL DIV EQU NEQ GRT GEQ LES LEQ`.
 
 ## Files
 
@@ -86,6 +125,9 @@ node tests-transformer.cjs
 node tests-ground.cjs
 node tests-meter.cjs
 node tests-advanced.cjs
+node tests-plc-engine.cjs
+node tests-plc-calc.cjs
+node tests-plc-content.cjs
 ```
 
 The browser test needs Playwright and axe-core, which are not project dependencies:
@@ -95,6 +137,8 @@ npm install --no-save playwright axe-core
 npx playwright install chromium
 npm run test:browser
 ```
+
+`npm run test:browser` also runs `tests-plc-browser.cjs`, which opens every PLC Academy module and lab on both sides, plays the quizzes, checks a narrow window, and runs the accessibility scan. For the 3D views in a headless browser, Chromium needs software rendering (the test passes the flags itself).
 
 Set `BROWSER=msedge` or `BROWSER=chrome` to use the installed Edge or Chrome, or `BROWSER=firefox` after `npx playwright install firefox`. GitHub runs all of this on Windows on every push and pull request.
 
@@ -106,6 +150,9 @@ Code is formatted with Prettier: `npx prettier@3 --write .`
 
 ## Known limits
 
+- The PLC engine is a teaching model: ideal I/O, a fixed simulated scan time, 16-bit integers, and a small instruction set (no CTD/CTUD, no indirect addressing, no real-time tasks). Real PLC brands differ in details such as instruction names, timer bits and scan behavior.
+- PLC Academy's lessons, quizzes and external tutorial links have not been reviewed by a working controls engineer. The links were checked in November 2026 and may change; some listed products are commercial.
+- The 3D labs were tested in Chromium with software rendering. Performance on low-end graphics hardware has not been measured; every 3D view can be paused.
 - Models are simplified and say so on screen: ideal components, a fixed iron-core multiplier in the electromagnet lab, qualitative breaker timing, and approximate wire resistance.
 - The NEC guide covers eight rules only and is written to the 2020 edition. The 2023 and 2026 editions have since been published; confirm the edition your local authority enforces.
 - The explanation extras, lesson pictures and game cards added in v4 are included in the review packet and are also unreviewed.

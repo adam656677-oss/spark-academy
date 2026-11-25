@@ -77,7 +77,8 @@ const Gfx3D = (() => {
     canvas.setAttribute('role', 'img');
     canvas.setAttribute(
       'aria-label',
-      (o.label || '3D scene') + '. Drag to rotate, scroll or pinch to zoom. Arrow keys rotate, plus and minus zoom.'
+      (o.label || '3D scene') +
+        '. Drag to rotate, scroll or pinch to zoom. Arrow keys rotate, plus and minus zoom.'
     );
     host.appendChild(canvas);
 
@@ -141,7 +142,8 @@ const Gfx3D = (() => {
         new THREE.ShaderMaterial({
           side: THREE.BackSide,
           uniforms: {},
-          vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+          vertexShader:
+            'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
           fragmentShader:
             'varying vec3 p;void main(){float h=normalize(p).y*.5+.5;vec3 lo=vec3(.05,.07,.11),hi=vec3(.32,.42,.58);gl_FragColor=vec4(mix(lo,hi,pow(h,1.4)),1.);}'
         })
@@ -698,7 +700,13 @@ const Gfx3D = (() => {
       return cp;
     };
     K.tube = (curve, radius, mat, parent = scene) => {
-      const g = new THREE.TubeGeometry(curve, Math.max(24, Math.round(curve.getLength() * 14)), radius, 10, false);
+      const g = new THREE.TubeGeometry(
+        curve,
+        Math.max(24, Math.round(curve.getLength() * 14)),
+        radius,
+        10,
+        false
+      );
       const m = new THREE.Mesh(g, mat);
       m.castShadow = true;
       parent.add(m);

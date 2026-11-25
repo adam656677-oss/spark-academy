@@ -6,9 +6,27 @@ const LadderView = (() => {
     LEFT = 34,
     TOP = 34,
     SVGNS = 'http://www.w3.org/2000/svg';
-  const BOX_OPS = new Set(['TON', 'TOF', 'RTO', 'CTU', 'RES', 'MOV', 'ADD', 'SUB', 'MUL', 'DIV', 'EQU', 'NEQ', 'GRT', 'GEQ', 'LES', 'LEQ']);
+  const BOX_OPS = new Set([
+    'TON',
+    'TOF',
+    'RTO',
+    'CTU',
+    'RES',
+    'MOV',
+    'ADD',
+    'SUB',
+    'MUL',
+    'DIV',
+    'EQU',
+    'NEQ',
+    'GRT',
+    'GEQ',
+    'LES',
+    'LEQ'
+  ]);
   const OUT_OPS = PLCEngine.OUTPUT_OPS;
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const esc = s =>
+    String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
   const width = n => {
     if (n.k === 'ins') return BOX_OPS.has(n.op) ? (n.op === 'RES' ? 1.7 : 2.1) : 1;
@@ -20,8 +38,14 @@ const LadderView = (() => {
     if (n.k === 'series') return Math.max(...n.items.map(height));
     return n.branches.reduce((s, b) => s + height(b), 0);
   };
-  const isOut = n => (n.k === 'ins' ? OUT_OPS.has(n.op) && !['MOV', 'ADD', 'SUB', 'MUL', 'DIV', 'RES'].includes(n.op) : false);
-  const hasOutput = n => (n.k === 'ins' ? OUT_OPS.has(n.op) : n.k === 'series' ? n.items.some(hasOutput) : n.branches.some(hasOutput));
+  const isOut = n =>
+    n.k === 'ins' ? OUT_OPS.has(n.op) && !['MOV', 'ADD', 'SUB', 'MUL', 'DIV', 'RES'].includes(n.op) : false;
+  const hasOutput = n =>
+    n.k === 'ins'
+      ? OUT_OPS.has(n.op)
+      : n.k === 'series'
+        ? n.items.some(hasOutput)
+        : n.branches.some(hasOutput);
 
   const fmtMs = ms => (ms / 1000).toFixed(1) + 's';
 
@@ -102,7 +126,10 @@ const LadderView = (() => {
         });
     }
     summary() {
-      return `Ladder logic with ${this.program.rungs.length} rung${this.program.rungs.length === 1 ? '' : 's'}. ` + this.program.rungs.map((r, i) => `Rung ${i + 1}: ${PLCEngine.toBoolean(r.root)}`).join('. ');
+      return (
+        `Ladder logic with ${this.program.rungs.length} rung${this.program.rungs.length === 1 ? '' : 's'}. ` +
+        this.program.rungs.map((r, i) => `Rung ${i + 1}: ${PLCEngine.toBoolean(r.root)}`).join('. ')
+      );
     }
     label(tag) {
       return this.names[tag] ? this.names[tag] : tag;
@@ -141,7 +168,10 @@ const LadderView = (() => {
       const w = width(n) * CW;
       const cx = x + w / 2;
       const a = n.args;
-      const tog = this.inputs.has(a[0]) && (n.op === 'XIC' || n.op === 'XIO') ? ` data-tog="${esc(a[0])}" style="cursor:pointer"` : '';
+      const tog =
+        this.inputs.has(a[0]) && (n.op === 'XIC' || n.op === 'XIO')
+          ? ` data-tog="${esc(a[0])}" style="cursor:pointer"`
+          : '';
       let sym = '',
         l1,
         l2,
@@ -157,7 +187,9 @@ const LadderView = (() => {
         sym =
           `<g class="lv-sym" data-s="${n.id}"${tog}><rect class="lv-hit" x="${cx - 26}" y="${mid - 32}" width="52" height="64" fill="transparent"/>` +
           `<path class="lv-bar" d="M${l1} ${mid - 17}V${mid + 17}M${l2} ${mid - 17}V${mid + 17}"/>` +
-          (n.op === 'XIO' ? `<path class="lv-slash" d="M${l1 - 2} ${mid + 15}L${l2 + 2} ${mid - 15}"/>` : '') +
+          (n.op === 'XIO'
+            ? `<path class="lv-slash" d="M${l1 - 2} ${mid + 15}L${l2 + 2} ${mid - 15}"/>`
+            : '') +
           `</g>`;
         txt = `<text class="lv-tag" x="${cx}" y="${mid - 26}" text-anchor="middle">${esc(this.label(a[0]))}</text><text class="lv-val" data-v="${n.id}" x="${cx}" y="${mid + 36}" text-anchor="middle"></text>`;
       } else if (n.op === 'OTE' || n.op === 'OTL' || n.op === 'OTU') {
@@ -177,13 +209,22 @@ const LadderView = (() => {
         l2 = bx + bw;
         const title = n.op;
         let body = '';
-        if (PLCEngine.TIMERS.has(n.op)) body = `<text class="lv-box1" x="${cx}" y="${by + 31}" text-anchor="middle">${esc(a[0])}  ·  PRE ${fmtMs(n.pre)}</text><text class="lv-box2" data-v="${n.id}" x="${cx}" y="${by + 47}" text-anchor="middle"></text>`;
-        else if (n.op === 'CTU') body = `<text class="lv-box1" x="${cx}" y="${by + 31}" text-anchor="middle">${esc(a[0])}  ·  PRE ${n.pre}</text><text class="lv-box2" data-v="${n.id}" x="${cx}" y="${by + 47}" text-anchor="middle"></text>`;
-        else if (n.op === 'RES') body = `<text class="lv-box1" x="${cx}" y="${by + 38}" text-anchor="middle">${esc(a[0])}</text>`;
-        else if (n.op === 'MOV') body = `<text class="lv-box1" x="${cx}" y="${by + 31}" text-anchor="middle">${esc(a[0])} → ${esc(a[1])}</text><text class="lv-box2" data-v="${n.id}" x="${cx}" y="${by + 47}" text-anchor="middle"></text>`;
-        else if (['ADD', 'SUB', 'MUL', 'DIV'].includes(n.op)) body = `<text class="lv-box1" x="${cx}" y="${by + 31}" text-anchor="middle">${esc(a[0])}  ${esc(a[1])}</text><text class="lv-box2" data-v="${n.id}" x="${cx}" y="${by + 47}" text-anchor="middle"></text>`;
-        else body = `<text class="lv-box1" x="${cx}" y="${by + 31}" text-anchor="middle">${esc(a[0])}  vs  ${esc(a[1])}</text><text class="lv-box2" data-v="${n.id}" x="${cx}" y="${by + 47}" text-anchor="middle"></text>`;
-        const prog = PLCEngine.TIMERS.has(n.op) || n.op === 'CTU' ? `<rect class="lv-prog-bg" x="${bx + 8}" y="${by + 54}" width="${bw - 16}" height="4" rx="2"/><rect class="lv-prog" data-p="${n.id}" x="${bx + 8}" y="${by + 54}" width="0" height="4" rx="2" data-pw="${bw - 16}"/>` : '';
+        if (PLCEngine.TIMERS.has(n.op))
+          body = `<text class="lv-box1" x="${cx}" y="${by + 31}" text-anchor="middle">${esc(a[0])}  ·  PRE ${fmtMs(n.pre)}</text><text class="lv-box2" data-v="${n.id}" x="${cx}" y="${by + 47}" text-anchor="middle"></text>`;
+        else if (n.op === 'CTU')
+          body = `<text class="lv-box1" x="${cx}" y="${by + 31}" text-anchor="middle">${esc(a[0])}  ·  PRE ${n.pre}</text><text class="lv-box2" data-v="${n.id}" x="${cx}" y="${by + 47}" text-anchor="middle"></text>`;
+        else if (n.op === 'RES')
+          body = `<text class="lv-box1" x="${cx}" y="${by + 38}" text-anchor="middle">${esc(a[0])}</text>`;
+        else if (n.op === 'MOV')
+          body = `<text class="lv-box1" x="${cx}" y="${by + 31}" text-anchor="middle">${esc(a[0])} → ${esc(a[1])}</text><text class="lv-box2" data-v="${n.id}" x="${cx}" y="${by + 47}" text-anchor="middle"></text>`;
+        else if (['ADD', 'SUB', 'MUL', 'DIV'].includes(n.op))
+          body = `<text class="lv-box1" x="${cx}" y="${by + 31}" text-anchor="middle">${esc(a[0])}  ${esc(a[1])}</text><text class="lv-box2" data-v="${n.id}" x="${cx}" y="${by + 47}" text-anchor="middle"></text>`;
+        else
+          body = `<text class="lv-box1" x="${cx}" y="${by + 31}" text-anchor="middle">${esc(a[0])}  vs  ${esc(a[1])}</text><text class="lv-box2" data-v="${n.id}" x="${cx}" y="${by + 47}" text-anchor="middle"></text>`;
+        const prog =
+          PLCEngine.TIMERS.has(n.op) || n.op === 'CTU'
+            ? `<rect class="lv-prog-bg" x="${bx + 8}" y="${by + 54}" width="${bw - 16}" height="4" rx="2"/><rect class="lv-prog" data-p="${n.id}" x="${bx + 8}" y="${by + 54}" width="0" height="4" rx="2" data-pw="${bw - 16}"/>`
+            : '';
         sym = `<g class="lv-sym lv-boxsym" data-s="${n.id}"><rect class="lv-boxrect" x="${bx}" y="${by}" width="${bw}" height="62" rx="8"/><text class="lv-boxt" x="${cx}" y="${by + 15}" text-anchor="middle">${title}</text>${body}${prog}</g>`;
       }
       let s = '';
@@ -244,17 +285,26 @@ const LadderView = (() => {
       e.classList.toggle('lit', lit);
       if (!v) return;
       if (n.op === 'ONS') v.textContent = fl.o ? 'pulse' : 'waiting';
-      else if (['XIC', 'XIO', 'OTE', 'OTL', 'OTU'].includes(n.op)) v.textContent = mem[a[0]] ? '1 ON' : '0 OFF';
+      else if (['XIC', 'XIO', 'OTE', 'OTL', 'OTU'].includes(n.op))
+        v.textContent = mem[a[0]] ? '1 ON' : '0 OFF';
       else if (PLCEngine.TIMERS.has(n.op)) {
         const t = a[0];
         v.textContent = `ACC ${fmtMs(mem[t + '.ACC'] || 0)}  DN ${mem[t + '.DN'] ? 1 : 0}`;
         const p = this.svg.querySelector(`[data-p="${n.id}"]`);
-        if (p) p.setAttribute('width', (+p.getAttribute('data-pw') * Math.min(1, (mem[t + '.ACC'] || 0) / n.pre)).toFixed(1));
+        if (p)
+          p.setAttribute(
+            'width',
+            (+p.getAttribute('data-pw') * Math.min(1, (mem[t + '.ACC'] || 0) / n.pre)).toFixed(1)
+          );
       } else if (n.op === 'CTU') {
         const c = a[0];
         v.textContent = `ACC ${mem[c + '.ACC'] || 0}  DN ${mem[c + '.DN'] ? 1 : 0}`;
         const p = this.svg.querySelector(`[data-p="${n.id}"]`);
-        if (p) p.setAttribute('width', (+p.getAttribute('data-pw') * Math.min(1, (mem[c + '.ACC'] || 0) / n.pre)).toFixed(1));
+        if (p)
+          p.setAttribute(
+            'width',
+            (+p.getAttribute('data-pw') * Math.min(1, (mem[c + '.ACC'] || 0) / n.pre)).toFixed(1)
+          );
       } else if (n.op === 'MOV') v.textContent = `${a[1]} = ${mem[a[1]] ?? 0}`;
       else if (['ADD', 'SUB', 'MUL', 'DIV'].includes(n.op)) v.textContent = `${a[2]} = ${mem[a[2]] ?? 0}`;
       else {
@@ -277,7 +327,10 @@ const LadderView = (() => {
       this.canvas = document.createElement('canvas');
       this.canvas.className = 'lv-trace';
       this.canvas.setAttribute('role', 'img');
-      this.canvas.setAttribute('aria-label', 'Timing diagram of ' + tracks.map(t => t.label || t.tag).join(', '));
+      this.canvas.setAttribute(
+        'aria-label',
+        'Timing diagram of ' + tracks.map(t => t.label || t.tag).join(', ')
+      );
       host.appendChild(this.canvas);
       this.ro = new ResizeObserver(() => this.draw());
       this.ro.observe(host);
@@ -287,7 +340,9 @@ const LadderView = (() => {
       this.draw();
     }
     push(mem) {
-      this.data.push(this.tracks.map(t => (typeof mem[t.tag] === 'boolean' ? +mem[t.tag] : +mem[t.tag] || 0)));
+      this.data.push(
+        this.tracks.map(t => (typeof mem[t.tag] === 'boolean' ? +mem[t.tag] : +mem[t.tag] || 0))
+      );
       if (this.data.length > this.keep) this.data.shift();
       this.draw();
     }
@@ -347,7 +402,12 @@ const LadderView = (() => {
         g.lineWidth = 2;
         g.beginPath();
         const base = n - this.data.length;
-        const y = v => (t.kind === 'num' ? yBot - (Math.min(v, t.max || 1) / (t.max || 1)) * (yBot - yTop) : v ? yTop + 2 : yBot);
+        const y = v =>
+          t.kind === 'num'
+            ? yBot - (Math.min(v, t.max || 1) / (t.max || 1)) * (yBot - yTop)
+            : v
+              ? yTop + 2
+              : yBot;
         this.data.forEach((row, i) => {
           const xx = px(base + i),
             yy = y(row[k]);

@@ -1496,3 +1496,32 @@ label.button {
     font-size: 12px;
   }
 }
+
+/* ---------- 3D home section ---------- */
+.see3d-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.hero3d {
+  min-height: 420px;
+  height: 100%;
+}
+.hero3d.g3d,
+.hero3d.g3d-fallback {
+  min-height: 420px;
+}
+.see3d-card h3 {
+  margin-top: 0;
+}
+@media (max-width: 900px) {
+  .see3d-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero3d,
+  .hero3d.g3d {
+    min-height: 340px;
+    height: 340px;
+  }
+}

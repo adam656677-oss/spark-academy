@@ -32,7 +32,8 @@ const Scenes = (() => {
 
   async function rack(host, o = {}) {
     const S = await Gfx3D.stage(host, {
-      label: 'Exploded 3D view of a modular PLC: power supply, CPU, digital input, digital output, analog input and communication modules on a DIN rail',
+      label:
+        'Exploded 3D view of a modular PLC: power supply, CPU, digital input, digital output, analog input and communication modules on a DIN rail',
       cam: { az: 0.42, el: 0.3, r: 15.5, target: [0, 1.7, 0.6] },
       min: 5,
       max: 30,
@@ -64,7 +65,15 @@ const Scenes = (() => {
       const screws = [];
       for (let j = 0; j < 4; j++)
         for (let r = 0; r < 2; r++) {
-          const sc = k.cyl(0.09, 0.09, 0.06, k.mat(0x6c7787, { m: 0.9, r: 0.3 }), [-0.44 + j * 0.3, 0.2 - r * 0.38, 0.22], tb, 16);
+          const sc = k.cyl(
+            0.09,
+            0.09,
+            0.06,
+            k.mat(0x6c7787, { m: 0.9, r: 0.3 }),
+            [-0.44 + j * 0.3, 0.2 - r * 0.38, 0.22],
+            tb,
+            16
+          );
           sc.rotation.x = Math.PI / 2;
           screws.push(sc);
         }
@@ -75,11 +84,16 @@ const Scenes = (() => {
       if (m.id === 'psu') {
         leds.push(k.led(HEX.green, [-0.45, 3.05, 0.8], g));
         k.label('24 V OK', { pos: [0.25, 3.05, 0.9], parent: g, h: 0.22, fs: 20 });
-        k.cyl(0.2, 0.2, 0.08, k.mat(0x55606f, { m: 0.8, r: 0.3 }), [0.35, 2.3, 0.82], g).rotation.x = Math.PI / 2;
+        k.cyl(0.2, 0.2, 0.08, k.mat(0x55606f, { m: 0.8, r: 0.3 }), [0.35, 2.3, 0.82], g).rotation.x =
+          Math.PI / 2;
         k.label('24 V DC', { pos: [0, 2.3, 0.95], parent: g, h: 0.22, fs: 20 });
         leds[0].set(true);
       } else if (m.id === 'cpu') {
-        leds.push(k.led(HEX.green, [-0.45, 3.1, 0.8], g), k.led(HEX.amber, [-0.45, 2.85, 0.8], g), k.led(HEX.red, [-0.45, 2.6, 0.8], g));
+        leds.push(
+          k.led(HEX.green, [-0.45, 3.1, 0.8], g),
+          k.led(HEX.amber, [-0.45, 2.85, 0.8], g),
+          k.led(HEX.red, [-0.45, 2.6, 0.8], g)
+        );
         k.label('RUN\nSTOP\nERR', { pos: [0.1, 2.85, 0.9], parent: g, h: 0.6, fs: 17 });
         const scr = k.screen(0.95, 0.5, 192);
         scr.position.set(0.1, 2.0, 0.8);
@@ -88,16 +102,26 @@ const Scenes = (() => {
         const port = k.box(0.5, 0.3, 0.1, k.mat(0x0b0f16, { m: 0.2, r: 0.4 }), [0.3, 1.45, 0.8], g);
         info.link = k.led(HEX.green, [0.18, 1.62, 0.86], g, 0.03);
         info.link.set(true);
-        k.cyl(0.14, 0.14, 0.1, k.mat(0x768196, { m: 0.8, r: 0.3 }), [-0.4, 1.6, 0.82], g).rotation.x = Math.PI / 2;
+        k.cyl(0.14, 0.14, 0.1, k.mat(0x768196, { m: 0.8, r: 0.3 }), [-0.4, 1.6, 0.82], g).rotation.x =
+          Math.PI / 2;
         k.label('MODE', { pos: [-0.4, 1.3, 0.9], parent: g, h: 0.2, fs: 18 });
         leds[0].set(true);
         void port;
       } else if (m.id === 'di' || m.id === 'do') {
-        for (let a = 0; a < 8; a++) leds.push(k.led(m.id === 'di' ? HEX.amber : HEX.orange, [-0.3 + (a % 2) * 0.6, 3.05 - Math.floor(a / 2) * 0.28, 0.8], g, 0.045));
+        for (let a = 0; a < 8; a++)
+          leds.push(
+            k.led(
+              m.id === 'di' ? HEX.amber : HEX.orange,
+              [-0.3 + (a % 2) * 0.6, 3.05 - Math.floor(a / 2) * 0.28, 0.8],
+              g,
+              0.045
+            )
+          );
         k.label(m.id === 'di' ? 'I0 … I7' : 'Q0 … Q7', { pos: [0, 1.65, 0.95], parent: g, h: 0.24, fs: 20 });
         k.label(m.id === 'di' ? '24 V DC' : 'relay', { pos: [0, 1.38, 0.95], parent: g, h: 0.2, fs: 17 });
       } else if (m.id === 'ai') {
-        for (let a = 0; a < 4; a++) leds.push(k.led(HEX.purple, [-0.3 + (a % 2) * 0.6, 3.05 - Math.floor(a / 2) * 0.3, 0.8], g, 0.045));
+        for (let a = 0; a < 4; a++)
+          leds.push(k.led(HEX.purple, [-0.3 + (a % 2) * 0.6, 3.05 - Math.floor(a / 2) * 0.3, 0.8], g, 0.045));
         k.label('AI0 … AI3', { pos: [0, 1.65, 0.95], parent: g, h: 0.24, fs: 20 });
         k.label('4–20 mA', { pos: [0, 1.38, 0.95], parent: g, h: 0.2, fs: 17 });
         leds.forEach(l => l.set(true));
@@ -141,7 +165,15 @@ const Scenes = (() => {
     // field devices: pushbutton -> DI0, lamp <- DO0
     const btn = k.group([-3.6, 0, 4.6]);
     k.cyl(0.55, 0.62, 0.5, k.mat(0x56627a, { m: 0.5, r: 0.4 }), [0, 0.25, 0], btn, 36);
-    const cap = k.cyl(0.36, 0.38, 0.2, k.mat(HEX.green, { m: 0.1, r: 0.35, e: 0x0d6b43, ei: 0.6, unique: true }), [0, 0.6, 0], btn, 32);
+    const cap = k.cyl(
+      0.36,
+      0.38,
+      0.2,
+      k.mat(HEX.green, { m: 0.1, r: 0.35, e: 0x0d6b43, ei: 0.6, unique: true }),
+      [0, 0.6, 0],
+      btn,
+      32
+    );
     k.label('Pushbutton\n(click me)', { pos: [0, 1.5, 0], parent: btn, h: 0.55, fs: 20 });
     S.pickable(btn, { id: 'button' });
     const lamp = k.group([3.6, 0, 4.6]);

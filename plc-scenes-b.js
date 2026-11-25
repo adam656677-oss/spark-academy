@@ -11,8 +11,18 @@
       T = 78;
     g.fillStyle = '#07111d';
     g.fillRect(0, 0, W, H);
-    const wd = n => (n.k === 'ins' ? 1 : n.k === 'series' ? n.items.reduce((s, i) => s + wd(i), 0) : Math.max(...n.branches.map(wd)));
-    const ht = n => (n.k === 'ins' ? 1 : n.k === 'series' ? Math.max(...n.items.map(ht)) : n.branches.reduce((s, b) => s + ht(b), 0));
+    const wd = n =>
+      n.k === 'ins'
+        ? 1
+        : n.k === 'series'
+          ? n.items.reduce((s, i) => s + wd(i), 0)
+          : Math.max(...n.branches.map(wd));
+    const ht = n =>
+      n.k === 'ins'
+        ? 1
+        : n.k === 'series'
+          ? Math.max(...n.items.map(ht))
+          : n.branches.reduce((s, b) => s + ht(b), 0);
     const line = (x1, y1, x2, y2, on) => {
       g.strokeStyle = on ? '#4df0c6' : '#4a5d78';
       g.lineWidth = 6;
@@ -116,7 +126,14 @@
       });
       const wo = rootItems.slice(cut).reduce((s, i) => s + wd(i), 0);
       const xo = L + (wMax - wo) * CW;
-      if (xo > x) line(x, y + RH / 2, xo, y + RH / 2, !!(f && cut > 0 && f[rootItems[cut - 1].id] && f[rootItems[cut - 1].id].o));
+      if (xo > x)
+        line(
+          x,
+          y + RH / 2,
+          xo,
+          y + RH / 2,
+          !!(f && cut > 0 && f[rootItems[cut - 1].id] && f[rootItems[cut - 1].id].o)
+        );
       x = xo;
       rootItems.slice(cut).forEach(i => {
         draw(i, x, y);
@@ -144,15 +161,28 @@
 XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
   const PHASES = ['read', 'solve', 'write', 'house'];
   const PHASE_TEXT = {
-    read: ['1  READ INPUTS', 'The CPU freezes a copy of every input terminal into the input image table. Changes after this moment are not seen until the next scan.'],
-    solve: ['2  SOLVE THE PROGRAM', 'The CPU runs the ladder logic rung by rung, top to bottom, using only the frozen copy. Results go into the output image table.'],
-    write: ['3  WRITE OUTPUTS', 'The output image table is copied to the real output terminals. Only now does the motor or lamp change.'],
-    house: ['4  HOUSEKEEPING', 'Communications, diagnostics and the watchdog timer. Then the whole loop starts again.']
+    read: [
+      '1  READ INPUTS',
+      'The CPU freezes a copy of every input terminal into the input image table. Changes after this moment are not seen until the next scan.'
+    ],
+    solve: [
+      '2  SOLVE THE PROGRAM',
+      'The CPU runs the ladder logic rung by rung, top to bottom, using only the frozen copy. Results go into the output image table.'
+    ],
+    write: [
+      '3  WRITE OUTPUTS',
+      'The output image table is copied to the real output terminals. Only now does the motor or lamp change.'
+    ],
+    house: [
+      '4  HOUSEKEEPING',
+      'Communications, diagnostics and the watchdog timer. Then the whole loop starts again.'
+    ]
   };
 
   async function scan(host) {
     const S = await Gfx3D.stage(host, {
-      label: '3D theater of one PLC scan: field inputs on the left, input image table, ladder program and output image table in the middle, motor and lamp on the right',
+      label:
+        '3D theater of one PLC scan: field inputs on the left, input image table, ladder program and output image table in the middle, motor and lamp on the right',
       cam: { az: 0.14, el: 0.4, r: 17, target: [0, 1.8, 0.4] },
       min: 7,
       max: 32,
@@ -241,7 +271,14 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     pg.add(pscr);
     k.box(7.5, 4.7, 0.14, k.mat(0x0c1320, { m: 0.5, r: 0.3 }), [0, 0, -0.09], pg);
     k.box(0.2, 1.9, 0.2, k.mat(0x4a566b, { m: 0.6, r: 0.4 }), [0, -3.0, -0.12], pg);
-    const beam = k.box(7.3, 0.08, 0.05, k.mat(0xffe08a, { e: 0xffd166, ei: 2.5, unique: true, m: 0, r: 0.2 }), [0, 1.9, 0.08], pg);
+    const beam = k.box(
+      7.3,
+      0.08,
+      0.05,
+      k.mat(0xffe08a, { e: 0xffd166, ei: 2.5, unique: true, m: 0, r: 0.2 }),
+      [0, 1.9, 0.08],
+      pg
+    );
     beam.castShadow = false;
     beam.visible = false;
     const beamGlow = k.glow(0xffd166, 1.6, [0, 1.9, 0.2], pg);
@@ -252,7 +289,15 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     const stale = {};
     const base = (g, color) => {
       k.cyl(0.62, 0.7, 0.5, k.mat(0x4a566b, { m: 0.5, r: 0.4 }), [0, 0.25, 0], g, 36);
-      return k.cyl(0.42, 0.44, 0.22, k.mat(color, { m: 0.1, r: 0.35, e: color, ei: 0.35, unique: true }), [0, 0.6, 0], g, 32);
+      return k.cyl(
+        0.42,
+        0.44,
+        0.22,
+        k.mat(color, { m: 0.1, r: 0.35, e: color, ei: 0.35, unique: true }),
+        [0, 0.6, 0],
+        g,
+        32
+      );
     };
     const mkDev = (name, z, color, title) => {
       const g = k.group([-7.2, 0, z]);
@@ -261,7 +306,14 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
         k.cyl(0.62, 0.7, 0.5, k.mat(0x4a566b, { m: 0.5, r: 0.4 }), [0, 0.25, 0], g, 36);
         k.cyl(0.3, 0.3, 0.9, k.mat(0x35506b, { m: 0.6, r: 0.3 }), [0, 0.95, 0], g, 24);
         const eye = k.led(HEX.red, [0.32, 1.1, 0], g, 0.09);
-        const crate = k.box(0.9, 0.7, 0.9, k.mat(0xb98a54, { m: 0, r: 0.8, unique: true }), [-1.4, 0.95, 0], g);
+        const crate = k.box(
+          0.9,
+          0.7,
+          0.9,
+          k.mat(0xb98a54, { m: 0, r: 0.8, unique: true }),
+          [-1.4, 0.95, 0],
+          g
+        );
         crate.visible = false;
         devs[name] = { g, cap: null, eye, crate };
       } else {
@@ -270,7 +322,15 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
       }
       k.label(title, { pos: [0, 1.9, 0], parent: g, h: 0.5, fs: 22 });
       S.pickable(g, { dev: name });
-      const st = k.label('changed!\nPLC has not\nseen it yet', { pos: [0, 3.1, 0], parent: g, h: 0.9, fs: 18, bg: 'rgba(90,50,8,.92)', border: '#ffb454', color: '#ffe7c2' });
+      const st = k.label('changed!\nPLC has not\nseen it yet', {
+        pos: [0, 3.1, 0],
+        parent: g,
+        h: 0.9,
+        fs: 18,
+        bg: 'rgba(90,50,8,.92)',
+        border: '#ffb454',
+        color: '#ffe7c2'
+      });
       st.visible = false;
       stale[name] = st;
       return devs[name];
@@ -280,14 +340,16 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     mkDev('SENSOR', -2.3, HEX.amber, 'Box sensor\n(click)');
     // output devices
     const motor = k.group([7.4, 0, 1.2]);
-    k.cyl(0.75, 0.75, 1.6, k.mat(0x2b5f9e, { m: 0.55, r: 0.35 }), [0, 0.95, 0], motor, 40).rotation.z = Math.PI / 2;
+    k.cyl(0.75, 0.75, 1.6, k.mat(0x2b5f9e, { m: 0.55, r: 0.35 }), [0, 0.95, 0], motor, 40).rotation.z =
+      Math.PI / 2;
     for (let i = 0; i < 9; i++) {
       const f = k.box(1.5, 0.08, 0.2, k.mat(0x24518a, { m: 0.5, r: 0.4 }), [0, 0.95, 0], motor);
       f.rotation.x = (i * Math.PI) / 9 + 0.1;
     }
     k.box(1.8, 0.2, 1.7, k.mat(0x3a475c, { m: 0.5, r: 0.5 }), [0, 0.12, 0], motor);
     const shaft = k.group([0.95, 0.95, 0], motor);
-    k.cyl(0.12, 0.12, 0.7, k.mat(0xcfd6e2, { m: 0.9, r: 0.2 }), [0.25, 0, 0], shaft, 16).rotation.z = Math.PI / 2;
+    k.cyl(0.12, 0.12, 0.7, k.mat(0xcfd6e2, { m: 0.9, r: 0.2 }), [0.25, 0, 0], shaft, 16).rotation.z =
+      Math.PI / 2;
     const fan = k.group([0.75, 0, 0], shaft);
     for (let i = 0; i < 4; i++) {
       const pv = new THREE.Group();
@@ -328,8 +390,21 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     // four quarters laid out clockwise from the top: read, solve, write, housekeeping
     PHASES.forEach((p, i) => {
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(1.1, 1.65, 28, 1, Math.PI / 2 - (i + 1) * (Math.PI / 2) + 0.06, Math.PI / 2 - 0.12),
-        new THREE.MeshBasicMaterial({ color: cols[p], transparent: true, opacity: 0.25, side: THREE.DoubleSide, toneMapped: false })
+        new THREE.RingGeometry(
+          1.1,
+          1.65,
+          28,
+          1,
+          Math.PI / 2 - (i + 1) * (Math.PI / 2) + 0.06,
+          Math.PI / 2 - 0.12
+        ),
+        new THREE.MeshBasicMaterial({
+          color: cols[p],
+          transparent: true,
+          opacity: 0.25,
+          side: THREE.DoubleSide,
+          toneMapped: false
+        })
       );
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = 0.02;
@@ -338,14 +413,34 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     });
     const needlePivot = new THREE.Group();
     clock.add(needlePivot);
-    k.box(0.08, 0.05, 1.7, k.mat(0xffffff, { e: 0xffffff, ei: 1.5, unique: true }), [0, 0.06, -0.85], needlePivot);
+    k.box(
+      0.08,
+      0.05,
+      1.7,
+      k.mat(0xffffff, { e: 0xffffff, ei: 1.5, unique: true }),
+      [0, 0.06, -0.85],
+      needlePivot
+    );
     const counterScr = k.screen(1.8, 0.7, 256);
     counterScr.rotation.x = -Math.PI / 2;
     counterScr.position.set(0, 0.03, 0);
     clock.add(counterScr);
-    const lblPos = { read: [2.7, 0.3, -1.0], solve: [2.7, 0.3, 1.0], write: [-2.7, 0.3, 1.0], house: [-2.7, 0.3, -1.0] };
+    const lblPos = {
+      read: [2.7, 0.3, -1.0],
+      solve: [2.7, 0.3, 1.0],
+      write: [-2.7, 0.3, 1.0],
+      house: [-2.7, 0.3, -1.0]
+    };
     const lblTxt = { read: '1 READ', solve: '2 SOLVE', write: '3 WRITE', house: '4 HOUSEKEEP' };
-    PHASES.forEach(p => k.label(lblTxt[p], { pos: lblPos[p], parent: clock, h: 0.36, fs: 22, color: '#' + cols[p].toString(16).padStart(6, '0') }));
+    PHASES.forEach(p =>
+      k.label(lblTxt[p], {
+        pos: lblPos[p],
+        parent: clock,
+        h: 0.36,
+        fs: 22,
+        color: '#' + cols[p].toString(16).padStart(6, '0')
+      })
+    );
     const drawCounter = () =>
       counterScr.userData.draw((g, w, h) => {
         g.fillStyle = '#06101b';
@@ -360,7 +455,10 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     const packets = [];
     const pktGeo = new THREE.BoxGeometry(0.3, 0.3, 0.3);
     const sendPacket = (curve, val, dur, done, rev) => {
-      const m = new THREE.Mesh(pktGeo, new THREE.MeshBasicMaterial({ color: val ? 0x4df0c6 : 0x6c7f9d, toneMapped: false }));
+      const m = new THREE.Mesh(
+        pktGeo,
+        new THREE.MeshBasicMaterial({ color: val ? 0x4df0c6 : 0x6c7f9d, toneMapped: false })
+      );
       S.scene.add(m);
       const gl = k.glow(val ? 0x4df0c6 : 0x6c7f9d, 1.1, [0, 0, 0], m);
       gl.visible = !!val;
@@ -395,7 +493,12 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     const term = () => ({ START: ctl.dev.START, STOP: !ctl.dev.STOP, SENSOR: ctl.dev.SENSOR });
     const redrawProgram = () =>
       pscr.userData.draw((g, w, h) => {
-        util.drawProgram(g, w, h, prog, { flows: result && result.flows, mem: rt.mem, prev: prevMem, revealed });
+        util.drawProgram(g, w, h, prog, {
+          flows: result && result.flows,
+          mem: rt.mem,
+          prev: prevMem,
+          revealed
+        });
       });
     redrawProgram();
     drawCounter();
@@ -407,7 +510,9 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
       waiting = false;
       if (p === 'read') {
         snap = term();
-        ['START', 'STOP', 'SENSOR'].forEach(n => sendPacket(wires[n].curve, snap[n], DUR.read * 0.8, () => cells[n].set(snap[n])));
+        ['START', 'STOP', 'SENSOR'].forEach(n =>
+          sendPacket(wires[n].curve, snap[n], DUR.read * 0.8, () => cells[n].set(snap[n]))
+        );
         revealed = 0;
         prevMem = Object.assign({}, rt.mem);
         // the previous scan's results stay on screen until this scan solves them
@@ -489,8 +594,10 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     S.onFrame((dt, t) => {
       // devices follow what the learner pressed
       const d = devs;
-      if (d.START.cap) d.START.cap.position.y = S.damp(d.START.cap.position.y, ctl.dev.START ? 0.5 : 0.6, 18, dt || 0.016);
-      if (d.STOP.cap) d.STOP.cap.position.y = S.damp(d.STOP.cap.position.y, ctl.dev.STOP ? 0.5 : 0.6, 18, dt || 0.016);
+      if (d.START.cap)
+        d.START.cap.position.y = S.damp(d.START.cap.position.y, ctl.dev.START ? 0.5 : 0.6, 18, dt || 0.016);
+      if (d.STOP.cap)
+        d.STOP.cap.position.y = S.damp(d.STOP.cap.position.y, ctl.dev.STOP ? 0.5 : 0.6, 18, dt || 0.016);
       d.SENSOR.crate.visible = ctl.dev.SENSOR;
       d.SENSOR.eye.set(ctl.dev.SENSOR);
       // field wires glow while their terminal is on

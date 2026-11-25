@@ -22,7 +22,8 @@ XIC(T1.DN) RES(C1)`;
 
   async function conveyor(host) {
     const S = await Gfx3D.stage(host, {
-      label: '3D conveyor line: boxes ride a belt past a photo-eye and fall into a carton; a PLC counts them and swaps the full carton',
+      label:
+        '3D conveyor line: boxes ride a belt past a photo-eye and fall into a carton; a PLC counts them and swaps the full carton',
       cam: { az: 0.55, el: 0.33, r: 16, target: [0.6, 1.1, 0] },
       min: 6,
       max: 32,
@@ -32,7 +33,16 @@ XIC(T1.DN) RES(C1)`;
     const T = S.THREE,
       k = S.k;
     const IO = { inputs: ['START', 'STOP', 'EYE'], outputs: ['RUN', 'BELT', 'SWAP'] };
-    const ctl = { S, io: IO, preset: 3, dev: { START: false, STOP: false }, fault: null, spawn: true, handlers: [], scans: 0 };
+    const ctl = {
+      S,
+      io: IO,
+      preset: 3,
+      dev: { START: false, STOP: false },
+      fault: null,
+      spawn: true,
+      handlers: [],
+      scans: 0
+    };
     const build = () => {
       ctl.source = convSrc(ctl.preset);
       ctl.prog = PLCEngine.parse(ctl.source);
@@ -64,7 +74,10 @@ XIC(T1.DN) RES(C1)`;
       t.anisotropy = 4;
       return t;
     })();
-    const belt = new T.Mesh(new T.PlaneGeometry(9.3, 1.9), new T.MeshStandardMaterial({ map: beltTex, roughness: 0.8, metalness: 0.1 }));
+    const belt = new T.Mesh(
+      new T.PlaneGeometry(9.3, 1.9),
+      new T.MeshStandardMaterial({ map: beltTex, roughness: 0.8, metalness: 0.1 })
+    );
     belt.rotation.x = -Math.PI / 2;
     belt.position.set(-1.55, 1.22, 0);
     belt.receiveShadow = true;
@@ -89,7 +102,15 @@ XIC(T1.DN) RES(C1)`;
       EYE_Y = 1.05;
     [1.9, -1.9].forEach(z => {
       k.box(0.2, 1.4, 0.2, steel, [EYE_X, 0.7, z]);
-      k.cyl(0.14, 0.14, 0.3, k.mat(0x3b5a7a, { m: 0.6, r: 0.3 }), [EYE_X, EYE_Y, z - Math.sign(z) * 0.2], undefined, 16).rotation.x = Math.PI / 2;
+      k.cyl(
+        0.14,
+        0.14,
+        0.3,
+        k.mat(0x3b5a7a, { m: 0.6, r: 0.3 }),
+        [EYE_X, EYE_Y, z - Math.sign(z) * 0.2],
+        undefined,
+        16
+      ).rotation.x = Math.PI / 2;
     });
     const beamMat = k.mat(0xff4a5a, { e: 0xff2a3a, ei: 2.2, unique: true, m: 0, r: 0.4 });
     const beam = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 3.4, 8), beamMat);
@@ -102,8 +123,24 @@ XIC(T1.DN) RES(C1)`;
     /* ----- operator pedestal ----- */
     const ped = k.group([-4.2, 0, 3.0]);
     k.rbox(1.6, 1.2, 0.8, 0.1, k.mat(0x3a475c, { m: 0.5, r: 0.45 }), [0, 0.6, 0], ped);
-    const bStart = k.cyl(0.26, 0.28, 0.18, k.mat(HEX.green, { m: 0.1, r: 0.35, e: 0x0d6b43, ei: 0.6, unique: true }), [-0.4, 1.3, 0], ped, 28);
-    const bStop = k.cyl(0.26, 0.28, 0.18, k.mat(HEX.red, { m: 0.1, r: 0.35, e: 0x7a1020, ei: 0.5, unique: true }), [0.4, 1.3, 0], ped, 28);
+    const bStart = k.cyl(
+      0.26,
+      0.28,
+      0.18,
+      k.mat(HEX.green, { m: 0.1, r: 0.35, e: 0x0d6b43, ei: 0.6, unique: true }),
+      [-0.4, 1.3, 0],
+      ped,
+      28
+    );
+    const bStop = k.cyl(
+      0.26,
+      0.28,
+      0.18,
+      k.mat(HEX.red, { m: 0.1, r: 0.35, e: 0x7a1020, ei: 0.5, unique: true }),
+      [0.4, 1.3, 0],
+      ped,
+      28
+    );
     k.label('START', { pos: [-0.4, 1.8, 0], parent: ped, h: 0.34, fs: 20 });
     k.label('STOP', { pos: [0.4, 1.8, 0], parent: ped, h: 0.34, fs: 20 });
     const hitS = k.cyl(0.45, 0.45, 0.6, k.mat(0, { a: 0.0001 }), [-0.4, 1.3, 0], ped, 12);
@@ -118,7 +155,13 @@ XIC(T1.DN) RES(C1)`;
     const tower = k.group([-5.5, 0, 2.6]);
     k.cyl(0.07, 0.07, 1.7, steel, [0, 0.85, 0], tower, 12);
     const lampMats = [HEX.green, HEX.amber].map((c, i) => {
-      const m = k.mat(new T.Color(c).multiplyScalar(0.3).getHex(), { m: 0, r: 0.3, e: c, ei: 0, unique: true });
+      const m = k.mat(new T.Color(c).multiplyScalar(0.3).getHex(), {
+        m: 0,
+        r: 0.3,
+        e: c,
+        ei: 0,
+        unique: true
+      });
       k.cyl(0.26, 0.26, 0.3, m, [0, 1.85 + i * 0.34, 0], tower, 24);
       return m;
     });
@@ -172,8 +215,9 @@ XIC(T1.DN) RES(C1)`;
       swapT = 0,
       beltSpeed = 0;
     const beltS = k.smooth(0, 5);
-    const eyeBlocked = () => boxes.some(b => b.state === 'fall' && Math.abs(b.x - EYE_X) < 0.5 && Math.abs(b.y - EYE_Y) < 0.42);
-    const slotPos = i => ({ x: (Math.floor(i / 3) % 2 ? 0.6 : -0.6), z: ((i % 3) - 1) * 1.05 });
+    const eyeBlocked = () =>
+      boxes.some(b => b.state === 'fall' && Math.abs(b.x - EYE_X) < 0.5 && Math.abs(b.y - EYE_Y) < 0.42);
+    const slotPos = i => ({ x: Math.floor(i / 3) % 2 ? 0.6 : -0.6, z: ((i % 3) - 1) * 1.05 });
     const doScan = () => {
       const eye = ctl.fault === 'stuck' ? true : ctl.fault === 'dead' ? false : eyeBlocked();
       ctl.rt.scan({ START: ctl.dev.START, STOP: !ctl.dev.STOP, EYE: eye }, SCAN * 1000);
@@ -300,7 +344,12 @@ XIC(T1.DN) RES(C1)`;
       eyeLed.set(true);
       eyeLed.lens.material.color.setHex(eyeOn ? 0xff3355 : 0x59ffa6);
       lampMats[0].emissiveIntensity = S.damp(lampMats[0].emissiveIntensity, out.RUN ? 3 : 0, 10, dt || 0.016);
-      lampMats[1].emissiveIntensity = S.damp(lampMats[1].emissiveIntensity, out.SWAP ? 3 : 0, 10, dt || 0.016);
+      lampMats[1].emissiveIntensity = S.damp(
+        lampMats[1].emissiveIntensity,
+        out.SWAP ? 3 : 0,
+        10,
+        dt || 0.016
+      );
       bStart.position.y = S.damp(bStart.position.y, ctl.dev.START ? 1.2 : 1.3, 18, dt || 0.016);
       bStop.position.y = S.damp(bStop.position.y, ctl.dev.STOP ? 1.2 : 1.3, 18, dt || 0.016);
       uiT += dt;

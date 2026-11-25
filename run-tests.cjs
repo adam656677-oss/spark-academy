@@ -4,7 +4,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const files = fs
   .readdirSync(__dirname)
-  .filter(f => /^tests.*\.cjs$/.test(f) && f !== 'tests-browser.cjs')
+  .filter(f => /^tests.*\.cjs$/.test(f) && !/browser/.test(f))
   .sort();
 const failed = [];
 for (const f of files) {

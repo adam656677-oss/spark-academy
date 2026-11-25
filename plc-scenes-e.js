@@ -36,7 +36,7 @@
     },
     opcua: {
       title: 'OPC UA: browse, subscribe, get changes',
-      text: 'SCADA browses the PLC\'s tag tree once, then subscribes. After that the PLC pushes a message only when a value changes, with a timestamp and quality. It adds security: certificates and encryption.',
+      text: "SCADA browses the PLC's tag tree once, then subscribes. After that the PLC pushes a message only when a value changes, with a timestamp and quality. It adds security: certificates and encryption.",
       len: 4,
       steps: [
         { at: 0.2, from: 'scada', to: 'plc', label: 'Subscribe:\nTank level', color: 0x6fd0ff },
@@ -55,17 +55,30 @@
     }
   };
   const NODES = {
-    plc: { name: 'PLC', pos: [-5.5, 0, -2.5], info: 'The controller. Runs the program and answers or sends data.' },
+    plc: {
+      name: 'PLC',
+      pos: [-5.5, 0, -2.5],
+      info: 'The controller. Runs the program and answers or sends data.'
+    },
     hmi: { name: 'HMI panel', pos: [-5.5, 0, 3.2], info: 'A touch screen at the machine for operators.' },
-    rio: { name: 'Remote I/O', pos: [5.5, 0, -2.5], info: 'Input and output modules placed near the sensors, linked by one cable.' },
-    vfd: { name: 'Drive (VFD)', pos: [5.5, 0, 3.2], info: 'Controls a motor\'s speed; takes setpoints and reports status.' },
+    rio: {
+      name: 'Remote I/O',
+      pos: [5.5, 0, -2.5],
+      info: 'Input and output modules placed near the sensors, linked by one cable.'
+    },
+    vfd: {
+      name: 'Drive (VFD)',
+      pos: [5.5, 0, 3.2],
+      info: "Controls a motor's speed; takes setpoints and reports status."
+    },
     scada: { name: 'SCADA PC', pos: [0, 0, 7.4], info: 'Plant-wide screens, alarms and trends.' },
     cloud: { name: 'Broker / cloud', pos: [0, 0, -8], info: 'A server that stores or forwards data.' }
   };
 
   async function network(host) {
     const S = await Gfx3D.stage(host, {
-      label: '3D industrial network: PLC, HMI, remote I/O, drive, SCADA computer and cloud broker connected through a switch, with data packets moving between them',
+      label:
+        '3D industrial network: PLC, HMI, remote I/O, drive, SCADA computer and cloud broker connected through a switch, with data packets moving between them',
       cam: { az: 0.5, el: 0.55, r: 22, target: [0, 0.6, 0] },
       min: 8,
       max: 36,
@@ -107,13 +120,23 @@
         });
       },
       rio: g => {
-        for (let i = 0; i < 3; i++) k.rbox(0.8, 1.6, 1.0, 0.08, k.mat([0xffc94d, 0xff8a4c, 0xb98cff][i], { m: 0.3, r: 0.5 }), [-0.9 + i * 0.9, 0.8, 0], g);
+        for (let i = 0; i < 3; i++)
+          k.rbox(
+            0.8,
+            1.6,
+            1.0,
+            0.08,
+            k.mat([0xffc94d, 0xff8a4c, 0xb98cff][i], { m: 0.3, r: 0.5 }),
+            [-0.9 + i * 0.9, 0.8, 0],
+            g
+          );
       },
       vfd: g => {
         k.rbox(1.4, 2.0, 1.0, 0.1, k.mat(0x555f73, { m: 0.5, r: 0.4 }), [0, 1.0, 0], g);
         const f = k.cyl(0.4, 0.4, 0.1, k.mat(0x20262f, { m: 0.5 }), [0, 0.6, 0.55], g, 24);
         f.rotation.x = Math.PI / 2;
-        k.cyl(0.5, 0.5, 0.9, k.mat(0x2b5f9e, { m: 0.55, r: 0.35 }), [1.8, 0.5, 0], g, 24).rotation.z = Math.PI / 2;
+        k.cyl(0.5, 0.5, 0.9, k.mat(0x2b5f9e, { m: 0.55, r: 0.35 }), [1.8, 0.5, 0], g, 24).rotation.z =
+          Math.PI / 2;
       },
       scada: g => {
         k.box(0.2, 0.5, 0.2, dark, [0, 0.8, 0], g);
@@ -134,7 +157,12 @@
       },
       cloud: g => {
         const m = k.mat(0xdde8f7, { m: 0, r: 0.9 });
-        [[-0.9, 1.1, 0, 0.8], [0, 1.4, 0, 1.0], [0.9, 1.1, 0, 0.8], [0, 1.0, 0.3, 0.9]].forEach(([x, y, z, r]) => k.sphere(r, m, [x, y, z], g));
+        [
+          [-0.9, 1.1, 0, 0.8],
+          [0, 1.4, 0, 1.0],
+          [0.9, 1.1, 0, 0.8],
+          [0, 1.0, 0.3, 0.9]
+        ].forEach(([x, y, z, r]) => k.sphere(r, m, [x, y, z], g));
       }
     };
     Object.entries(NODES).forEach(([id, d]) => {
@@ -276,7 +304,8 @@ XIC(S4) OTE(EW_Y)
 
   async function traffic(host) {
     const S = await Gfx3D.stage(host, {
-      label: '3D road intersection with traffic lights controlled by a PLC step sequencer; cars stop on red and go on green',
+      label:
+        '3D road intersection with traffic lights controlled by a PLC step sequencer; cars stop on red and go on green',
       cam: { az: 0.7, el: 0.7, r: 26, target: [0, 0, 0] },
       min: 9,
       max: 40,
@@ -301,8 +330,14 @@ XIC(S4) OTE(EW_Y)
         k.box(0.1, 0.02, 1.0, line, [0, 0.13, i]);
       }
     }
-    [[0, -2.9], [0, 2.9]].forEach(([x, z]) => k.box(4.4, 0.02, 0.2, line, [x, 0.12, z]));
-    [[-2.9, 0], [2.9, 0]].forEach(([x, z]) => k.box(0.2, 0.02, 4.4, line, [x, 0.12, z]));
+    [
+      [0, -2.9],
+      [0, 2.9]
+    ].forEach(([x, z]) => k.box(4.4, 0.02, 0.2, line, [x, 0.12, z]));
+    [
+      [-2.9, 0],
+      [2.9, 0]
+    ].forEach(([x, z]) => k.box(0.2, 0.02, 4.4, line, [x, 0.12, z]));
     // light heads
     const heads = [];
     const head = (x, z, ry, axis) => {
@@ -310,8 +345,18 @@ XIC(S4) OTE(EW_Y)
       g.rotation.y = ry;
       k.cyl(0.08, 0.08, 3.0, k.mat(0x59667d, { m: 0.7, r: 0.4 }), [0, 1.5, 0], g, 10);
       k.box(0.6, 1.7, 0.5, k.mat(0x151a22, { m: 0.3, r: 0.5 }), [0, 3.2, 0], g);
-      const lamps = [[HEX.red, 'R', 3.75], [HEX.amber, 'Y', 3.2], [HEX.green, 'G', 2.65]].map(([c, id, y]) => {
-        const m = k.mat(new T.Color(c).multiplyScalar(0.15).getHex(), { m: 0, r: 0.3, e: c, ei: 0, unique: true });
+      const lamps = [
+        [HEX.red, 'R', 3.75],
+        [HEX.amber, 'Y', 3.2],
+        [HEX.green, 'G', 2.65]
+      ].map(([c, id, y]) => {
+        const m = k.mat(new T.Color(c).multiplyScalar(0.15).getHex(), {
+          m: 0,
+          r: 0.3,
+          e: c,
+          ei: 0,
+          unique: true
+        });
         const s = k.sphere(0.2, m, [0, y, 0.26], g, 16);
         const gl = k.glow(c, 1.8, [0, y, 0.5], g);
         gl.visible = false;
@@ -341,7 +386,12 @@ XIC(S4) OTE(EW_Y)
       const c = colors[ci++ % colors.length];
       k.rbox(0.95, 0.5, 1.9, 0.18, k.mat(c, { m: 0.5, r: 0.3 }), [0, 0.45, 0], g);
       k.rbox(0.8, 0.4, 1.0, 0.15, k.mat(0x1a2536, { m: 0.2, r: 0.2 }), [0, 0.85, -0.1], g);
-      [[-0.5, -0.6], [0.5, -0.6], [-0.5, 0.6], [0.5, 0.6]].forEach(([x, z]) => {
+      [
+        [-0.5, -0.6],
+        [0.5, -0.6],
+        [-0.5, 0.6],
+        [0.5, 0.6]
+      ].forEach(([x, z]) => {
         k.cyl(0.2, 0.2, 0.15, k.mat(0x0b0e13), [x, 0.2, z], g, 12).rotation.z = Math.PI / 2;
       });
       return { g, lane, s: 0, v: 0 };
@@ -371,7 +421,8 @@ XIC(S4) OTE(EW_Y)
       const o = ctl.rt.physOut,
         L = light();
       heads.forEach(h => {
-        const on = h.axis === 'NS' ? { R: o.NS_R, Y: o.NS_Y, G: o.NS_G } : { R: o.EW_R, Y: o.EW_Y, G: o.EW_G };
+        const on =
+          h.axis === 'NS' ? { R: o.NS_R, Y: o.NS_Y, G: o.NS_G } : { R: o.EW_R, Y: o.EW_Y, G: o.EW_G };
         h.lamps.forEach(l => {
           l.m.emissiveIntensity = on[l.id] ? 3 : 0;
           l.gl.visible = !!on[l.id];
@@ -381,7 +432,9 @@ XIC(S4) OTE(EW_Y)
       lanes.forEach((ln, i) => {
         spawnT[i] -= dt;
         if (spawnT[i] <= 0 && ctl.cars) {
-          const tail = cars.filter(c => c.lane === ln && Math.abs(along(ln, c) - (ln.dx ? ln.x * ln.dx : ln.z * ln.dz)) < 2.4);
+          const tail = cars.filter(
+            c => c.lane === ln && Math.abs(along(ln, c) - (ln.dx ? ln.x * ln.dx : ln.z * ln.dz)) < 2.4
+          );
           if (!tail.length) cars.push(mkCar(ln));
           spawnT[i] = 2.4 + Math.random() * 3;
         }
