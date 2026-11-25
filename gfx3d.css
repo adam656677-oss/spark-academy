@@ -1,0 +1,101 @@
+/* Styles for the shared 3D views (gfx3d.js). The scene is always a dark "instrument screen",
+   on the Kids side too, so these colors do not change with the theme. */
+.g3d,
+.g3d-fallback {
+  position: relative;
+  min-height: 280px;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #1d3050 0%, #0d1626 55%, #070b14 100%);
+  border: 1.5px solid #2e3c52;
+  color: #eaf6ff;
+}
+.g3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -4px;
+}
+.g3d-canvas:active {
+  cursor: grabbing;
+}
+.g3d-canvas:focus-visible {
+  outline: 3px solid #9ceaff;
+}
+.g3d-bar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  max-width: calc(100% - 20px);
+  pointer-events: none;
+}
+body .g3d .g3d-bar button {
+  pointer-events: auto;
+  font: 600 12.5px/1 var(--body, 'Segoe UI', system-ui, sans-serif);
+  color: #eaf6ff;
+  background: #0b1422f2;
+  border: 1.5px solid #5f7ea6;
+  border-radius: 999px;
+  padding: 7px 11px;
+  cursor: pointer;
+  box-shadow: none;
+  text-shadow: none;
+  min-height: 30px;
+  transform: none;
+}
+.g3d .g3d-bar button:hover {
+  border-color: #9ceaff;
+}
+body .g3d .g3d-bar button[aria-pressed='true'] {
+  background: #17314f;
+  border-color: #7fe8de;
+}
+.g3d .g3d-bar button:focus-visible {
+  outline: 3px solid #9ceaff;
+  outline-offset: 2px;
+}
+.g3d-caption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  background: #0b1422ee;
+  border: 1.5px solid #3b5273;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font: 500 14.5px/1.45 var(--body, 'Segoe UI', system-ui, sans-serif);
+  color: #eaf6ff;
+  pointer-events: none;
+}
+.g3d-caption b {
+  color: #ffd166;
+}
+.g3d-msg {
+  display: grid;
+  gap: 6px;
+  padding: 24px;
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+  place-content: center;
+  min-height: 280px;
+}
+.g3d-msg b {
+  font-size: 18px;
+  color: #ffd166;
+}
+.g3d-msg span {
+  color: #cfe0f2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .g3d-canvas {
+    cursor: default;
+  }
+}
