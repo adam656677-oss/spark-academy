@@ -10,8 +10,11 @@ const Gfx3D = (() => {
 
   const webglOK = () => {
     try {
+      // three.js r160 needs WebGL 2; probing for it first avoids three logging a console error when it is missing
       const c = document.createElement('canvas');
-      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+      const gl = window.WebGL2RenderingContext && c.getContext('webgl2');
+      if (gl && gl.getExtension('WEBGL_lose_context')) gl.getExtension('WEBGL_lose_context').loseContext();
+      return !!gl;
     } catch (e) {
       return false;
     }
