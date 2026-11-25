@@ -1,11 +1,15 @@
 /* Spark Academy 3D toolkit.
-   Loads three.js (vendor/three.min.js) on demand and gives every 3D scene the same things:
-   a lit, shadowed stage with a reflection environment, an orbit camera that works with mouse,
-   touch and keyboard, camera fly-to moves, picking, glow sprites, particle "current flow" along
-   rounded wire paths, canvas-texture labels and screens, pause when off screen, and a clean
-   dispose. If WebGL is missing, stage() resolves to null and shows a plain-language message. */
+   Loads three.js and its post-processing add-ons (vendor/three-bundle.js) on demand and gives every 3D
+   scene the same things: a studio-lit, shadowed stage with reflections, a post-processing pipeline
+   (ambient occlusion, bloom on lamps and LEDs, SMAA anti-aliasing) with automatic quality tiers, an orbit
+   camera that works with mouse, touch and keyboard, camera fly-to moves, picking, crisp HTML labels,
+   particle "current flow" along rounded wire paths, canvas screens, the Blender-made hardware library
+   (assets/models.js), pause when off screen, and a clean dispose. If WebGL is missing, stage() resolves
+   to null and shows a plain-language message. */
 const Gfx3D = (() => {
-  const SRC = 'vendor/three.min.js';
+  const SRC = 'vendor/three-bundle.js';
+  const MODELS_SRC = 'assets/models.js';
+  const QKEY = 'spark-3d-quality';
   let loading = null;
 
   const webglOK = () => {
@@ -20,20 +24,58 @@ const Gfx3D = (() => {
     }
   };
 
+  const script = (src, ready) =>
+    new Promise((ok, no) => {
+      if (ready()) return ok(ready());
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => ok(ready());
+      s.onerror = () => no(new Error('A 3D file could not be loaded (' + src + ').'));
+      document.head.appendChild(s);
+    });
   const load = () => {
-    if (window.THREE) return Promise.resolve(window.THREE);
+    if (window.THREE && window.THREE.EffectComposer) return Promise.resolve(window.THREE);
     if (!loading)
-      loading = new Promise((ok, no) => {
-        const s = document.createElement('script');
-        s.src = SRC;
-        s.onload = () => ok(window.THREE);
-        s.onerror = () => {
-          loading = null;
-          no(new Error('The 3D library could not be loaded.'));
-        };
-        document.head.appendChild(s);
+      loading = script(SRC, () => window.THREE && window.THREE.EffectComposer && window.THREE).catch(e => {
+        loading = null;
+        throw e;
       });
     return loading;
+  };
+  /* The Blender-made hardware library: one glTF binary stored as base64 in a script, so it also loads when
+     the site is opened straight from disk (browsers block fetch() on file:// pages). */
+  let modelsP = null;
+  const models = () => {
+    if (!modelsP)
+      modelsP = load()
+        .then(() => script(MODELS_SRC, () => window.SPARK_MODELS_GLB))
+        .then(
+          b64 =>
+            new Promise((ok, no) => {
+              const bin = atob(b64);
+              const buf = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+              new window.THREE.GLTFLoader().parse(buf.buffer, '', g => ok(g.scene), no);
+            })
+        )
+        .catch(e => {
+          modelsP = null;
+          throw e;
+        });
+    return modelsP;
+  };
+  const QUALITY_NAMES = ['Ultra', 'High', 'Medium', 'Low', 'Lowest'];
+  const getQualityPref = () => {
+    try {
+      return localStorage.getItem(QKEY) || 'auto';
+    } catch (e) {
+      return 'auto';
+    }
+  };
+  const setQualityPref = v => {
+    try {
+      localStorage.setItem(QKEY, v);
+    } catch (e) {}
   };
 
   const reducedMotion = () =>
@@ -93,8 +135,8 @@ const Gfx3D = (() => {
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: true,
-        alpha: true,
+        antialias: false,
+        alpha: false,
         powerPreference: 'high-performance',
         preserveDrawingBuffer: !!o.preserve
       });
@@ -105,12 +147,27 @@ const Gfx3D = (() => {
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = o.exposure || 1.05;
+    renderer.toneMappingExposure = o.exposure || 0.98;
     renderer.shadowMap.enabled = o.shadows !== false;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
+    {
+      // the backdrop: a soft studio gradient (screen-space background texture)
+      const c = document.createElement('canvas');
+      c.width = 32;
+      c.height = 256;
+      const g = c.getContext('2d');
+      const gr = g.createLinearGradient(0, 0, 0, 256);
+      gr.addColorStop(0, o.bgTop || '#21365a');
+      gr.addColorStop(0.55, o.bgMid || '#0f1a2c');
+      gr.addColorStop(1, o.bgBottom || '#060a12');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 32, 256);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      scene.background = t;
+    }
     const camera = new THREE.PerspectiveCamera((o.cam && o.cam.fov) || 38, 1, 0.05, 200);
     const S = {
       THREE,
@@ -141,48 +198,23 @@ const Gfx3D = (() => {
       S.requestRender && S.requestRender();
     };
 
-    /* ---------- environment (reflections) ---------- */
+    /* ---------- environment (reflections): a soft studio room ---------- */
     {
-      const env = new THREE.Scene();
-      const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(20, 24, 16),
-        new THREE.ShaderMaterial({
-          side: THREE.BackSide,
-          uniforms: {},
-          vertexShader:
-            'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-          fragmentShader:
-            'varying vec3 p;void main(){float h=normalize(p).y*.5+.5;vec3 lo=vec3(.05,.07,.11),hi=vec3(.32,.42,.58);gl_FragColor=vec4(mix(lo,hi,pow(h,1.4)),1.);}'
-        })
-      );
-      env.add(dome);
-      const panel = (w, h, x, y, z, s) => {
-        const m = new THREE.Mesh(
-          new THREE.PlaneGeometry(w, h),
-          new THREE.MeshBasicMaterial({ color: new THREE.Color(s, s, s * 1.05), side: THREE.DoubleSide })
-        );
-        m.position.set(x, y, z);
-        m.lookAt(0, 0, 0);
-        env.add(m);
-      };
-      panel(10, 4, 0, 12, 4, 9);
-      panel(5, 7, -12, 5, 2, 5);
-      panel(5, 7, 12, 4, -3, 3.5);
-      panel(8, 2, 0, 3, -13, 2.5);
       const pm = new THREE.PMREMGenerator(renderer);
-      scene.environment = pm.fromScene(env, 0.03).texture;
-      scene.environmentIntensity = 0.9;
+      const room = new THREE.RoomEnvironment(renderer);
+      scene.environment = pm.fromScene(room, 0.035).texture;
+      scene.environmentIntensity = o.envIntensity || 0.42;
+      room.dispose && room.dispose();
       pm.dispose();
-      dome.geometry.dispose();
-      dome.material.dispose();
     }
 
     /* ---------- lights ---------- */
-    scene.add(new THREE.HemisphereLight(0xaec7ff, 0x1a2233, 0.55));
+    scene.add(new THREE.HemisphereLight(0xaec7ff, 0x1a2233, 0.3));
     const key = new THREE.DirectionalLight(0xfff4e6, 2.3);
     key.position.set(5, 9, 6);
     key.castShadow = renderer.shadowMap.enabled;
     key.shadow.mapSize.set(2048, 2048);
+    key.shadow.radius = 4;
     const sc = key.shadow.camera;
     sc.left = -9;
     sc.right = 9;
@@ -204,12 +236,12 @@ const Gfx3D = (() => {
       c.width = c.height = 512;
       const g = c.getContext('2d');
       const grad = g.createRadialGradient(256, 256, 20, 256, 256, 256);
-      grad.addColorStop(0, '#26364f');
-      grad.addColorStop(0.7, '#141d2d');
-      grad.addColorStop(1, 'rgba(10,15,24,0)');
+      grad.addColorStop(0, '#2a3446');
+      grad.addColorStop(0.65, '#151c28');
+      grad.addColorStop(1, 'rgba(8,12,20,0)');
       g.fillStyle = grad;
       g.fillRect(0, 0, 512, 512);
-      g.strokeStyle = 'rgba(130,200,255,.10)';
+      g.strokeStyle = 'rgba(150,205,255,.07)';
       g.lineWidth = 1;
       for (let i = 0; i <= 512; i += 32) {
         g.beginPath();
@@ -223,7 +255,7 @@ const Gfx3D = (() => {
       tex.colorSpace = THREE.SRGBColorSpace;
       const floor = new THREE.Mesh(
         new THREE.CircleGeometry(o.floorSize || 12, 64),
-        new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.55, metalness: 0.25 })
+        new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.42, metalness: 0.3 })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.position.y = o.floorY || 0;
@@ -408,11 +440,73 @@ const Gfx3D = (() => {
       const w = Math.max(host.clientWidth, 1),
         h = Math.max(host.clientHeight, 1);
       renderer.setSize(w, h, false);
+      if (composer) composer.setSize(w, h);
+      labelRenderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       S.w = w;
       S.h = h;
     };
+    /* ---------- post-processing pipeline and quality tiers ---------- */
+    // 0 Ultra: ambient occlusion + bloom + SMAA   1 High: bloom + SMAA   2 Medium: bloom, 1x pixels
+    // 3 Low: no post-processing, no shadows        4 Lowest: as Low at 0.6x pixels
+    const labelRenderer = new THREE.CSS2DRenderer();
+    labelRenderer.domElement.className = 'g3d-labels';
+    labelRenderer.domElement.setAttribute('aria-hidden', 'true');
+    host.appendChild(labelRenderer.domElement);
+    let composer = null,
+      bloom = null,
+      tier = 0;
+    const pref = getQualityPref();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const buildPipeline = t => {
+      tier = t;
+      if (composer) {
+        composer.passes.forEach(p => p.dispose && p.dispose());
+        composer.dispose && composer.dispose();
+        composer = null;
+        bloom = null;
+      }
+      const pr = t <= 1 ? dpr : t <= 3 ? 1 : 0.6;
+      renderer.setPixelRatio(pr);
+      const shadows = o.shadows !== false && t <= 2;
+      if (renderer.shadowMap.enabled !== shadows) {
+        renderer.shadowMap.enabled = shadows;
+        key.castShadow = shadows;
+        scene.traverse(n => {
+          if (n.material) (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => (m.needsUpdate = true));
+        });
+      }
+      if (t <= 2) {
+        const w = Math.max(host.clientWidth, 1),
+          h = Math.max(host.clientHeight, 1);
+        composer = new THREE.EffectComposer(renderer);
+        composer.setPixelRatio(pr);
+        composer.setSize(w, h);
+        composer.addPass(new THREE.RenderPass(scene, camera));
+        if (t === 0 && o.ao !== false) {
+          const ao = new THREE.GTAOPass(scene, camera, w, h);
+          ao.blendIntensity = 0.85;
+          ao.updateGtaoMaterial && ao.updateGtaoMaterial({ radius: o.aoRadius || 0.6, distanceExponent: 1.6, thickness: 1.2, scale: 1 });
+          composer.addPass(ao);
+        }
+        bloom = new THREE.UnrealBloomPass(new THREE.Vector2(w, h), o.bloom ?? 0.7, 0.5, 1.25);
+        composer.addPass(bloom);
+        composer.addPass(new THREE.OutputPass());
+        if (t <= 1) composer.addPass(new THREE.SMAAPass(w * pr, h * pr));
+      }
+      S.quality = QUALITY_NAMES[t];
+      if (qBtn) qBtn.textContent = 'Quality: ' + (pref === 'auto' || getQualityPref() === 'auto' ? 'Auto · ' : '') + QUALITY_NAMES[t];
+      size();
+    };
+    S.setQuality = v => {
+      setQualityPref(v);
+      auto = v === 'auto';
+      lat = 0;
+      buildPipeline(v === 'auto' ? 0 : QUALITY_NAMES.map(q => q.toLowerCase()).indexOf(v));
+    };
+    let auto = pref === 'auto',
+      qBtn = null;
     const ro = new ResizeObserver(size);
     ro.observe(host);
     size();
@@ -448,20 +542,12 @@ const Gfx3D = (() => {
         renderedPrev = false;
         lat = lat ? lat * 0.6 + Math.min(rawMs, 600) * 0.4 : rawMs;
         minGap = lat > 60 ? Math.min(500, lat * 2.5 - 16) : 0;
-        if (lat > 90 && quality < 3 && ++slow > 2) {
+        if (auto && lat > 90 && tier < 4 && ++slow > (lat > 250 ? 0 : 2)) {
           slow = 0;
-          quality++;
-          if (quality === 1) renderer.setPixelRatio(1);
-          else if (quality === 2) {
-            renderer.shadowMap.enabled = false;
-            key.castShadow = false;
-            scene.traverse(n => {
-              if (n.material)
-                (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => (m.needsUpdate = true));
-            });
-          } else renderer.setPixelRatio(0.6);
-          size();
+          lat = 0;
+          buildPipeline(Math.min(4, tier + (rawMs > 400 ? 2 : 1)));
         } else if (lat <= 90) slow = 0;
+        void quality;
       }
       if (document.hidden || !S.visible) return;
       if (!S.paused || needOne) {
@@ -494,7 +580,9 @@ const Gfx3D = (() => {
       // Adaptive quality: on a slow GPU (or software rendering) drop to 1x pixels, then no shadows, and
       // render less often so the page stays responsive.
       if (now - lastRender >= (needOne ? 0 : minGap)) {
-        renderer.render(scene, camera);
+        if (composer) composer.render();
+        else renderer.render(scene, camera);
+        labelRenderer.render(scene, camera);
         lastRender = now;
         renderedPrev = true;
       }
@@ -503,9 +591,10 @@ const Gfx3D = (() => {
     place();
     raf = requestAnimationFrame(tick);
 
-    S.stats = () => ({ quality, lat: Math.round(lat), minGap: Math.round(minGap) });
+    S.stats = () => ({ quality: QUALITY_NAMES[tier], tier, lat: Math.round(lat), minGap: Math.round(minGap) });
     S.snapshot = () => {
-      renderer.render(scene, camera);
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
       return canvas.toDataURL('image/png');
     };
     S.dispose = () => {
@@ -522,6 +611,8 @@ const Gfx3D = (() => {
         });
       });
       if (scene.environment) scene.environment.dispose();
+      if (scene.background && scene.background.dispose) scene.background.dispose();
+      if (composer) composer.passes.forEach(p => p.dispose && p.dispose());
       renderer.dispose();
       renderer.forceContextLoss();
       host.innerHTML = '';
@@ -611,43 +702,22 @@ const Gfx3D = (() => {
       t.anisotropy = 4;
       return t;
     };
-    /** A text label that always faces the camera. world size ~ `h` units tall. */
+    /** A crisp HTML label pinned to a 3D point (CSS2D). h is the old world-size hint: it picks the text size. */
     K.label = (text, o2 = {}) => {
-      const s = 3,
-        fs = (o2.fs || 26) * s,
-        pad = 10 * s;
-      const c = document.createElement('canvas');
-      const g = c.getContext('2d');
-      g.font = `700 ${fs}px "Segoe UI", system-ui, sans-serif`;
-      const lines = String(text).split('\n');
-      const w = Math.ceil(Math.max(...lines.map(l => g.measureText(l).width))) + pad * 2;
-      const h = Math.ceil(lines.length * fs * 1.25) + pad * 2;
-      c.width = w;
-      c.height = h;
-      g.font = `700 ${fs}px "Segoe UI", system-ui, sans-serif`;
-      g.fillStyle = o2.bg || 'rgba(8,16,28,.82)';
-      g.strokeStyle = o2.border || 'rgba(140,200,255,.55)';
-      g.lineWidth = 2 * s;
-      const rr = 12 * s;
-      g.beginPath();
-      g.roundRect ? g.roundRect(2, 2, w - 4, h - 4, rr) : g.rect(2, 2, w - 4, h - 4);
-      g.fill();
-      g.stroke();
-      g.fillStyle = o2.color || '#eaf6ff';
-      g.textBaseline = 'middle';
-      g.textAlign = 'center';
-      lines.forEach((l, i) => g.fillText(l, w / 2, pad + fs * 0.62 + i * fs * 1.25));
-      const sp = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: tex(c), transparent: true, depthTest: false, depthWrite: false })
-      );
+      const d = document.createElement('div');
       const hh = o2.h || 0.42;
-      sp.scale.set((hh * w) / h, hh, 1);
-      sp.renderOrder = 20;
+      d.className = 'g3d-label ' + (hh < 0.3 ? 'sm' : hh < 0.5 ? 'md' : 'lg');
+      d.textContent = String(text);
+      if (o2.bg) d.style.background = o2.bg;
+      if (o2.border) d.style.borderColor = o2.border;
+      if (o2.color) d.style.color = o2.color;
+      const sp = new THREE.CSS2DObject(d);
       sp.userData.label = true;
       if (o2.pos) sp.position.set(...o2.pos);
       (o2.parent || S.labels).add(sp);
       sp.visible = S.labelsOn;
       S.labelList.push(sp);
+      sp.setText = t => (d.textContent = String(t));
       return sp;
     };
     /** A flat screen made of a canvas; call .draw(fn(ctx,w,h)) any time. */
@@ -809,6 +879,29 @@ const Gfx3D = (() => {
       return s;
     };
     K.color = c => new THREE.Color(c);
+    /** A copy of one asset from the Blender library (Gfx3D.models() must have resolved). */
+    K.model = (lib, name, pos = [0, 0, 0], parent = scene, scale = 1) => {
+      const src = lib.getObjectByName('asset_' + name);
+      if (!src) throw new Error('No model called ' + name);
+      const m = src.clone(true);
+      m.position.set(...pos);
+      m.scale.setScalar(scale);
+      m.traverse(n => {
+        if (n.isMesh) {
+          n.castShadow = true;
+          n.receiveShadow = true;
+        }
+      });
+      parent.add(m);
+      return m;
+    };
+    /** World position of a named wiring point inside a model (an empty called T:asset:terminal). */
+    K.terminalPos = (model, asset, t) => {
+      const e = model.getObjectByName('T:' + asset + ':' + t);
+      if (!e) return null;
+      model.updateWorldMatrix(true, true);
+      return e.getWorldPosition(new THREE.Vector3());
+    };
 
     /* ---------- overlay buttons ---------- */
     if (o.controls !== false) {
@@ -856,6 +949,11 @@ const Gfx3D = (() => {
         },
         true
       );
+      qBtn = btn('Quality', 'Change the graphics quality: Auto, Ultra, High, Low', () => {
+        const order = ['auto', 'ultra', 'high', 'low'];
+        const cur = getQualityPref();
+        S.setQuality(order[(order.indexOf(cur) + 1) % order.length]);
+      });
       if (host.requestFullscreen)
         btn('Full screen', 'Show the 3D view full screen', () => {
           if (document.fullscreenElement) document.exitFullscreen();
@@ -863,6 +961,7 @@ const Gfx3D = (() => {
         });
       host.appendChild(bar);
     }
+    buildPipeline(auto ? 0 : Math.max(0, QUALITY_NAMES.map(q => q.toLowerCase()).indexOf(pref)));
     return S;
   }
 
@@ -873,6 +972,6 @@ const Gfx3D = (() => {
       apply: () => nullScene()
     });
 
-  return { stage, load, webglOK, reducedMotion, clamp, damp, ease, nullScene };
+  return { stage, load, models, webglOK, reducedMotion, clamp, damp, ease, nullScene, QUALITY_NAMES };
 })();
 if (typeof module !== 'undefined') module.exports = { Gfx3D };

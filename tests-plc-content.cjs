@@ -114,7 +114,7 @@ t('The PLC Academy page loads every script it uses, and they all exist', () => {
   ])
     assert(refs.includes(f), f);
   assert(
-    fs.existsSync(__dirname + '/vendor/three.min.js') &&
+    fs.existsSync(__dirname + '/vendor/three-bundle.js') &&
       fs.existsSync(__dirname + '/vendor/LICENSE-three.txt')
   );
 });
