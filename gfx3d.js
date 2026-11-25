@@ -65,6 +65,10 @@ const Gfx3D = (() => {
       fallback(host, null, o.fallbackText);
       return null;
     }
+    // Never hold up the page's load event: start 3D once the page has finished loading.
+    if (document.readyState !== 'complete')
+      await new Promise(ok => window.addEventListener('load', ok, { once: true }));
+    await new Promise(ok => setTimeout(ok, 60));
     let THREE;
     try {
       THREE = await load();
