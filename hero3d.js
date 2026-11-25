@@ -1,6 +1,6 @@
 /* The 3D "see electricity move" scene on the home page: a three-phase motor cutaway whose six coils light in
    turn (the rotating magnetic field) with the three phase voltages flowing out as glowing waves.
-   Loads three.js only when the section scrolls into view, and stops when the page is hidden. */
+   Loads three.js only when the visitor presses Start, so the home page stays light. */
 const Hero3D = (() => {
   const mount = async host => {
     const S = await Gfx3D.stage(host, {
@@ -157,19 +157,24 @@ const Hero3D = (() => {
     });
     return S;
   };
-  /** Mount when the host is about to be seen. */
+  /** Show a play button; the 3D scene (and three.js) loads only when the visitor asks for it. */
   const lazy = host => {
-    if (!('IntersectionObserver' in window)) return mount(host);
-    const io = new IntersectionObserver(
-      es => {
-        if (es.some(e => e.isIntersecting)) {
-          io.disconnect();
-          mount(host);
-        }
-      },
-      { rootMargin: '200px' }
-    );
-    io.observe(host);
+    host.classList.add('hero3d-poster');
+    const box = document.createElement('div');
+    box.className = 'hero3d-play';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'primary big';
+    b.textContent = 'Start the 3D animation';
+    const p = document.createElement('p');
+    p.textContent = 'A motor cutaway with its rotating magnetic field. Drag to look around.';
+    box.append(b, p);
+    host.append(box);
+    b.addEventListener('click', () => {
+      host.classList.remove('hero3d-poster');
+      host.innerHTML = '';
+      mount(host);
+    });
   };
   return { mount, lazy };
 })();

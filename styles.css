@@ -1525,3 +1525,22 @@ label.button {
     height: 340px;
   }
 }
+.hero3d-poster {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid #2e3c52;
+  background: radial-gradient(120% 90% at 50% 0%, #1d3050 0%, #0d1626 55%, #070b14 100%);
+  color: #eaf6ff;
+}
+.hero3d-play {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+  padding: 24px;
+}
+.hero3d-play p {
+  margin: 0;
+  color: #cfe0f2;
+}
