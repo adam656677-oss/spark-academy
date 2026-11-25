@@ -423,7 +423,12 @@ const Gfx3D = (() => {
     };
     let last = performance.now(),
       raf = 0,
-      needOne = true;
+      needOne = true,
+      lastRender = 0,
+      renderMs = 0,
+      minGap = 0,
+      quality = 0,
+      slow = 0;
     S.requestRender = () => (needOne = true);
     const tick = now => {
       if (S.disposed) return;
@@ -458,7 +463,31 @@ const Gfx3D = (() => {
         view.t.z = damp(view.t.z, goal.t.z, l, dt);
       }
       place();
-      renderer.render(scene, camera);
+      // Adaptive quality: on a slow GPU (or software rendering) drop to 1x pixels, then no shadows, and
+      // render less often so the page stays responsive.
+      if (now - lastRender >= (needOne ? 0 : minGap)) {
+        const t0 = performance.now();
+        renderer.render(scene, camera);
+        const took = performance.now() - t0;
+        lastRender = now;
+        renderMs = renderMs ? renderMs * 0.7 + took * 0.3 : took;
+        minGap = Math.min(250, Math.max(0, renderMs * 2.2 - 8));
+        if (renderMs > 30 && quality < 2 && ++slow > 6) {
+          slow = 0;
+          quality++;
+          if (quality === 1) {
+            renderer.setPixelRatio(1);
+            size();
+          } else {
+            renderer.shadowMap.enabled = false;
+            key.castShadow = false;
+            scene.traverse(n => {
+              if (n.material)
+                (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => (m.needsUpdate = true));
+            });
+          }
+        }
+      }
       needOne = false;
     };
     place();
