@@ -474,7 +474,8 @@ const Gfx3D = (() => {
         renderer.shadowMap.enabled = shadows;
         key.castShadow = shadows;
         scene.traverse(n => {
-          if (n.material) (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => (m.needsUpdate = true));
+          if (n.material)
+            (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => (m.needsUpdate = true));
         });
       }
       if (t <= 2) {
@@ -487,16 +488,29 @@ const Gfx3D = (() => {
         if (t === 0 && o.ao !== false) {
           const ao = new THREE.GTAOPass(scene, camera, w, h);
           ao.blendIntensity = 0.85;
-          ao.updateGtaoMaterial && ao.updateGtaoMaterial({ radius: o.aoRadius || 0.6, distanceExponent: 1.6, thickness: 1.2, scale: 1 });
+          ao.updateGtaoMaterial &&
+            ao.updateGtaoMaterial({
+              radius: o.aoRadius || 0.6,
+              distanceExponent: 1.6,
+              thickness: 1.2,
+              scale: 1
+            });
           composer.addPass(ao);
         }
-        bloom = new THREE.UnrealBloomPass(new THREE.Vector2(w, h), o.bloom ?? 0.7, 0.5, 1.25);
+        bloom = new THREE.UnrealBloomPass(
+          new THREE.Vector2(w, h),
+          o.bloom ?? 0.7,
+          0.5,
+          o.bloomThreshold || 1.25
+        );
         composer.addPass(bloom);
         composer.addPass(new THREE.OutputPass());
         if (t <= 1) composer.addPass(new THREE.SMAAPass(w * pr, h * pr));
       }
       S.quality = QUALITY_NAMES[t];
-      if (qBtn) qBtn.textContent = 'Quality: ' + (pref === 'auto' || getQualityPref() === 'auto' ? 'Auto · ' : '') + QUALITY_NAMES[t];
+      if (qBtn)
+        qBtn.textContent =
+          'Quality: ' + (pref === 'auto' || getQualityPref() === 'auto' ? 'Auto · ' : '') + QUALITY_NAMES[t];
       size();
     };
     S.setQuality = v => {
@@ -591,7 +605,12 @@ const Gfx3D = (() => {
     place();
     raf = requestAnimationFrame(tick);
 
-    S.stats = () => ({ quality: QUALITY_NAMES[tier], tier, lat: Math.round(lat), minGap: Math.round(minGap) });
+    S.stats = () => ({
+      quality: QUALITY_NAMES[tier],
+      tier,
+      lat: Math.round(lat),
+      minGap: Math.round(minGap)
+    });
     S.snapshot = () => {
       if (composer) composer.render();
       else renderer.render(scene, camera);
@@ -868,6 +887,13 @@ const Gfx3D = (() => {
         mesh.instanceMatrix.needsUpdate = true;
       };
       S.onFrame(upd);
+      f.dispose = () => {
+        const i = S.frames.indexOf(upd);
+        if (i >= 0) S.frames.splice(i, 1);
+        if (mesh.parent) mesh.parent.remove(mesh);
+        geo.dispose();
+        mesh.material.dispose();
+      };
       return f;
     };
     /** Smoothly approach a number each frame: v = K.spring(initial); v.to = x; read v.v */
@@ -895,9 +921,9 @@ const Gfx3D = (() => {
       parent.add(m);
       return m;
     };
-    /** World position of a named wiring point inside a model (an empty called T:asset:terminal). */
+    /** World position of a named wiring point inside a model (a Blender empty called T__asset__terminal). */
     K.terminalPos = (model, asset, t) => {
-      const e = model.getObjectByName('T:' + asset + ':' + t);
+      const e = model.getObjectByName('T__' + asset + '__' + t);
       if (!e) return null;
       model.updateWorldMatrix(true, true);
       return e.getWorldPosition(new THREE.Vector3());

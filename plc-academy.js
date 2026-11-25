@@ -248,7 +248,7 @@
           class: 'lead',
           text: kids
             ? 'PLCs are the little computers that run factories. Open 3D machines, press buttons, and watch what the PLC decides.'
-            : 'Seventeen modules from "what is a PLC?" to commissioning: 3D animated labs, a ladder logic workbench with live power flow and timing diagrams, quizzes, and the best free tutorials.'
+            : 'Nineteen modules from "what is a PLC?" to building and fixing real control cabinets: 3D animated labs, a ladder logic workbench with live power flow and timing diagrams, quizzes, and the best free tutorials.'
         }),
         el(
           'div',
@@ -263,7 +263,7 @@
         el(
           'div',
           { class: 'hero-prog' },
-          el('progress', { 'data-prog': '', value: 0, max: 17, 'aria-label': 'Modules passed' }),
+          el('progress', { 'data-prog': '', value: 0, max: 19, 'aria-label': 'Modules passed' }),
           el('span', { 'data-prog-text': '' })
         )
       ),
@@ -290,7 +290,7 @@
       ...[
         [
           '3D labs',
-          'Seven animated 3D plants: a PLC rack, the scan cycle, a conveyor packer, a water tank, a star-delta motor starter, a traffic controller and an industrial network.'
+          'Nine 3D labs built from Blender models: a PLC rack, the scan cycle, a conveyor packer, a water tank, a star-delta starter, a traffic controller, an industrial network, a three-phase water well and a control cabinet you wire yourself.'
         ],
         [
           'Ladder workbench',
@@ -310,7 +310,7 @@
         'div',
         { class: 'sec-head' },
         el('div', { class: 'eyebrow', text: 'Learning path' }),
-        el('h2', { id: 'pathh', text: 'Seventeen modules, four stages' })
+        el('h2', { id: 'pathh', text: 'Nineteen modules, four stages' })
       )
     );
     PLC_STAGES.forEach(([sid, title, desc]) => {
@@ -493,7 +493,19 @@
       data: ['2D', 'Integer overflow, scaling a 4–20 mA signal, binary, hex and BCD.'],
       languages: ['2D', 'The same logic in ladder, function blocks, Structured Text and boolean form.'],
       safety: ['2D', 'One-channel versus two-channel emergency stop with a welded contact.'],
-      troubleshoot: ['2D', 'Six faulty machines to diagnose from the live ladder view.']
+      troubleshoot: ['2D', 'Six faulty machines to diagnose from the live ladder view.'],
+      well: [
+        '3D',
+        'A three-phase water well cutaway with an HMI: pressure switch control, drawdown, short cycling, dry-run and rotation faults.'
+      ],
+      'cabinet-build': [
+        '3D',
+        'Build a three-phase well pump panel: choose the parts, mount them, wire them from the schematic, then commission it.'
+      ],
+      'cabinet-fix': [
+        '3D',
+        'Eight faulty cabinets: trace the voltage with the multimeter, diagnose, repair and prove it.'
+      ]
     };
     const grid = el('div', { class: 'mod-grid' });
     Object.keys(info).forEach(id => {

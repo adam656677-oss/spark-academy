@@ -3,7 +3,8 @@
 Run with Blender's Python module (pip install bpy) or inside Blender:
     python tools/build_models.py out.glb
 Units: 1 Blender unit = 10 cm. Fronts face -Y in Blender, which glTF turns into +Z.
-Every wiring point is an empty named  T:<asset>:<terminal>  so the cabinet simulator knows where wires land.
+Every wiring point is an empty named  T__<asset>__<terminal>  so the cabinet simulator knows where wires land
+(three.js strips ':' and '.' from node names, so the separator is a double underscore).
 """
 import bpy, math, sys
 
@@ -125,7 +126,7 @@ def screw(name, loc, parent, r=0.032):
 def terminal(asset_name, tname, loc, parent, with_screw=True):
     if with_screw:
         screw('scr_' + asset_name + '_' + tname, loc, parent)
-    return empty('T:' + asset_name + ':' + tname, (loc[0], loc[1] - 0.02, loc[2]), parent)
+    return empty('T__' + asset_name + '__' + tname, (loc[0], loc[1] - 0.02, loc[2]), parent)
 
 # Positions below are relative to each asset root. Front face is at y = -depth/2.
 
@@ -145,10 +146,18 @@ box('enc_backplate', (W - 1.2, 0.08, H - 1.2), (0, D / 2 - 0.25, 0), M['backplat
 for x in (-W / 2 + 0.9, W / 2 - 0.9):
     for z in (-H / 2 + 0.9, H / 2 - 0.9):
         cyl('enc_stud', 0.07, 0.1, (x, D / 2 - 0.32, z), M['zinc'], rot=(math.pi / 2, 0, 0), parent=A)
-box('enc_lip', (W - 0.1, 0.06, H - 0.1), (0, -D / 2 + 0.05, 0), M['gasket'], 0, A)
+for nm, size, loc in (('enc_lip_t', (W - 0.1, 0.06, 0.12), (0, -D / 2 + 0.05, H / 2 - 0.1)),
+                      ('enc_lip_b', (W - 0.1, 0.06, 0.12), (0, -D / 2 + 0.05, -H / 2 + 0.1)),
+                      ('enc_lip_l', (0.12, 0.06, H - 0.1), (-W / 2 + 0.1, -D / 2 + 0.05, 0)),
+                      ('enc_lip_r', (0.12, 0.06, H - 0.1), (W / 2 - 0.1, -D / 2 + 0.05, 0))):
+    box(nm, size, loc, M['gasket'], 0, A)
 door = empty('enc_door', (-W / 2, -D / 2 - 0.06, 0), A)   # hinge axis is this empty's local Z
 box('door_panel', (W, 0.1, H), (W / 2, -0.05, 0), M['enclosure'], 0.05, door)
-box('door_gasket', (W - 0.6, 0.05, H - 0.6), (W / 2, 0.03, 0), M['gasket'], 0, door)
+for nm, size, loc in (('door_gasket_t', (W - 0.6, 0.05, 0.1), (W / 2, 0.03, H / 2 - 0.3)),
+                      ('door_gasket_b', (W - 0.6, 0.05, 0.1), (W / 2, 0.03, -H / 2 + 0.3)),
+                      ('door_gasket_l', (0.1, 0.05, H - 0.6), (0.3, 0.03, 0)),
+                      ('door_gasket_r', (0.1, 0.05, H - 0.6), (W - 0.3, 0.03, 0))):
+    box(nm, size, loc, M['gasket'], 0, door)
 box('door_stiff', (W - 2.4, 0.18, 0.3), (W / 2, 0.12, 3), M['enclosure'], 0.02, door)
 box('door_stiff2', (W - 2.4, 0.18, 0.3), (W / 2, 0.12, -3), M['enclosure'], 0.02, door)
 for z in (H / 2 - 1.5, 0, -H / 2 + 1.5):
@@ -387,5 +396,5 @@ bpy.ops.export_scene.gltf(
     export_materials='EXPORT',
 )
 n_mesh = sum(1 for o in scene.objects if o.type == 'MESH')
-n_term = sum(1 for o in scene.objects if o.name.startswith('T:'))
+n_term = sum(1 for o in scene.objects if o.name.startswith('T__'))
 print('EXPORTED', OUT, 'meshes', n_mesh, 'terminals', n_term)

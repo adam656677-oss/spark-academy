@@ -23,12 +23,15 @@ const LABS = [
   'data',
   'languages',
   'safety',
-  'troubleshoot'
+  'troubleshoot',
+  'well',
+  'cabinet-build',
+  'cabinet-fix'
 ];
 
-t('17 modules in four stages, with unique ids and every stage used', () => {
-  assert.equal(M.length, 17);
-  assert.equal(new Set(M.map(m => m.id)).size, 17);
+t('19 modules in four stages, with unique ids and every stage used', () => {
+  assert.equal(M.length, 19);
+  assert.equal(new Set(M.map(m => m.id)).size, 19);
   assert.equal(S.length, 4);
   for (const [id] of S)
     assert(
@@ -120,7 +123,15 @@ t('The PLC Academy page loads every script it uses, and they all exist', () => {
 });
 
 t('Every lab id is registered by a lab script', () => {
-  const src = ['plc-labs.js', 'plc-labs-scenes.js', 'plc-labs-more.js'].map(read).join('\n');
+  const src = [
+    'plc-labs.js',
+    'plc-labs-scenes.js',
+    'plc-labs-more.js',
+    'plc-labs-workshop.js',
+    'plc-labs-well.js'
+  ]
+    .map(read)
+    .join('\n');
   for (const id of LABS) assert(new RegExp(`register\\('${id}'`).test(src), id);
 });
 

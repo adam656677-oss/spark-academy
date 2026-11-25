@@ -15,7 +15,8 @@ const panel = (adv = false) => {
 const run = (p, secs, dt = 0.1) => {
   for (let i = 0; i < secs / dt; i++) p.step(dt);
 };
-const near = (v, want, tol, msg) => assert(Math.abs(v - want) <= tol, `${msg}: ${v} not within ${tol} of ${want}`);
+const near = (v, want, tol, msg) =>
+  assert(Math.abs(v - want) <= tol, `${msg}: ${v} not within ${tol} of ${want}`);
 
 t('The reference panel has 480 V on the main breaker and 120 V of control power', () => {
   const p = panel();
@@ -97,18 +98,21 @@ t('Class 10 overload: locked rotor trips within 10 s; a low setting trips at nor
   assert(t2 !== null && t2 > 15 && t2 < 600, 'low setting tripped after ' + t2 + ' s');
 });
 
-t('A missing phase or a phase reversal opens the phase monitor contact, so the contactor cannot start', () => {
-  const p = panel();
-  p.utility.lost = 'L2';
-  p.set('S1', { pos: 'H' });
-  assert.equal(p.get('PM1').s.ok, false);
-  assert.equal(p.get('K1').s.closed, false);
-  const q = panel();
-  q.utility.sequence = 'ACB';
-  q.set('S1', { pos: 'H' });
-  assert.equal(q.get('PM1').s.why, 'phase reversal');
-  assert.equal(q.motor().s.run, 0);
-});
+t(
+  'A missing phase or a phase reversal opens the phase monitor contact, so the contactor cannot start',
+  () => {
+    const p = panel();
+    p.utility.lost = 'L2';
+    p.set('S1', { pos: 'H' });
+    assert.equal(p.get('PM1').s.ok, false);
+    assert.equal(p.get('K1').s.closed, false);
+    const q = panel();
+    q.utility.sequence = 'ACB';
+    q.set('S1', { pos: 'H' });
+    assert.equal(q.get('PM1').s.why, 'phase reversal');
+    assert.equal(q.motor().s.run, 0);
+  }
+);
 
 t('A 24 V coil on 120 V control burns out', () => {
   const d = D.design();
@@ -170,8 +174,14 @@ t('The wiring check accepts the reference, lists missing wires, and catches misw
 });
 
 t('The parts bin has a right part for every slot and explains every wrong part', () => {
-  const slots = Object.entries(D.LAYOUT).filter(([, l]) => l.slot).map(([id]) => id);
-  for (const s of slots) assert(D.PARTS.some(p => (p.ok || []).includes(s)), s);
+  const slots = Object.entries(D.LAYOUT)
+    .filter(([, l]) => l.slot)
+    .map(([id]) => id);
+  for (const s of slots)
+    assert(
+      D.PARTS.some(p => (p.ok || []).includes(s)),
+      s
+    );
   for (const p of D.PARTS) assert(p.ok || p.wrong, p.id);
 });
 

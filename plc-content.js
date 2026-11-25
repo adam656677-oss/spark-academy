@@ -1,4 +1,4 @@
-/* PLC Academy curriculum: 17 modules in four stages. Every module has a big idea (Kids and Adults wording),
+/* PLC Academy curriculum: 19 modules in four stages. Every module has a big idea (Kids and Adults wording),
    explanation sections (some Adults-only), one or more labs, a five-question quiz, and curated free tutorials.
    A quiz entry is q(question, [right answer, wrong, wrong], reason): the right answer is written first and
    the page shuffles the choices. */
@@ -158,6 +158,36 @@ const R = {
     'Wikipedia: Lockout–tagout',
     'https://en.wikipedia.org/wiki/Lockout%E2%80%93tagout',
     'Overview of lockout/tagout practice.'
+  ),
+  franklinAIM: L(
+    'Franklin Electric AIM manual (submersible motors)',
+    'https://www.franklinwater.com/resources/franklin-aim',
+    'The industry reference for submersible motor application, installation and maintenance: overloads, cooling, unbalance, megger values.'
+  ),
+  driller: L(
+    'The Driller: Three-phase installations, pump control panels',
+    'https://www.thedriller.com/articles/84507-three-phase-installations-pump-control-panels',
+    'The four jobs of a pump panel (disconnect, contactor, short-circuit protection, overloads), explained by a pump professional.'
+  ),
+  schematron: L(
+    'Schematron: Electric water pump wiring (general steps)',
+    'https://schematron.org/electric-water-pump-wiring.html',
+    'General pump wiring steps and safety habits (switch off, prove dead). Written mostly for small single-phase pumps.'
+  ),
+  accSim: L(
+    'ACC Automation: free browser PLC simulator with 3D scenes',
+    'https://accautomation.ca/simulator/',
+    'Ladder and Structured Text against 3D scenes, with online monitoring and Modbus.'
+  ),
+  accSeries: L(
+    'ACC Automation: Machine Simulator (EasyPLC) learning series',
+    'https://accautomation.ca/series/easyplc-software-suite/',
+    'Dozens of worked PLC projects (sorting, palletizing, mixing, traffic lights) with videos.'
+  ),
+  wikiSub: L(
+    'Wikipedia: Submersible pump',
+    'https://en.wikipedia.org/wiki/Submersible_pump',
+    'How submersible pumps work and where they are used.'
   )
 };
 
@@ -1483,6 +1513,188 @@ const PLC_MODULES = [
       ['VFD', 'Variable-frequency drive: controls motor speed.']
     ]
   },
+  /* 13b ---------------------------------------------------------- */
+  {
+    id: 'well',
+    stage: 'real',
+    title: 'Three-phase water well pumps',
+    level: 'Intermediate',
+    minutes: 40,
+    big: {
+      kids: 'Deep under the ground a long thin pump sits in the water. A motor spins it and pushes water up a pipe into a tank. A switch watches the pressure and turns the pump on and off by itself.',
+      adult:
+        'A three-phase submersible system is a motor and multistage pump in the well, a drop pipe and cable, a pressure tank and pressure switch (or transducer), and a control panel: disconnect, short-circuit protection, contactor, Class 10 quick-trip overload, control transformer, Hand-Off-Auto, phase monitor and dry-run protection.'
+    },
+    labs: [
+      {
+        id: 'well',
+        intro:
+          'The whole system in 3D with a live HMI. Watch the pressure switch cycle the pump, then break things: a waterlogged tank, a low-yield well, swapped motor leads, a lost phase.'
+      },
+      {
+        id: 'ladder',
+        presets: ['wellpump'],
+        start: 'wellpump',
+        intro:
+          'The same pump control done by a PLC with a pressure transducer: hysteresis, a minimum rest time to limit starts, and permissives from the phase monitor, the dry-run relay and the overload.'
+      }
+    ],
+    sections: [
+      {
+        h: 'The parts of a well system',
+        list: [
+          'Submersible motor and pump at the bottom of the drop pipe, under water. The motor is long and thin to fit the well casing and is cooled by the water flowing past it.',
+          'Drop pipe and drop cable (three conductors and a ground for three-phase), with a check valve at the pump.',
+          'Pitless adapter: where the pipe leaves the casing underground, below the frost line.',
+          'Pressure tank: a captive-air tank that stores a little water under pressure so the pump does not start every time a tap opens.',
+          'Pressure switch (for example 40/60 psi): closes at the cut-in pressure, opens at the cut-out pressure. In a three-phase panel it switches the contactor coil, not the motor.',
+          'Control panel: everything that switches and protects the motor.'
+        ]
+      },
+      {
+        h: 'Inside the pump control panel',
+        p: [
+          'A pump panel has four jobs. First, a disconnect isolates the pump: it is lockable in OFF and interlocked with the door, so the door cannot be opened while the power is on. Second, short-circuit protection (fuses or a breaker) is the weak link that opens on a short. Third, a contactor switches the motor on and off when the control device asks. Fourth, overload relays in every leg protect the motor from overheating.'
+        ],
+        table: {
+          head: ['Part', 'Job', 'Well-pump detail'],
+          rows: [
+            [
+              'Main breaker / fused disconnect',
+              'Isolation and short-circuit protection',
+              'Lockable OFF, door-interlocked'
+            ],
+            ['Contactor', 'Switches the three motor leads', 'Coil fed from the 120 V control circuit'],
+            [
+              'Overload relay',
+              'Protects the motor from overheating, and from single-phasing',
+              'Must be Class 10 quick-trip, set to nameplate amps'
+            ],
+            [
+              'Control transformer',
+              '480 V down to 120 V for the control circuit',
+              'Primary and secondary fused; X2 bonded to ground'
+            ],
+            [
+              'Hand-Off-Auto selector',
+              'Manual run, off, or automatic',
+              'Hand bypasses the pressure switch, never the protection'
+            ],
+            [
+              'Phase monitor relay',
+              'Stops starts on a lost phase, low voltage, unbalance or reversal',
+              'Its contact is in series with the coil'
+            ],
+            [
+              'Dry-run (underload) relay',
+              'Stops the pump when the current drops, meaning no water',
+              'Senses current with a current transformer'
+            ],
+            [
+              'Surge arrestor',
+              'Clamps lightning and switching surges',
+              'Grounded, close to the motor circuit'
+            ],
+            [
+              'Pilot lights, hour meter',
+              'Tell the operator what is happening',
+              'RUN fed from a contactor auxiliary contact'
+            ]
+          ]
+        }
+      },
+      {
+        h: 'Why submersible motors need Class 10 overloads',
+        p: [
+          'A submersible motor has no fan: the water flowing past cools it. With no flow it heats up very quickly. Franklin Electric, the largest submersible motor maker, requires properly sized, ambient-compensated Class 10 quick-trip overloads: they trip within 10 seconds at 500 % of the set current. A standard Class 20 overload is too slow. The overload must be in every leg so that a lost phase is caught, because a three-phase motor on two phases draws locked-rotor current and burns.'
+        ],
+        note: {
+          kind: 'tip',
+          text: 'Set the overload to the nameplate full-load amps from the motor\'s data, not "a bit higher to stop nuisance trips". If it trips, find out why.'
+        }
+      },
+      {
+        h: 'Commissioning checks the manufacturers ask for',
+        list: [
+          "Insulation (megger) test before and after installing. Franklin's guide: a new motor alone reads 200 MΩ or more; a new motor in the well with its drop cable 2 MΩ or more; 0.5 to 2 MΩ is a motor in good condition in the well; under 0.5 MΩ means insulation damage.",
+          'Voltage within ±10 % of the motor rating, measured with the pump running.',
+          'Rotation: run it both ways (swap any two leads) and keep the direction that pumps the most water. A centrifugal pump turning backwards still pumps a little, so you cannot tell by listening.',
+          'Current unbalance: measure all three leads. Add them, divide by 3 for the average, find the lead furthest from the average, divide that difference by the average. Roll all three leads one position (keeping the rotation) and measure again; keep the hook-up with the lowest unbalance. Franklin asks for no more than 5 % at maximum load.',
+          'Cooling flow past the motor: at least 0.25 ft/s for 4-inch motors and 0.5 ft/s for 6- and 8-inch motors, or fit a flow-inducer sleeve (shroud).'
+        ],
+        code: {
+          title: 'Current unbalance, worked example',
+          text: 'Leads read 9.4 A, 9.9 A, 9.5 A\nAverage = (9.4 + 9.9 + 9.5) / 3 = 9.6 A\nFurthest from average: 9.9 A, difference 0.3 A\nUnbalance = 0.3 / 9.6 = 3.1 %   (under 5 %: acceptable)'
+        },
+        adult: true
+      },
+      {
+        h: 'Short cycling and starts per day',
+        p: [
+          'Every start heats the motor with five or six times its running current. If the tank loses its air charge (waterlogged) or a check valve leaks back, the pressure swings fast and the pump starts and stops again and again. Manufacturers limit starts: Franklin lists, for example, 300 starts per 24 hours for small three-phase motors and 100 for larger ones. A PLC can enforce a minimum off time, and an HMI can count starts per hour.'
+        ],
+        adult: true
+      },
+      {
+        h: 'Constant pressure with a VFD',
+        p: [
+          "Many modern systems replace the pressure switch with a pressure transducer (4–20 mA) and a variable-frequency drive running a PID loop: the pump speeds up and slows down to hold, say, 55 psi. That means smaller tanks, steady showers and soft starts. Franklin's guide asks that a submersible motor on a drive reaches 30 Hz within one second and never runs below 30 Hz, because the thrust bearing needs speed to lubricate and the motor needs cooling flow."
+        ],
+        adult: true
+      },
+      {
+        note: {
+          kind: 'safety',
+          text: 'Well panels are 240–480 V three-phase and well cables run a long way. Switch off, lock out, and prove the circuit dead with a tested meter before touching anything. A tripped pump may restart on its own when the pressure drops.'
+        }
+      }
+    ],
+    quiz: [
+      q(
+        'What does the pressure switch in a three-phase pump panel usually switch?',
+        ['The contactor coil (control circuit)', 'The three motor leads directly', 'The tank air valve'],
+        'It is a pilot device: the contactor does the heavy switching.'
+      ),
+      q(
+        'Why must a submersible motor have a Class 10 quick-trip overload?',
+        [
+          'It is cooled by water flow and overheats fast without it',
+          'Class 10 is cheaper',
+          'So it never trips'
+        ],
+        'Franklin requires tripping within 10 s at 500 % of the setting.'
+      ),
+      q(
+        'How do you reverse a three-phase pump motor that is running backwards?',
+        ['Swap any two of the three motor leads', 'Swap all three leads', 'Reverse the pressure switch'],
+        'Swapping any two leads reverses the rotating field.'
+      ),
+      q(
+        'Leads read 9 A, 10 A and 11 A. What is the current unbalance?',
+        ['10 %', '2 %', '33 %'],
+        'Average 10 A; the furthest lead is 1 A away; 1 / 10 = 10 %, which is too high.'
+      ),
+      q(
+        'A waterlogged pressure tank causes what?',
+        ['Short cycling: the pump starts and stops very often', 'No pressure at all', 'A blown control fuse'],
+        'With no air cushion the pressure swings between cut-in and cut-out in seconds.'
+      )
+    ],
+    resources: [R.franklinAIM, R.driller, R.schematron, R.wikiSub, R.accSim],
+    terms: [
+      ['Submersible pump', 'A long pump and motor that run under water at the bottom of a well.'],
+      ['Drop pipe', 'The pipe that carries water up from the pump.'],
+      ['Pitless adapter', 'The fitting where the pipe leaves the well casing below the frost line.'],
+      ['Cut-in / cut-out', 'The pressures where the pressure switch starts and stops the pump.'],
+      [
+        'Class 10 overload',
+        'An overload that trips within 10 s at a heavy overload; required for submersible motors.'
+      ],
+      ['Phase monitor', 'A relay that blocks the motor on a lost phase, low voltage, unbalance or reversal.'],
+      ['Short cycling', 'Starting and stopping too often, which overheats the motor.']
+    ]
+  },
+
   /* 14 ----------------------------------------------------------- */
   {
     id: 'networks',
@@ -1699,6 +1911,141 @@ const PLC_MODULES = [
       ['Lockout/tagout', 'Isolating and locking energy sources before work.']
     ]
   },
+  /* 15b ---------------------------------------------------------- */
+  {
+    id: 'panels',
+    stage: 'pro',
+    title: 'Control cabinets: build and troubleshoot',
+    level: 'Advanced',
+    minutes: 50,
+    big: {
+      kids: 'A control cabinet is a metal box full of switches, fuses and wires that run a machine. You will build one in 3D, choosing the right parts and connecting the wires, then become a detective and fix broken ones with a meter.',
+      adult:
+        'Build a three-phase pump panel in 3D from its schematic (select parts, mount, wire through the duct, commission), then troubleshoot eight ready-built panels with a simulated multimeter, clamp meter and megohmmeter, using the voltage-tracing method.'
+    },
+    labs: [
+      {
+        id: 'cabinet-build',
+        intro:
+          'Step 1: choose the right parts from the bin (some are wrong for the job) and mount them. Step 2: wire the panel from the schematic. Step 3: power up and commission it. The simulator runs your actual wiring.'
+      },
+      {
+        id: 'cabinet-fix',
+        intro:
+          'Eight faulty cabinets. Reproduce the symptom, trace the voltage with the meter, choose a diagnosis, repair it and prove it works.'
+      }
+    ],
+    sections: [
+      {
+        h: 'Enclosures',
+        p: [
+          'The enclosure protects people from the live parts and the parts from the environment. North American NEMA types and international IP codes describe what it keeps out.'
+        ],
+        table: {
+          head: ['Rating', 'Typical use'],
+          rows: [
+            ['NEMA 1', 'Indoor, clean, dry'],
+            ['NEMA 3R', 'Outdoor, rain and ice; common for pump panels'],
+            ['NEMA 4 / 4X', 'Hose-down and wet areas; 4X is corrosion resistant (stainless or fibreglass)'],
+            ['NEMA 12', 'Indoor industrial: dust, dripping oil'],
+            ['IP65 / IP66', 'Dust-tight and protected against water jets (international)']
+          ]
+        }
+      },
+      {
+        h: 'Layout: how a good panel is arranged',
+        list: [
+          'Power flows top to bottom: incoming disconnect at the top, motor and field terminals at the bottom.',
+          'Components on DIN rails; every wire runs in slotted wire duct; leave about 20 % spare space and spare terminals.',
+          'Keep high voltage (480 V), control (120 V) and low-voltage signal (24 V DC, 4–20 mA) apart, or at least on separate terminal groups.',
+          'Field wiring lands on a terminal strip, never directly on a device. The door devices come in on a harness to the strip.',
+          'Mind the heat: a drive or transformer may need ventilation or an air conditioner.'
+        ]
+      },
+      {
+        h: 'Wire colours and labels (North American practice)',
+        table: {
+          head: ['Colour', 'Common meaning in a panel'],
+          rows: [
+            ['Black', 'Line-voltage power (AC and DC)'],
+            ['Red', 'AC control (120 V)'],
+            ['Blue', 'DC control (24 V)'],
+            ['White or grey', 'Grounded conductor (neutral, X2)'],
+            ['Green or green/yellow', 'Equipment ground (PE)'],
+            [
+              'Orange or yellow',
+              'Interlock circuits powered from outside the panel (stay live with the disconnect off)'
+            ]
+          ]
+        },
+        p: [
+          "This follows the convention in NFPA 79 (industrial machinery). Always follow the drawings, the local code and the customer's standard. Label both ends of every wire with the number from the drawing. Industrial control panels in the US are commonly built to UL 508A."
+        ],
+        adult: true
+      },
+      {
+        h: 'Building it: the professional order',
+        list: [
+          "Read the schematic and the bill of materials. Check every part's rating: voltage, current, coil voltage, overload class and range.",
+          'Mount rails, duct and parts; fit end stops and markers.',
+          'Wire power, then control, then signals. Strip to the right length, use ferrules on stranded wire, tighten to the torque on the device, then tug-test every wire.',
+          'Point-to-point check against the drawing with the power off. Megger the motor circuit.',
+          'Power up in stages: control circuit first (motor leads lifted or breaker off), check every function, then the motor. Check rotation and current.'
+        ]
+      },
+      {
+        h: 'Troubleshooting with a meter',
+        list: [
+          'Start where the energy comes in: the line side of the disconnect. Then follow the circuit towards the load, one device at a time. Where the voltage disappears, the fault is just before that point.',
+          'Measure ACROSS a load (coil A1 to A2), not only from one terminal to ground: a load with voltage on one side only has an open return path.',
+          'Voltage across a closed contact should be about 0 V; full voltage across a contact that should be closed means it is open.',
+          'Resistance and continuity only with the power OFF and proven dead. A megohmmeter tests insulation, not continuity.',
+          'Fix the cause, not the symptom: a blown fuse or tripped overload is a message.'
+        ],
+        note: {
+          kind: 'safety',
+          text: "Live troubleshooting is energized electrical work. It needs training, a CAT III/IV meter you have tested on a known live source, the right PPE and an energized work permit under your site's arc-flash program (in the US, NFPA 70E). When in doubt, lock it out."
+        }
+      }
+    ],
+    quiz: [
+      q(
+        'Where do field wires (motor, pressure switch) normally land in a panel?',
+        ['On the terminal strip', 'Directly on the contactor', 'On the door'],
+        'Field wiring lands on terminals so devices can be changed without disturbing it.'
+      ),
+      q(
+        'A coil reads 120 V from A1 to ground but 0 V from A1 to A2. What does that tell you?',
+        ['The return path from A2 is open', 'The coil is fine and energized', 'The fuse is blown'],
+        'Voltage on one side only: measure across the load.'
+      ),
+      q(
+        'In North American panels, red control wiring usually means…',
+        ['120 V AC control', '480 V power', 'Ground'],
+        'Red is the common colour for AC control circuits.'
+      ),
+      q(
+        'When may you measure resistance on a control circuit?',
+        ['Only with the power off and proven dead', 'Any time', 'Only while the motor runs'],
+        'An ohmmeter on a live circuit is dangerous and gives wrong readings.'
+      ),
+      q(
+        'Which overload is right for a 9.6 A submersible motor?',
+        ['Class 10, range 7–10 A, set to 9.6 A', 'Class 20, range 7–10 A', 'Class 10, range 1–1.6 A'],
+        'Quick-trip class, and a range that includes the nameplate current.'
+      )
+    ],
+    resources: [R.driller, R.franklinAIM, R.loto, R.kuphaldt, R.solis],
+    terms: [
+      ['Enclosure rating', 'What an enclosure keeps out: NEMA type or IP code.'],
+      ['Wire duct', 'Slotted plastic channel that carries the panel wiring.'],
+      ['Terminal strip', 'A row of terminal blocks where field and door wiring lands.'],
+      ['Ferrule', 'A metal sleeve crimped on stranded wire before it goes into a terminal.'],
+      ['Point-to-point check', 'Testing every wire against the drawing with the power off.'],
+      ['Megohmmeter (megger)', 'A tester that applies a high DC voltage to measure insulation resistance.']
+    ]
+  },
+
   /* 16 ----------------------------------------------------------- */
   {
     id: 'troubleshoot',
@@ -1827,6 +2174,19 @@ const PLC_MODULES = [
     ],
     sections: [
       {
+        h: 'The five steps of PLC program development',
+        list: [
+          '1. Define the task: what must the machine do, in plain words, including what happens on a fault and after a power cut.',
+          '2. Define the inputs and outputs: list every sensor, button and actuator with its tag name and address.',
+          '3. Develop a logical sequence: a flowchart, a sequence table or an SFC.',
+          '4. Write the PLC program from the sequence.',
+          '5. Test it: in a simulator first, then on the machine, including every fault case.'
+        ],
+        p: [
+          'This method is taught by ACC Automation in its EasyPLC series. Using it on the projects below saves a lot of rewriting.'
+        ]
+      },
+      {
         h: 'Project 1: Garage door light',
         p: [
           'Spec: a light turns on when the door opens (input DOOR). It stays on for 20 s after the door closes, then switches off. If the door opens again the timer restarts.'
@@ -1915,7 +2275,16 @@ const PLC_MODULES = [
         'OpenPLC is free and open source.'
       )
     ],
-    resources: [R.openplc, R.openplcGit, R.factoryio, R.codesys, R.kuphaldt, R.realpars],
+    resources: [
+      R.openplc,
+      R.openplcGit,
+      R.accSim,
+      R.accSeries,
+      R.factoryio,
+      R.codesys,
+      R.kuphaldt,
+      R.realpars
+    ],
     terms: [
       ['Specification', 'A written description of what the machine must do.'],
       ['Simulator', 'Software that mimics a PLC or a plant for testing.'],
@@ -1928,7 +2297,8 @@ const PLC_RESOURCE_GROUPS = [
   ['Start here (free courses)', [R.plcacademyHome, R.myplc1, R.autodirect, R.solis, R.community, R.realpars]],
   ['Videos', [R.ytIntro, R.ytLadder]],
   ['Practice for free', [R.openplc, R.openplcGit, R.codesys]],
-  ['3D simulation (commercial, free trial)', [R.factoryio]],
+  ['3D simulation', [R.accSim, R.accSeries, R.factoryio]],
+  ['Water well pumps and control panels', [R.franklinAIM, R.driller, R.schematron, R.wikiSub]],
   ['Free textbooks and standards', [R.kuphaldt, R.kuphaldtArchive, R.plcopen]],
   [
     'Reference',

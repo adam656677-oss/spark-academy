@@ -745,3 +745,315 @@ details.st {
     font-size: 11.5px;
   }
 }
+
+/* ---------- cabinet workshop ---------- */
+.ws-grid {
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+}
+.stage.cabinet {
+  height: 640px;
+}
+.ws-body {
+  display: grid;
+  gap: 12px;
+}
+.bin {
+  display: grid;
+  gap: 6px;
+}
+.bin button {
+  width: 100%;
+  text-align: left;
+}
+.meter {
+  background: linear-gradient(180deg, #f2c230, #d9a91a);
+  border: 2px solid #1b1d20;
+  border-radius: 18px;
+  padding: 12px;
+  color: #1b1d20;
+  box-shadow:
+    0 8px 24px #0006,
+    inset 0 2px 0 #fff6;
+  display: grid;
+  gap: 8px;
+}
+.meter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.meter-head b {
+  font: 800 15px var(--display);
+  letter-spacing: 0.5px;
+}
+.meter .seg button {
+  font-size: 12.5px;
+  padding: 6px 9px;
+}
+.meter .small,
+.meter .mono {
+  color: #1b1d20;
+}
+.meter details summary {
+  color: #1b1d20;
+}
+.lcd {
+  background: linear-gradient(180deg, #b9c9a8, #9fb28c);
+  border: 2px solid #3a3f33;
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  box-shadow: inset 0 3px 8px #0005;
+  min-height: 62px;
+}
+.lcd-val {
+  font: 700 38px/1 var(--mono);
+  color: #1d2318;
+  letter-spacing: 1px;
+}
+.lcd-unit {
+  font: 700 16px var(--mono);
+  color: #2c3424;
+}
+.lcd.danger {
+  background: linear-gradient(180deg, #e8a69a, #c9776a);
+}
+.ctrls h4 {
+  margin: 8px 0 4px;
+  color: var(--ink);
+}
+.ctrls {
+  display: grid;
+  gap: 4px;
+}
+.events {
+  margin: 6px 0 0;
+  padding-left: 1.1em;
+  font-size: 0.88em;
+}
+.wirelist {
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  padding-left: 1.6em;
+  font: 13px var(--mono);
+  color: var(--ink);
+}
+.wirelist li {
+  margin: 3px 0;
+}
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid #0008;
+  vertical-align: middle;
+}
+.swatch.black {
+  background: #202328;
+}
+.swatch.red {
+  background: #c3262f;
+}
+.swatch.white {
+  background: #e6e8eb;
+}
+.swatch.green {
+  background: #2f9a4d;
+}
+button.mini {
+  padding: 2px 8px;
+  font-size: 12px;
+  min-height: 0;
+}
+.checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+}
+.checklist li.done {
+  color: var(--good);
+  font-weight: 700;
+}
+.checklist li.big {
+  font-size: 1.05em;
+}
+.fault-pick {
+  display: grid;
+  gap: 6px;
+}
+.fault-pick button {
+  width: 100%;
+  text-align: left;
+}
+.sch .sch-host {
+  overflow-x: auto;
+  background: #f7f6f1;
+  border-radius: 10px;
+  padding: 8px;
+  margin-top: 8px;
+}
+.schematic {
+  display: block;
+  min-width: 760px;
+  width: 100%;
+  height: auto;
+}
+.sc-w {
+  stroke: #1d2331;
+  stroke-width: 2;
+  fill: none;
+}
+.sc-rail {
+  stroke: #1d2331;
+  stroke-width: 4;
+}
+.sc-s {
+  stroke: #1d2331;
+  stroke-width: 2.2;
+}
+.sc-t {
+  fill: #1d2331;
+  font: 600 12px var(--mono);
+  text-anchor: middle;
+}
+.sc-h {
+  fill: #1d2331;
+  font: 800 14px var(--display);
+}
+@media (max-width: 960px) {
+  .stage.cabinet {
+    height: 460px;
+  }
+}
+
+/* ---------- HMI faceplate (well lab) ---------- */
+.hmi {
+  background: linear-gradient(180deg, #0d1828, #0a121e);
+  border: 3px solid #2d3a4f;
+  border-radius: 14px;
+  padding: 10px 12px;
+  color: #dbe9f8;
+  font-family: var(--body);
+  box-shadow:
+    inset 0 0 0 1px #000,
+    0 10px 26px #0006;
+}
+.hmi-head {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #2d3a4f;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  font: 700 13px var(--mono);
+  letter-spacing: 1px;
+}
+.hmi-clock {
+  color: #7fe8ff;
+}
+.hmi-row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.hmi-gauge {
+  width: 100%;
+  height: auto;
+}
+.hmi-gauge .g-t {
+  fill: #9db4d0;
+  font: 600 10px var(--mono);
+}
+.hmi-gauge .g-v {
+  fill: #eaf6ff;
+  font: 800 26px var(--mono);
+}
+.hmi-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.tile {
+  background: #132238;
+  border: 1px solid #2d3a4f;
+  border-radius: 8px;
+  padding: 5px 8px;
+  display: grid;
+}
+.tile span {
+  font: 700 10px var(--mono);
+  color: #8fa7c4;
+  letter-spacing: 0.8px;
+}
+.tile b {
+  font: 800 15px var(--mono);
+}
+.tile i {
+  font: 10px var(--mono);
+  color: #8fa7c4;
+  font-style: normal;
+}
+.tile.on {
+  border-color: #35e07a;
+  background: #0f2a1e;
+}
+.tile.on b {
+  color: #5cf09a;
+}
+.tile.warn {
+  border-color: #ffb454;
+  background: #2c2112;
+}
+.hmi-amps {
+  margin-top: 8px;
+  display: grid;
+  gap: 4px;
+}
+.amp {
+  display: grid;
+  grid-template-columns: 26px 1fr 62px;
+  align-items: center;
+  gap: 6px;
+  font: 700 12px var(--mono);
+}
+.amp i {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #2e8fff, #7fe8ff);
+}
+.hmi-amps .small {
+  color: #9db4d0;
+  margin: 4px 0 0;
+}
+.hmi-alarms {
+  margin-top: 8px;
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: #132238;
+  font: 700 12px var(--mono);
+}
+.hmi-alarms.active {
+  background: #3a1216;
+  border: 1px solid #ff5c6c;
+  color: #ffb3b9;
+  animation: hmiblink 1.4s steps(2) infinite;
+}
+@keyframes hmiblink {
+  50% {
+    border-color: #ff5c6c55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hmi-alarms.active {
+    animation: none;
+  }
+}

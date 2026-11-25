@@ -28,22 +28,47 @@ const PanelSim = (() => {
       terms: ['L1', 'L2', 'L3', 'T1', 'T2', 'T3'],
       protect: true,
       label: 'Main breaker / disconnect',
-      links: s => (s.on && !s.tripped ? [['L1', 'T1'], ['L2', 'T2'], ['L3', 'T3']] : [])
+      links: s =>
+        s.on && !s.tripped
+          ? [
+              ['L1', 'T1'],
+              ['L2', 'T2'],
+              ['L3', 'T3']
+            ]
+          : []
     },
-    fuse1p: { terms: ['1', '2'], protect: true, fuse: true, label: 'Fuse', links: s => (s.blown ? [] : [['1', '2']]) },
+    fuse1p: {
+      terms: ['1', '2'],
+      protect: true,
+      fuse: true,
+      label: 'Fuse',
+      links: s => (s.blown ? [] : [['1', '2']])
+    },
     contactor: {
       terms: ['L1', 'L2', 'L3', 'T1', 'T2', 'T3', 'A1', 'A2', '13', '14'],
       label: 'Contactor',
       coil: ['A1', 'A2'],
       R: { 'A1|A2': 28 },
-      links: s => (s.closed ? [['L1', 'T1'], ['L2', 'T2'], ['L3', 'T3'], ['13', '14']] : [])
+      links: s =>
+        s.closed
+          ? [
+              ['L1', 'T1'],
+              ['L2', 'T2'],
+              ['L3', 'T3'],
+              ['13', '14']
+            ]
+          : []
     },
     overload: {
       terms: ['L1', 'L2', 'L3', 'T1', 'T2', 'T3', '95', '96', '97', '98'],
       label: 'Overload relay (Class 10)',
       links: s => [['L1', 'T1'], ['L2', 'T2'], ['L3', 'T3'], s.tripped ? ['97', '98'] : ['95', '96']]
     },
-    transformer: { terms: ['H1', 'H2', 'X1', 'X2'], label: 'Control transformer 480/120 V', R: { 'H1|H2': 6.5, 'X1|X2': 0.4 } },
+    transformer: {
+      terms: ['H1', 'H2', 'X1', 'X2'],
+      label: 'Control transformer 480/120 V',
+      R: { 'H1|H2': 6.5, 'X1|X2': 0.4 }
+    },
     psu24: { terms: ['L', 'N', '+', '-'], label: '24 V DC power supply', R: { 'L|N': 180 } },
     phase_monitor: {
       terms: ['L1', 'L2', 'L3', '11', '12', '14'],
@@ -64,7 +89,11 @@ const PanelSim = (() => {
     pswitch: { terms: ['1', '2'], label: 'Pressure switch', links: s => (s.closed ? [['1', '2']] : []) },
     pilot: { terms: ['X1', 'X2'], label: 'Pilot light 120 V', R: { 'X1|X2': 1100 } },
     tblock: { terms: ['top', 'bot'], label: 'Terminal block', links: () => [['top', 'bot']] },
-    motor3: { terms: ['T1', 'T2', 'T3', 'PE'], label: 'Submersible motor 460 V', R: { 'T1|T2': 3.4, 'T2|T3': 3.4, 'T1|T3': 3.4 } }
+    motor3: {
+      terms: ['T1', 'T2', 'T3', 'PE'],
+      label: 'Submersible motor 460 V',
+      R: { 'T1|T2': 3.4, 'T2|T3': 3.4, 'T1|T3': 3.4 }
+    }
   };
 
   /* ---------------------------------------------------------------- union-find over terminals */
@@ -112,7 +141,15 @@ const PanelSim = (() => {
       case 'pilot':
         return { lit: false };
       case 'motor3':
-        return { run: 0, dir: 0, amps: [0, 0, 0], single: false, t: 0, speed: 0, insulationMOhm: params.insulationMOhm || 500 };
+        return {
+          run: 0,
+          dir: 0,
+          amps: [0, 0, 0],
+          single: false,
+          t: 0,
+          speed: 0,
+          insulationMOhm: params.insulationMOhm || 500
+        };
       default:
         return {};
     }
@@ -126,7 +163,12 @@ const PanelSim = (() => {
       this.comps = {};
       def.components.forEach(c => {
         if (!TYPES[c.type]) throw new Error('Unknown component type ' + c.type);
-        this.comps[c.id] = { id: c.id, type: c.type, params: c.params || {}, s: defaultState(c.type, c.params) };
+        this.comps[c.id] = {
+          id: c.id,
+          type: c.type,
+          params: c.params || {},
+          s: defaultState(c.type, c.params)
+        };
       });
       this.wires = def.wires.map((w, i) => Object.assign({ id: w.id || 'W' + (i + 1), open: false }, w));
       this.utility = { on: true, lost: null, sequence: 'ABC', unbalance: 0, volts: 1 };
@@ -261,7 +303,11 @@ const PanelSim = (() => {
 
     phaseOk(sol, c) {
       const t = x => c.id + '.' + x;
-      const ll = [this.volts(sol, t('L1'), t('L2')), this.volts(sol, t('L2'), t('L3')), this.volts(sol, t('L3'), t('L1'))];
+      const ll = [
+        this.volts(sol, t('L1'), t('L2')),
+        this.volts(sol, t('L2'), t('L3')),
+        this.volts(sol, t('L3'), t('L1'))
+      ];
       if (ll.some(v => v < 100)) return { ok: false, why: 'phase loss' };
       const avg = (ll[0] + ll[1] + ll[2]) / 3;
       if (avg < 480 * 0.9) return { ok: false, why: 'low voltage' };
@@ -309,7 +355,9 @@ const PanelSim = (() => {
 
     /** A short circuit: open the protective device closest to the fault (fuses first). */
     clearShort(conflict, sol) {
-      const prot = Object.values(this.comps).filter(c => TYPES[c.type].protect && !(c.s.blown || c.s.tripped));
+      const prot = Object.values(this.comps).filter(
+        c => TYPES[c.type].protect && !(c.s.blown || c.s.tripped)
+      );
       // The device in the fault's own circuit sees the fault current first: a fuse fed by the same source
       // as the fault beats a fuse upstream of a transformer, and fuses beat breakers.
       const score = c => {
@@ -327,14 +375,18 @@ const PanelSim = (() => {
         else c.s.tripped = true;
         const d = this.nets();
         if (!this.potentials(d).conflict) {
-          this.log(`Short circuit between ${conflict.a} and ${conflict.b}: ${c.id} ${c.type === 'fuse1p' ? 'blew' : 'tripped'}.`);
+          this.log(
+            `Short circuit between ${conflict.a} and ${conflict.b}: ${c.id} ${c.type === 'fuse1p' ? 'blew' : 'tripped'}.`
+          );
           return;
         }
         c.s = JSON.parse(save);
       }
       // nothing upstream can clear it: the utility's own protection opens
       this.utility.on = false;
-      this.log(`Short circuit between ${conflict.a} and ${conflict.b} with no protection in the panel: the supply was lost.`);
+      this.log(
+        `Short circuit between ${conflict.a} and ${conflict.b} with no protection in the panel: the supply was lost.`
+      );
     }
 
     /** Advance time: motor current, overload heating, dry-run relay. env: {pressureSwitch} */
@@ -375,7 +427,9 @@ const PanelSim = (() => {
           else ol.s.heat = Math.max(0, ol.s.heat - dt * 2.5);
           if (ol.s.heat >= 190 && !ol.s.tripped) {
             ol.s.tripped = true;
-            this.log(`${ol.id} tripped: ${Math.max(...m.amps).toFixed(1)} A against a setting of ${ol.s.set} A.`);
+            this.log(
+              `${ol.id} tripped: ${Math.max(...m.amps).toFixed(1)} A against a setting of ${ol.s.set} A.`
+            );
             this.solve();
           }
         }
@@ -386,7 +440,9 @@ const PanelSim = (() => {
           if (pr.s.ok && pr.s.low > 4) {
             pr.s.ok = false;
             pr.s.why = 'underload (dry well)';
-            this.log(`${pr.id} tripped on underload: ${Math.max(...m.amps).toFixed(1)} A is below 70 % of ${F} A. Possible dry well.`);
+            this.log(
+              `${pr.id} tripped on underload: ${Math.max(...m.amps).toFixed(1)} A is below 70 % of ${F} A. Possible dry well.`
+            );
             this.solve();
           }
         }
@@ -413,12 +469,20 @@ const PanelSim = (() => {
       if (mode === 'VAC' || mode === 'VDC') {
         const pa = sol.pot.get(sol.d.find(a)),
           pb = sol.pot.get(sol.d.find(b));
-        if (!pa || !pb) return { text: '0.0 V', value: 0, note: 'At least one point is not connected to any source.' };
+        if (!pa || !pb)
+          return { text: '0.0 V', value: 0, note: 'At least one point is not connected to any source.' };
         const dc = pa.d.startsWith('dc') || pb.d.startsWith('dc');
-        if (pa.d !== pb.d) return { text: '0.0 V', value: 0, note: 'These points belong to separate circuits with no shared reference.' };
+        if (pa.d !== pb.d)
+          return {
+            text: '0.0 V',
+            value: 0,
+            note: 'These points belong to separate circuits with no shared reference.'
+          };
         const v = mag(sub(pa, pb));
-        if (mode === 'VAC' && dc) return { text: '0.0 V AC', value: 0, note: 'This is a DC circuit: switch the meter to DC volts.' };
-        if (mode === 'VDC' && !dc) return { text: '0.0 V DC', value: 0, note: 'This is an AC circuit: switch the meter to AC volts.' };
+        if (mode === 'VAC' && dc)
+          return { text: '0.0 V AC', value: 0, note: 'This is a DC circuit: switch the meter to DC volts.' };
+        if (mode === 'VDC' && !dc)
+          return { text: '0.0 V DC', value: 0, note: 'This is an AC circuit: switch the meter to AC volts.' };
         const val = Math.round(v * 10) / 10;
         return { text: val.toFixed(1) + (mode === 'VAC' ? ' V AC' : ' V DC'), value: val };
       }
@@ -429,20 +493,39 @@ const PanelSim = (() => {
             const p = sol.pot.get(sol.d.find(t));
             return p && mag(p) > 1;
           }) || this.energizedPastMain();
-        if (live) return { text: 'DANGER', value: null, note: 'The circuit is live. Never measure resistance on a live circuit: switch off, lock out and prove it dead first.' };
+        if (live)
+          return {
+            text: 'DANGER',
+            value: null,
+            note: 'The circuit is live. Never measure resistance on a live circuit: switch off, lock out and prove it dead first.'
+          };
         if (mode === 'MEG') {
           const motor = Object.values(this.comps).find(c => c.type === 'motor3');
           const isMotorToGround =
-            motor && [a, b].some(t => sol.d.find(t) === sol.d.find(motor.id + '.T1') || sol.d.find(t) === sol.d.find(motor.id + '.T2') || sol.d.find(t) === sol.d.find(motor.id + '.T3')) &&
+            motor &&
+            [a, b].some(
+              t =>
+                sol.d.find(t) === sol.d.find(motor.id + '.T1') ||
+                sol.d.find(t) === sol.d.find(motor.id + '.T2') ||
+                sol.d.find(t) === sol.d.find(motor.id + '.T3')
+            ) &&
             [a, b].some(t => sol.d.find(t) === sol.d.find(motor.id + '.PE'));
           if (isMotorToGround) {
             const mo = this.plant.groundFault ? 0.08 : motor.s.insulationMOhm;
-            return { text: mo >= 100 ? '>100 MΩ' : mo.toFixed(2) + ' MΩ', value: mo, note: mo < 0.5 ? 'Below 0.5 MΩ: insulation damage in the motor or drop cable.' : 'Healthy insulation.' };
+            return {
+              text: mo >= 100 ? '>100 MΩ' : mo.toFixed(2) + ' MΩ',
+              value: mo,
+              note:
+                mo < 0.5
+                  ? 'Below 0.5 MΩ: insulation damage in the motor or drop cable.'
+                  : 'Healthy insulation.'
+            };
           }
           return { text: '>100 MΩ', value: 1000 };
         }
         const r = this.resistance(a, b);
-        if (r === Infinity) return { text: 'OL', value: Infinity, note: 'Open circuit: no path between the probes.' };
+        if (r === Infinity)
+          return { text: 'OL', value: Infinity, note: 'Open circuit: no path between the probes.' };
         return { text: r < 0.05 ? '0.0 Ω' : r.toFixed(1) + ' Ω', value: r };
       }
       if (mode === 'AMP') {

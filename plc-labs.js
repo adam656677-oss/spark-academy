@@ -219,6 +219,23 @@ const PLCLabs = (() => {
       ]
     },
     {
+      id: 'wellpump',
+      title: 'Well pump by PLC: transducer, hysteresis, rest timer',
+      src: `// Call for water: start below the cut-in, stop above the cut-out (hysteresis)\nLES(PSI,40) OTL(CALL)\nGRT(PSI,60) OTU(CALL)\n// Minimum rest: after the pump stops it stays off 10 s (limits starts per hour)\nXIO(PUMP) TON(REST,10s)\n// Run when called and rested (or already running), with every protection healthy\nXIC(CALL) [XIC(REST.DN) | XIC(PUMP)] XIC(PHASE_OK) XIO(DRY) XIC(OL_OK) OTE(PUMP)`,
+      inputs: [
+        { tag: 'PSI', label: 'Tank pressure (transducer)', kind: 'num', min: 0, max: 80, val: 50 },
+        { tag: 'PHASE_OK', label: 'Phase monitor OK', kind: 'switch', on: true },
+        { tag: 'DRY', label: 'Dry-run relay tripped', kind: 'switch' },
+        { tag: 'OL_OK', label: 'Overload contact closed', kind: 'switch', on: true }
+      ],
+      outputs: ['PUMP', 'CALL'],
+      tips: [
+        'Slide the pressure below 40: CALL latches and the pump runs. Raise it above 60: it stops. In between, it keeps doing what it was doing: that is hysteresis.',
+        'Drop the pressure again straight after a stop: the pump waits for the 10 s rest timer. That limits starts per hour, as motor makers ask.',
+        'Trip the dry-run relay or open the overload: the pump stops at once, whatever the pressure says.'
+      ]
+    },
+    {
       id: 'blank',
       title: 'Your own program',
       src: `// Write rungs here, one per line. Press Run program.\n// Series contacts are AND, [a | b] is OR.\n[XIC(A) | XIC(B)] XIO(C) OTE(Y)`,
@@ -464,7 +481,14 @@ const PLCLabs = (() => {
         });
         if (trace) (trace.dispose(), (traceHost.innerHTML = ''));
         const tracks = [];
-        io.inputs.slice(0, 3).forEach(t => tracks.push({ tag: t, label: t }));
+        io.inputs.slice(0, 3).forEach(t => {
+          const d = (known && preset.inputs ? preset.inputs : []).find(x => x.tag === t);
+          tracks.push(
+            d && d.kind === 'num'
+              ? { tag: t, label: t, kind: 'num', max: d.max, color: '#5ac8fa' }
+              : { tag: t, label: t }
+          );
+        });
         const tm = [...new Set(PLCEngine.tagsOf(prog).filter(t => /^[TC]\d/.test(t) && !t.includes('.')))];
         tm.forEach(t => {
           const timer = prog.rungs.some(
