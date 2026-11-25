@@ -7,7 +7,8 @@
   "scripts": {
     "test": "node run-tests.cjs",
     "test:browser": "node tests-browser.cjs && node tests-plc-browser.cjs",
-    "test:all": "node run-tests.cjs && node tests-browser.cjs && node tests-plc-browser.cjs"
+    "test:all": "node run-tests.cjs && node tests-browser.cjs && node tests-plc-browser.cjs",
+    "build:models": "python3 tools/build_models.py assets/models.glb && node tools/models-to-js.cjs assets/models.glb assets/models.js"
   },
   "engines": {
     "node": ">=18"

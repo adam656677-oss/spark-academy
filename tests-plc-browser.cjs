@@ -36,8 +36,24 @@ const LABS = [
   'data',
   'languages',
   'safety',
-  'troubleshoot'
+  'troubleshoot',
+  'well',
+  'cabinet-build',
+  'cabinet-fix'
 ];
+const LABS_3D = [
+  'rack',
+  'scan',
+  'conveyor',
+  'tank',
+  'starter',
+  'traffic',
+  'network',
+  'well',
+  'cabinet-build',
+  'cabinet-fix'
+];
+const NM = PLC_MODULES.length;
 const glArgs = [
   '--use-gl=angle',
   '--use-angle=swiftshader',
@@ -89,10 +105,10 @@ const glArgs = [
       page.on('console', m => m.type() === 'error' && errors.push(`${side}: ${m.text()}`));
       await page.goto(root);
       await page.waitForSelector('.mod-card');
-      assert.equal(await page.locator('#path .mod-card').count(), 17);
+      assert.equal(await page.locator('#path .mod-card').count(), NM);
       await clean(page, side + ' home');
       await a11y(page, side + ' home');
-      pass(`${side}: home shows 17 module cards and is accessible`);
+      pass(`${side}: home shows ${NM} module cards, the dashboard and the course sidebar, and is accessible`);
 
       for (const m of PLC_MODULES) {
         await page.goto(root + '#m/' + m.id);
@@ -111,9 +127,14 @@ const glArgs = [
         assert(/5 out of 5/.test(await page.locator('.quiz-sec .quiz .phasecard').innerText()), m.id);
       }
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('spark-plc-v1')));
-      assert.equal(Object.keys(saved.passed).length, 17);
+      assert.equal(Object.keys(saved.passed).length, NM);
+      assert.equal(
+        await page.locator('#sidenav a.passed').count(),
+        NM,
+        'the sidebar ticks every passed module'
+      );
       pass(
-        `${side}: all 17 module pages load with their labs, show clean text, and the quiz passes and saves`
+        `${side}: all ${NM} module pages load with their labs, show clean text, and the quiz passes and saves`
       );
 
       for (const id of LABS) {
@@ -121,8 +142,7 @@ const glArgs = [
         await page.waitForSelector('h1#h1');
         await page.waitForSelector('.lab-panel > *', { timeout: 15000 });
         await page.waitForTimeout(500);
-        if (['rack', 'scan', 'conveyor', 'tank', 'starter', 'traffic', 'network'].includes(id))
-          await page.waitForSelector('.stage canvas, .g3d-msg', { timeout: 15000 });
+        if (LABS_3D.includes(id)) await page.waitForSelector('.stage canvas, .g3d-msg', { timeout: 15000 });
         await clean(page, side + ' lab ' + id);
         if (
           side === 'adults' &&
@@ -130,7 +150,7 @@ const glArgs = [
         )
           await a11y(page, 'lab ' + id);
       }
-      pass(`${side}: all 13 labs open on their own with clean text`);
+      pass(`${side}: all ${LABS.length} labs open on their own with clean text`);
 
       if (side === 'adults') {
         // the ladder workbench: start/stop seal-in
@@ -163,15 +183,52 @@ const glArgs = [
           pass('adults: the scan theater shows its phases');
         }
 
+        // search palette: Ctrl+K, type, Enter opens the match
+        await page.goto(root + '#home');
+        await page.waitForSelector('h1#h1');
+        await page.keyboard.press('Control+k');
+        await page.waitForSelector('dialog.finder[open]');
+        await page.keyboard.type('pressure switch');
+        assert((await page.locator('#finder-list [role=option]').count()) > 0, 'search finds results');
+        await a11y(page, 'search palette');
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => !document.querySelector('dialog.finder[open]'));
+        assert(/^#(m|lab)\//.test(await page.evaluate(() => location.hash)), 'Enter opens the result');
+        pass('adults: the search palette opens with Ctrl+K, finds lessons and opens one');
+
+        // lesson mode switch: Easy hides the advanced-only sections and is remembered
+        await page.goto(root + '#m/panels');
+        await page.waitForSelector('h1#h1');
+        const adv = await page.locator('.lesson-sec').count();
+        await page.getByRole('button', { name: 'Easy', exact: true }).click();
+        await page.waitForSelector('[data-mode="easy"]');
+        await page.waitForSelector('h1#h1');
+        assert((await page.locator('.lesson-sec').count()) < adv, 'Easy mode hides advanced sections');
+        assert.equal(await page.evaluate(() => localStorage.getItem('spark-plc-mode')), 'easy');
+        await page.getByRole('button', { name: 'Advanced', exact: true }).click();
+        pass('adults: the Easy/Advanced switch changes the lesson and is remembered');
+
         // narrow window
         await page.setViewportSize({ width: 390, height: 800 });
-        for (const h of ['#home', '#m/scan', '#m/timers', '#lab/conveyor', '#lab/wiring']) {
+        for (const h of [
+          '#home',
+          '#m/scan',
+          '#m/timers',
+          '#m/well',
+          '#lab/conveyor',
+          '#lab/wiring',
+          '#lab/cabinet-fix'
+        ]) {
           await page.goto(root + h);
           await page.waitForSelector('h1#h1');
           await page.waitForTimeout(600);
           await clean(page, 'narrow ' + h);
         }
-        pass('adults: narrow window has no sideways scrolling');
+        await page.click('#navBtn');
+        await page.waitForSelector('body.nav-open');
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.body.classList.contains('nav-open'));
+        pass('adults: narrow window has no sideways scrolling, and the course drawer opens and closes');
       }
       await ctx.close();
     }
