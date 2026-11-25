@@ -380,20 +380,28 @@ XIC(S4) OTE(EW_Y)
     const colors = [0xff6b6b, 0x5aa8ff, 0xffd166, 0x7dffcb, 0xd9c2ff, 0xe6e9ef];
     let cars = [];
     let ci = 0;
-    const mkCar = lane => {
-      const g = k.group([lane.x, 0.1, lane.z]);
-      g.rotation.y = Math.atan2(lane.dx, lane.dz);
-      const c = colors[ci++ % colors.length];
+    // one template per colour; every car is a clone that shares its geometry and materials
+    const carTemplates = colors.map(c => {
+      const g = new T.Group();
       k.rbox(0.95, 0.5, 1.9, 0.18, k.mat(c, { m: 0.5, r: 0.3 }), [0, 0.45, 0], g);
-      k.rbox(0.8, 0.4, 1.0, 0.15, k.mat(0x1a2536, { m: 0.2, r: 0.2 }), [0, 0.85, -0.1], g);
+      k.rbox(0.8, 0.4, 1.0, 0.15, k.mat(0x1a2536, { m: 0.2, r: 0.2 }), [0, 0.85, -0.1], g).castShadow = false;
       [
         [-0.5, -0.6],
         [0.5, -0.6],
         [-0.5, 0.6],
         [0.5, 0.6]
       ].forEach(([x, z]) => {
-        k.cyl(0.2, 0.2, 0.15, k.mat(0x0b0e13), [x, 0.2, z], g, 12).rotation.z = Math.PI / 2;
+        const w = k.cyl(0.2, 0.2, 0.15, k.mat(0x0b0e13), [x, 0.2, z], g, 12);
+        w.rotation.z = Math.PI / 2;
+        w.castShadow = false;
       });
+      return g;
+    });
+    const mkCar = lane => {
+      const g = carTemplates[ci++ % carTemplates.length].clone(true);
+      g.position.set(lane.x, 0.1, lane.z);
+      g.rotation.y = Math.atan2(lane.dx, lane.dz);
+      S.scene.add(g);
       return { g, lane, s: 0, v: 0 };
     };
     const along = (lane, c) => (lane.dx ? c.g.position.x * lane.dx : c.g.position.z * lane.dz);

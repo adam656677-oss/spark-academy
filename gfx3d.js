@@ -429,16 +429,40 @@ const Gfx3D = (() => {
       raf = 0,
       needOne = true,
       lastRender = 0,
-      renderMs = 0,
       minGap = 0,
       quality = 0,
+      renderedPrev = false,
+      lat = 0,
       slow = 0;
     S.requestRender = () => (needOne = true);
     const tick = now => {
       if (S.disposed) return;
       raf = requestAnimationFrame(tick);
-      const dt = Math.min((now - last) / 1000, 0.05);
+      const rawMs = now - last;
+      const dt = Math.min(rawMs / 1000, 0.05);
       last = now;
+      // Adaptive quality. render() only queues GPU work, so the real cost shows up as how long the NEXT
+      // animation frame takes to arrive after we drew. When that is long (slow or software GPU), draw fewer
+      // pixels and less often so the rest of the page stays responsive.
+      if (renderedPrev && S.visible && !document.hidden) {
+        renderedPrev = false;
+        lat = lat ? lat * 0.6 + Math.min(rawMs, 600) * 0.4 : rawMs;
+        minGap = lat > 60 ? Math.min(500, lat * 2.5 - 16) : 0;
+        if (lat > 90 && quality < 3 && ++slow > 2) {
+          slow = 0;
+          quality++;
+          if (quality === 1) renderer.setPixelRatio(1);
+          else if (quality === 2) {
+            renderer.shadowMap.enabled = false;
+            key.castShadow = false;
+            scene.traverse(n => {
+              if (n.material)
+                (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => (m.needsUpdate = true));
+            });
+          } else renderer.setPixelRatio(0.6);
+          size();
+        } else if (lat <= 90) slow = 0;
+      }
       if (document.hidden || !S.visible) return;
       if (!S.paused || needOne) {
         const sdt = S.paused ? 0 : dt * S.speed;
@@ -470,33 +494,16 @@ const Gfx3D = (() => {
       // Adaptive quality: on a slow GPU (or software rendering) drop to 1x pixels, then no shadows, and
       // render less often so the page stays responsive.
       if (now - lastRender >= (needOne ? 0 : minGap)) {
-        const t0 = performance.now();
         renderer.render(scene, camera);
-        const took = performance.now() - t0;
         lastRender = now;
-        renderMs = renderMs ? renderMs * 0.7 + took * 0.3 : took;
-        minGap = Math.min(250, Math.max(0, renderMs * 2.2 - 8));
-        if (renderMs > 30 && quality < 2 && ++slow > 6) {
-          slow = 0;
-          quality++;
-          if (quality === 1) {
-            renderer.setPixelRatio(1);
-            size();
-          } else {
-            renderer.shadowMap.enabled = false;
-            key.castShadow = false;
-            scene.traverse(n => {
-              if (n.material)
-                (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => (m.needsUpdate = true));
-            });
-          }
-        }
+        renderedPrev = true;
       }
       needOne = false;
     };
     place();
     raf = requestAnimationFrame(tick);
 
+    S.stats = () => ({ quality, lat: Math.round(lat), minGap: Math.round(minGap) });
     S.snapshot = () => {
       renderer.render(scene, camera);
       return canvas.toDataURL('image/png');
