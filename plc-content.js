@@ -164,6 +164,16 @@ const R = {
     'https://www.franklinwater.com/resources/franklin-aim',
     'The industry reference for submersible motor application, installation and maintenance: overloads, cooling, unbalance, megger values.'
   ),
+  suncamRV: L(
+    'SunCam: Motor Control – Reduced Voltage Starters (course PDF)',
+    'https://www.suncam.com/miva/downloads/docs/381.pdf',
+    'Autotransformer, wye-delta and other reduced-voltage starters: the 1S/2S/RUN sequence and the tap current calculations.'
+  ),
+  wikiKorn: L(
+    'Wikipedia: Korndörfer autotransformer starter',
+    'https://en.wikipedia.org/wiki/Kornd%C3%B6rfer_autotransformer_starter',
+    'The closed-transition autotransformer connection and its taps.'
+  ),
   driller: L(
     'The Driller: Three-phase installations, pump control panels',
     'https://www.thedriller.com/articles/84507-three-phase-installations-pump-control-panels',
@@ -2046,6 +2056,176 @@ const PLC_MODULES = [
     ]
   },
 
+  /* 15c ---------------------------------------------------------- */
+  {
+    id: 'station',
+    stage: 'pro',
+    title: 'A real well station panel: autotransformer starter',
+    level: 'Advanced',
+    minutes: 55,
+    big: {
+      kids: 'Big town wells have motors as strong as a few cars. Switching one straight on would make the lights in the street flicker, so the panel starts it gently with a special transformer, then switches it to full power. You can look inside a real one in 3D and find what is wrong when it stops.',
+      adult:
+        'A tour of a real municipal well panel with a closed-transition (Korndorfer) autotransformer starter: what every part does, the start sequence step by step, backspin and chemical-feed interlocks, and a troubleshooting method you can use on a panel like this, with eleven simulated call-outs.'
+    },
+    labs: [
+      {
+        id: 'station',
+        intro:
+          'Tour: click any part. Start sequence: watch 1S, 2S and RUN do their jobs while the chart shows motor and line current. Troubleshoot: eleven real-world call-outs. Measure, lock out, repair and prove.'
+      }
+    ],
+    sections: [
+      {
+        h: 'What is in this panel',
+        list: [
+          'Power: a main breaker where the 480 V service lands, and a motor breaker with a handle on the door.',
+          'The starter: three large contactors marked 2-S, 1-S and RN (run), a copper bar across the top of 1-S, and a three-coil autotransformer at the bottom. Heavy cables carry phase tape (brown, orange, yellow is the usual 480 V colour code in North America).',
+          'Control: a 500 VA control transformer with fuses, a phase monitor, a backspin timer (TR-1), a chlorinator timer (TR-3), a transition timer, a 7-day time clock and an electronic board.',
+          'Chemical feed: small starters for the fluoride and chlorine pumps, with a motor protector and breakers.',
+          'Auxiliary: a dry-type transformer for 120/240 V, a receptacle breaker and a neutral bus.'
+        ],
+        note: {
+          kind: 'tip',
+          text: 'The 3D lab is modelled on a photo of a real panel. The roles of a few parts are inferred from the labels that could be read. On your own panel, the drawings in the door pocket are the authority.'
+        }
+      },
+      {
+        h: 'Why start a big motor gently?',
+        p: [
+          'Started straight across the line, an induction motor draws about six times its full-load current until it is near speed. For a 200 hp well motor that is well over a thousand amps: the voltage sags for everyone on the line, the utility may not allow it, and the sudden torque shocks the shaft, couplings and the water column.',
+          'An autotransformer lowers the voltage at the motor during the start. The trick is that it also transforms the current: on the 65 % tap the motor gets 65 % voltage and draws 65 % of its full-voltage starting current, but the line supplies only 0.65 × 0.65 ≈ 42 % of it. Torque also falls to about 42 %, which is plenty for a centrifugal pump.'
+        ],
+        table: {
+          head: ['Tap', 'Motor voltage', 'Motor current', 'Line current', 'Starting torque'],
+          rows: [
+            ['50 %', '50 %', '50 %', '25 %', '25 %'],
+            ['65 %', '65 %', '65 %', '42 %', '42 %'],
+            ['80 %', '80 %', '80 %', '64 %', '64 %']
+          ]
+        }
+      },
+      {
+        h: 'The start sequence (closed transition)',
+        list: [
+          'Permissives: control power, phase monitor contact, overload, autotransformer thermal switch, backspin timer clear, and a call (HAND, or AUTO with the time clock and telemetry).',
+          '1S closes first. Its copper bar joins the three winding ends into a star (wye) point. Nothing turns yet.',
+          'A 1S auxiliary contact closes 2S. The line feeds the windings and the motor starts on the tap.',
+          'The transition timer times out at about 80–90 % speed. 1S opens. 2S stays in, so part of each winding acts as a series reactor and the motor is never disconnected.',
+          'With 1S proven open, RUN closes: full voltage. A RUN auxiliary contact then drops 2S, and the autotransformer is idle until the next start.'
+        ],
+        note: {
+          kind: 'tip',
+          text: 'Closed transition is the point of this design: an open transition (motor disconnected for a moment) causes a current and torque spike when it reconnects.'
+        }
+      },
+      {
+        h: 'Backspin and chemical interlocks',
+        p: [
+          'When a well pump stops, the water standing in the column runs back down through the pump and spins it backwards, often for several minutes. Starting the motor then can break a shaft or a coupling. The backspin timer blocks a restart until the column has drained.',
+          'Chlorine and fluoride must only go into flowing water. Here the chemical pump starters are fed through a RUN auxiliary contact and a delay timer (TR-3). A jumper across that interlock, or a starter stuck closed, can pump concentrated chemical into a stopped line.'
+        ],
+        note: {
+          kind: 'safety',
+          text: "A chemical feed that runs with the well off is a water-quality emergency at a public water system. Stop the feed, isolate it, and follow your utility's overfeed procedure and reporting rules."
+        }
+      },
+      {
+        h: 'How to troubleshoot a panel like this',
+        list: [
+          'Ask first: what happened, when, after what (a storm, an outage, recent work)? Read the alarm history and the telemetry trends.',
+          'Look before you touch: tripped breakers or overloads, timer and phase monitor LEDs, contactor windows, burn marks, discoloured lugs, a hot or burnt smell from the autotransformer.',
+          'Split the problem: does it run in HAND but not AUTO? Then the starter works and the fault is in the call, the time clock or telemetry.',
+          'Follow the energy: line side of the main breaker, then the motor breaker, the control transformer (primary, secondary, after each fuse), then each contact in the permissive chain. 120 V across a contact means that contact is open; about 0 V means it is closed.',
+          'A coil with 120 V across it that does not pull in: lock out and measure its resistance. OL means an open coil.',
+          'Starts but drops out: watch which contactors are in when it drops (stuck on the tap? RUN never closing?) and which device opened (overload, thermal switch, phase monitor).',
+          'Runs but something is wrong: clamp all three motor leads, work out the unbalance, check lug temperatures with an infrared thermometer.',
+          'Breaker trips the moment it starts: lock out and megger the motor and cable before any reset.',
+          'Fix the cause, then prove it: a full start sequence in AUTO, currents balanced, chemical feed only with the well running. Write down what you found.'
+        ],
+        note: {
+          kind: 'safety',
+          text: 'This is a 480 V panel with a 400 A supply: an arc flash here can kill. Only trained, qualified people work in it, with arc-rated PPE, a tested CAT III/IV meter and an energized-work permit where live testing is needed (NFPA 70E in the US). The line side of the main breaker stays live with it off. Lock out and prove dead before you touch anything.'
+        }
+      },
+      {
+        h: 'Symptom → where to look first',
+        table: {
+          head: ['Symptom', 'Look at first'],
+          rows: [
+            ['Nothing lit, breakers on', 'Control transformer fuses (F1, F2, F3)'],
+            ['Phase monitor fault light', 'Line side of the main breaker, phase by phase'],
+            ['Never restarts after a stop', 'Backspin timer contact and setting'],
+            ['Growls on the tap, then drops out', 'Transition timer; autotransformer heat'],
+            ['Call present, no contactor closes', '1S coil and the start permissive chain'],
+            ['Drops out after the transition', 'RUN coil, RUN auxiliary contacts'],
+            ['Runs, currents unbalanced', 'Lugs and connections; supply voltage balance'],
+            ['Runs in HAND, not in AUTO', 'Time clock program and output; telemetry call'],
+            ['Chemical pumps run with the well off', 'Interlock wiring: jumpers, welded starters'],
+            ['Motor breaker trips on start', 'Insulation test of motor and cable']
+          ]
+        }
+      },
+      {
+        h: 'Numbers worth knowing',
+        list: [
+          'A 200 hp, 460 V motor has a full-load current of about 240 A (NEC Table 430.250); starting it across the line draws roughly 1,400 A.',
+          'Voltage unbalance above 1 % already causes several percent current unbalance; investigate current unbalance above 5 %.',
+          'Autotransformers are short-time rated: a limited number of starts per hour. A starter that never transfers to RUN is a classic way to burn one.',
+          'Trend motor insulation readings over the years with the same test voltage; a steady fall matters more than a single number.'
+        ],
+        adult: true
+      }
+    ],
+    quiz: [
+      q(
+        'On the 65 % tap, about how much of the full-voltage starting current does the line supply?',
+        ['About 42 % (0.65 × 0.65)', 'About 65 %', 'About 100 %'],
+        'The autotransformer transforms both voltage and current, so line current falls with the square of the tap.'
+      ),
+      q(
+        'What does 1S do in a closed-transition autotransformer starter?',
+        [
+          'It joins the winding ends into a star point, and it opens first at the transition',
+          'It connects the motor to full voltage',
+          'It is the overload relay'
+        ],
+        'The copper bar on its line terminals is the star point.'
+      ),
+      q(
+        'Why does a well panel have a backspin timer?',
+        [
+          'To stop a restart while the water column spins the pump backwards',
+          'To slow the pump down when it stops',
+          'To make the chlorine pump wait'
+        ],
+        'Starting a motor that is turning backwards can break the shaft.'
+      ),
+      q(
+        'With the control circuit live, you measure 120 V across one contact in the start chain and 0 V across the others. What does it tell you?',
+        ['That contact is open', 'That contact is welded closed', 'The control fuse is blown'],
+        'Voltage across a contact means it is open; a closed contact has no voltage across it.'
+      ),
+      q(
+        'The well runs in HAND but never in AUTO. Where do you look first?',
+        ['The time clock and the telemetry call', 'The autotransformer', 'The RUN contactor'],
+        'HAND bypasses the call and the clock, so the starter itself is working.'
+      )
+    ],
+    resources: [R.suncamRV, R.wikiKorn, R.franklinAIM, R.loto, R.kuphaldt],
+    terms: [
+      [
+        'Autotransformer starter',
+        'A reduced-voltage starter that feeds the motor from taps on a single-winding transformer during the start.'
+      ],
+      ['Closed transition', 'Changing from starting to running without ever disconnecting the motor.'],
+      ['Tap', 'A connection part-way along a winding: 50, 65 or 80 % of the voltage.'],
+      ['Backspin', 'A pump turning backwards after it stops, driven by water running back down the column.'],
+      ['Permissive', 'A condition that must be true before a machine may start.'],
+      ['Arc flash', 'An explosive release of energy from an electrical fault through air.']
+    ]
+  },
+
   /* 16 ----------------------------------------------------------- */
   {
     id: 'troubleshoot',
@@ -2298,7 +2478,10 @@ const PLC_RESOURCE_GROUPS = [
   ['Videos', [R.ytIntro, R.ytLadder]],
   ['Practice for free', [R.openplc, R.openplcGit, R.codesys]],
   ['3D simulation', [R.accSim, R.accSeries, R.factoryio]],
-  ['Water well pumps and control panels', [R.franklinAIM, R.driller, R.schematron, R.wikiSub]],
+  [
+    'Water well pumps and control panels',
+    [R.franklinAIM, R.driller, R.schematron, R.wikiSub, R.suncamRV, R.wikiKorn]
+  ],
   ['Free textbooks and standards', [R.kuphaldt, R.kuphaldtArchive, R.plcopen]],
   [
     'Reference',

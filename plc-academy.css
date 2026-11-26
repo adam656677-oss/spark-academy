@@ -1720,3 +1720,176 @@ dialog.finder::backdrop {
     display: block;
   }
 }
+
+/* ---------- well station lab ---------- */
+.st-side {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.st-tabs button[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.st-info {
+  background: var(--panel2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.st-info h4 {
+  margin: 0 0 6px;
+  font: 700 1.05em var(--display);
+}
+.st-info p {
+  margin: 0 0 6px;
+}
+.st-partlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.st-partlist button {
+  font-size: 0.82em;
+  padding: 5px 10px;
+}
+.st-steps {
+  margin: 8px 0 0;
+  padding-left: 22px;
+  font-size: 0.92em;
+  color: var(--muted);
+}
+.st-steps li.on {
+  color: var(--ink);
+  font-weight: 700;
+}
+.st-follow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+.st-face .st-seq {
+  margin: 4px 0 8px;
+  font: 700 1.02em var(--mono);
+  color: #ffd166;
+}
+.st-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.st-chip {
+  font: 700 0.78em var(--mono);
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #3a4a62;
+  color: #9fb3cc;
+}
+.st-chip.on {
+  background: #ff9f1c;
+  border-color: #ff9f1c;
+  color: #1b1203;
+}
+.st-chip.ok.on {
+  background: #35e07a;
+  border-color: #35e07a;
+}
+.st-chip.bad.on {
+  background: #ff5c6c;
+  border-color: #ff5c6c;
+}
+.st-rows {
+  display: grid;
+  gap: 6px;
+}
+.st-rows > div {
+  display: grid;
+  grid-template-columns: 9.5em 1fr;
+  align-items: center;
+  column-gap: 10px;
+  font-size: 0.86em;
+}
+.st-rows span {
+  color: #9fb3cc;
+}
+.st-rows b {
+  font-family: var(--mono);
+  color: #eaf6ff;
+}
+.st-bar {
+  grid-column: 1 / -1;
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: 6px;
+  background: #22324a;
+  overflow: hidden;
+}
+.st-bar b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(90deg, #35e07a, #6fe3ff);
+  border-radius: 6px;
+}
+.st-bar.warn b {
+  background: linear-gradient(90deg, #ffb347, #ff5c6c);
+}
+.st-bar.spd::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: #9fb3cc;
+}
+.st-chart-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #2e3c52;
+}
+.st-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.st-controls summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.st-controls > * + * {
+  margin-top: 8px;
+}
+.st-work {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+.st-log {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  max-height: 160px;
+  overflow: auto;
+}
+.fault-pick button.done {
+  border-color: var(--good);
+}
+.st-under {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.st-under .st-rows {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  column-gap: 18px;
+}
+.dash-stats .stat:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}

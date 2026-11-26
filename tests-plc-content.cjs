@@ -26,12 +26,13 @@ const LABS = [
   'troubleshoot',
   'well',
   'cabinet-build',
-  'cabinet-fix'
+  'cabinet-fix',
+  'station'
 ];
 
-t('19 modules in four stages, with unique ids and every stage used', () => {
-  assert.equal(M.length, 19);
-  assert.equal(new Set(M.map(m => m.id)).size, 19);
+t('20 modules in four stages, with unique ids and every stage used', () => {
+  assert.equal(M.length, 20);
+  assert.equal(new Set(M.map(m => m.id)).size, 20);
   assert.equal(S.length, 4);
   for (const [id] of S)
     assert(
@@ -128,7 +129,8 @@ t('Every lab id is registered by a lab script', () => {
     'plc-labs-scenes.js',
     'plc-labs-more.js',
     'plc-labs-workshop.js',
-    'plc-labs-well.js'
+    'plc-labs-well.js',
+    'plc-labs-station.js'
   ]
     .map(read)
     .join('\n');

@@ -103,6 +103,10 @@
     'cabinet-fix': [
       '3D',
       'Eight faulty cabinets: trace the voltage with the multimeter, diagnose, repair and prove it.'
+    ],
+    station: [
+      '3D',
+      'A real well station panel with an autotransformer starter: tour it, watch the start sequence, and troubleshoot eleven call-outs.'
     ]
   };
 
@@ -289,7 +293,7 @@
           class: 'lead',
           text: easy
             ? 'PLCs are the little computers that run factories. Open 3D machines, press buttons, and watch what the PLC decides.'
-            : 'Nineteen modules from "what is a PLC?" to building and fixing real control cabinets: 3D animated labs, a ladder logic workbench with live power flow and timing diagrams, quizzes, and the best free tutorials.'
+            : 'Twenty modules from "what is a PLC?" to building and fixing real control cabinets, including a real well station panel: 3D animated labs, a ladder logic workbench with live power flow and timing diagrams, quizzes, and the best free tutorials.'
         }),
         el(
           'div',
@@ -304,7 +308,12 @@
         el(
           'div',
           { class: 'hero-prog' },
-          el('progress', { 'data-prog': '', value: 0, max: 19, 'aria-label': 'Modules passed' }),
+          el('progress', {
+            'data-prog': '',
+            value: 0,
+            max: PLC_MODULES.length,
+            'aria-label': 'Modules passed'
+          }),
           el('span', { 'data-prog-text': '' })
         )
       ),
@@ -331,7 +340,7 @@
       ...[
         [
           '3D labs',
-          'Nine 3D labs built from Blender models: a PLC rack, the scan cycle, a conveyor packer, a water tank, a star-delta starter, a traffic controller, an industrial network, a three-phase water well and a control cabinet you wire yourself.'
+          'Eleven 3D labs built from Blender models: a PLC rack, the scan cycle, a conveyor packer, a water tank, a star-delta starter, a traffic controller, an industrial network, a three-phase water well, a control cabinet you wire yourself, faulty cabinets to fix, and a real well station panel with an autotransformer starter.'
         ],
         [
           'Ladder workbench',
@@ -351,7 +360,7 @@
         'div',
         { class: 'sec-head' },
         el('div', { class: 'eyebrow', text: 'Learning path' }),
-        el('h2', { id: 'pathh', text: 'Nineteen modules, four stages' })
+        el('h2', { id: 'pathh', text: PLC_MODULES.length + ' modules, four stages' })
       )
     );
     PLC_STAGES.forEach(([sid, title, desc]) => {
@@ -1020,7 +1029,7 @@
       html: `<svg viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="ringg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--good)"/></linearGradient></defs><circle cx="64" cy="64" r="${r}" class="ring-bg"/><circle cx="64" cy="64" r="${r}" class="ring-fg" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}" transform="rotate(-90 64 64)"/></svg><span class="ring-n"><b>${Math.round(frac * 100)}%</b><i>complete</i></span>`
     });
   };
-  const badgesFor = (ws, labsOpened, fixed) => {
+  const badgesFor = (ws, labsOpened, fixed, station) => {
     const p = id => progress.passed[id] !== undefined;
     const n = doneCount();
     return [
@@ -1043,6 +1052,7 @@
       ['⚙', 'Pro panel', 'Build the advanced panel with the dry-run relay', !!ws.built_adv],
       ['⌁', 'Troubleshooter', 'Fix 3 faulty cabinets', fixed >= 3],
       ['✚', 'Master electrician', 'Fix all 8 faulty cabinets', fixed >= 8],
+      ['⚑', 'Well station tech', 'Solve 6 call-outs on the well station panel', station >= 6],
       ['🎓', 'Graduate', 'Pass all ' + PLC_MODULES.length + ' modules', n === PLC_MODULES.length]
     ];
   };
@@ -1052,6 +1062,12 @@
     const labsOpened = Object.keys(progress.labs || {}).length;
     const labsTotal = Object.keys(LAB_INFO).filter(labDef).length;
     const fixed = Object.keys(ws.faults || {}).length;
+    let station = 0;
+    try {
+      station = Object.keys(
+        (JSON.parse(localStorage.getItem('spark-plc-station-v1')) || {}).solved || {}
+      ).length;
+    } catch (e) {}
     const built = (ws.built_basic ? 1 : 0) + (ws.built_adv ? 1 : 0);
     const last = modById(progress.last);
     const next =
@@ -1059,7 +1075,7 @@
         ? last
         : PLC_MODULES.find(m => progress.passed[m.id] === undefined) || PLC_MODULES[PLC_MODULES.length - 1];
     const ni = PLC_MODULES.indexOf(next);
-    const badges = badgesFor(ws, labsOpened, fixed);
+    const badges = badgesFor(ws, labsOpened, fixed, station);
     const got = badges.filter(b => b[3]).length;
     const stat = (v, of, t, h) =>
       el(
@@ -1113,7 +1129,8 @@
         stat(n, PLC_MODULES.length, 'modules passed', '#path'),
         stat(labsOpened, labsTotal, 'labs opened', '#labs'),
         stat(built, 2, 'cabinets commissioned', '#lab/cabinet-build'),
-        stat(fixed, 8, 'faulty cabinets fixed', '#lab/cabinet-fix')
+        stat(fixed, 8, 'faulty cabinets fixed', '#lab/cabinet-fix'),
+        stat(station, StationSim.FAULTS.length, 'station call-outs solved', '#lab/station')
       ),
       el(
         'div',

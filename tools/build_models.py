@@ -386,6 +386,205 @@ cyl('wc_cap', 0.95, 0.4, (0, 0, 0.2), M['steel'], verts=40, bevel=0.04, parent=A
 cyl('wc_vent', 0.18, 0.3, (0.5, 0, 0.55), M['steel'], verts=16, parent=A)
 box('wc_conduit', (0.2, 0.2, 0.6), (-0.5, 0, 0.55), M['steel'], 0.02, A)
 
+
+# ================================================================ well station panel parts (user's cabinet)
+# Units here match the station scene: 1 unit is about 2 inches. Front faces are at -Y.
+M['varnish'] = mat('coil_varnish', srgb(0x7a4a24), 0.2, 0.45, coat=0.6)
+M['rust'] = mat('steel_rust', srgb(0x6b4a33), 0.6, 0.75)
+M['cream'] = mat('plastic_cream', srgb(0xe9e5dc), 0.0, 0.42)
+M['lcd'] = mat('lcd_glass', srgb(0xb9c6ad), 0.0, 0.25)
+M['pcb'] = mat('pcb_green', srgb(0x1f7a3a), 0.0, 0.45, coat=0.4)
+M['sky'] = mat('timer_face', srgb(0x5fb3d6), 0.0, 0.4)
+M['aluminium'] = mat('aluminium', srgb(0xb8bcc0), 1.0, 0.38)
+M['cabinet_grey'] = mat('cabinet_grey', srgb(0x8f9497), 0.3, 0.5, coat=0.3)
+
+def lug(name, loc, parent, w=0.55, h=0.9, d=0.6, m=None):
+    box(name, (w, d, h), loc, m or M['aluminium'], 0.04, parent)
+    cyl(name + '_bolt', 0.12, 0.08, (loc[0], loc[1] - d / 2 - 0.02, loc[2] + h * 0.18), M['steel'],
+        rot=(math.pi / 2, 0, 0), verts=6, parent=parent)
+    cyl(name + '_bolt2', 0.12, 0.08, (loc[0], loc[1] - d / 2 - 0.02, loc[2] - h * 0.22), M['steel'],
+        rot=(math.pi / 2, 0, 0), verts=6, parent=parent)
+
+def poles(an, A, xs, ztop, zbot, y, names_top=('L1', 'L2', 'L3'), names_bot=('T1', 'T2', 'T3'), screws=True):
+    for i, x in enumerate(xs):
+        terminal(an, names_top[i], (x, y, ztop), A, screws)
+        terminal(an, names_bot[i], (x, y, zbot), A, screws)
+
+# ---------------------------------------------------------------- large molded-case breaker with rotary handle
+A = asset('mccb_large', 60)
+box('mc_body', (3.2, 2.2, 7.6), (0, 0, 0), M['plastic_dark'], 0.08, A)
+box('mc_front', (2.7, 0.3, 4.0), (0, -1.2, 0.9), M['plastic_dark'], 0.06, A)
+box('mc_stripe', (2.4, 0.04, 0.45), (0, -1.37, 2.35), M['red'], 0, A)
+box('mc_rating', (0.9, 0.04, 0.35), (-0.6, -1.37, 2.9), M['label'], 0, A)
+h = empty('mccb_handle', (0, -1.38, 0.9), A)
+cyl('mc_dial', 0.85, 0.12, (0, 0, 0), M['plastic_grey'], rot=(math.pi / 2, 0, 0), verts=40, bevel=0.02, parent=h)
+box('mc_grip', (0.28, 0.25, 1.4), (0, -0.12, 0), M['plastic_black'], 0.05, h)
+box('mc_arrow', (0.12, 0.05, 0.3), (0, -0.25, 0.5), M['label'], 0, h)
+box('mc_trip', (2.6, 0.18, 1.4), (0, -1.15, -1.9), M['plastic_grey'], 0.04, A)
+for i in range(3):
+    cyl('mc_trip_dial', 0.16, 0.06, (-0.8 + i * 0.8, -1.26, -2.0), M['label'], rot=(math.pi / 2, 0, 0), verts=16, parent=A)
+box('mc_led', (0.18, 0.04, 0.12), (1.0, -1.25, -1.45), M['green'], 0, A)
+for i, x in enumerate((-1.0, 0, 1.0)):
+    box('mc_ext_t%d' % i, (0.45, 0.25, 1.0), (x, -0.4, 4.2), M['aluminium'], 0.03, A)
+    box('mc_ext_b%d' % i, (0.45, 0.25, 1.0), (x, -0.4, -4.2), M['aluminium'], 0.03, A)
+poles('mccb_large', A, (-1.0, 0, 1.0), 4.5, -4.5, -0.55)
+
+# ---------------------------------------------------------------- 400 A breaker with a flange operating mechanism
+A = asset('breaker_op', 64)
+box('bo_plate', (4.2, 0.12, 7.4), (0, 0.95, 0), M['zinc'], 0.02, A)
+box('bo_body', (3.0, 2.0, 5.6), (0, 0, 0), M['plastic_black'], 0.07, A)
+box('bo_mech', (2.9, 1.0, 3.2), (0, -1.3, 0.6), M['zinc'], 0.05, A)
+box('bo_window', (1.0, 0.05, 0.7), (-0.3, -1.82, 1.4), M['plastic_dark'], 0, A)
+box('bo_offlabel', (0.7, 0.04, 0.3), (-0.3, -1.82, -0.6), M['label'], 0, A)
+box('bo_rating', (0.6, 0.04, 0.25), (0.5, -1.82, 1.9), M['label'], 0, A)
+box('bo_tag', (0.9, 0.04, 0.45), (0.3, -1.05, -2.2), M['yellow'], 0, A)
+lv = empty('op_lever', (0.9, -1.85, 0.9), A)
+box('op_arm', (2.6, 0.18, 0.32), (1.3, 0, 0), M['zinc'], 0.03, lv)
+box('op_flange', (0.3, 0.6, 1.0), (2.6, -0.2, 0), M['zinc'], 0.03, lv)
+box('op_rod', (2.2, 0.12, 0.12), (3.6, -0.2, 0.2), M['stainless'], 0.02, lv)
+poles('breaker_op', A, (-0.95, 0, 0.95), 3.05, -3.05, -0.4)
+for i, x in enumerate((-0.95, 0, 0.95)):
+    lug('bo_lug_t%d' % i, (x, -0.1, 3.3), A, 0.6, 0.6, 0.7)
+    lug('bo_lug_b%d' % i, (x, -0.1, -3.3), A, 0.6, 0.6, 0.7)
+
+# ---------------------------------------------------------------- 300 A contactor
+A = asset('contactor_large', 68)
+box('kl_body', (3.0, 2.6, 4.2), (0, 0, 0), M['cream'], 0.1, A)
+for i, x in enumerate((-1.0, 0, 1.0)):
+    box('kl_rib%d' % i, (0.9, 0.2, 3.9), (x, -1.35, 0.05), M['cream'], 0.06, A)
+box('kl_window', (0.62, 0.06, 0.48), (0.05, -1.48, 0.45), M['orange'], 0.02, A)
+fl = empty('kl_flag', (0.05, -1.52, 0.45), A)
+box('kl_flag_bar', (0.5, 0.04, 0.14), (0, 0, 0.12), M['plastic_dark'], 0, fl)
+box('kl_name', (0.7, 0.04, 0.32), (0.05, -1.48, -1.25), M['label'], 0, A)
+box('kl_logo', (0.5, 0.04, 0.14), (-0.95, -1.48, 1.55), M['plastic_grey'], 0, A)
+box('kl_aux', (0.5, 1.6, 1.6), (-1.75, 0.3, -0.3), M['cream'], 0.05, A)
+box('kl_coilbox', (0.9, 0.6, 0.5), (0.9, -1.0, -1.9), M['plastic_grey'], 0.03, A)
+terminal('contactor_large', 'A1', (0.6, -1.32, -1.9), A)
+terminal('contactor_large', 'A2', (1.2, -1.32, -1.9), A)
+terminal('contactor_large', 'NO', (-1.75, -0.52, 0.1), A)
+terminal('contactor_large', 'NC', (-1.75, -0.52, -0.6), A)
+for i, x in enumerate((-1.0, 0, 1.0)):
+    box('kl_shroud_t%d' % i, (0.8, 1.4, 0.4), (x, -0.2, 2.25), M['cream'], 0.04, A)
+    box('kl_shroud_b%d' % i, (0.8, 1.4, 0.4), (x, -0.2, -2.25), M['cream'], 0.04, A)
+    lug('kl_lug_t%d' % i, (x, -0.3, 2.95), A, 0.6, 1.0, 0.8)
+    lug('kl_lug_b%d' % i, (x, -0.3, -2.95), A, 0.6, 1.0, 0.8)
+poles('contactor_large', A, (-1.0, 0, 1.0), 3.0, -3.0, -0.75, screws=False)
+
+# ---------------------------------------------------------------- three-phase starting autotransformer (open core)
+A = asset('autotransformer', 72)
+box('at_yoke_top', (7.2, 1.5, 0.6), (0, 0, 1.5), M['steel'], 0.02, A)
+box('at_yoke_bot', (7.2, 1.5, 0.6), (0, 0, -1.5), M['steel'], 0.02, A)
+for i, x in enumerate((-2.4, 0, 2.4)):
+    cyl('at_leg%d' % i, 0.55, 2.6, (x, 0, 0), M['steel'], verts=6, parent=A)
+    cyl('at_coil%d' % i, 1.0, 2.3, (x, 0, 0), M['varnish'], verts=40, bevel=0.03, parent=A)
+    cyl('at_band%d' % i, 1.03, 0.12, (x, 0, 0.75), M['rust'], verts=40, parent=A)
+    cyl('at_band2%d' % i, 1.03, 0.12, (x, 0, -0.75), M['rust'], verts=40, parent=A)
+    ph = 'ABC'[i]
+    box('at_board%d' % i, (1.2, 0.15, 0.5), (x, -1.12, 1.15), M['plastic_dark'], 0.02, A)
+    for j, tap in enumerate(('0', '50', '65', '80', '100')):
+        tx = x - 0.48 + j * 0.24
+        cyl('at_stud%d%d' % (i, j), 0.06, 0.25, (tx, -1.25, 1.15), M['brass'], rot=(math.pi / 2, 0, 0), verts=8, parent=A)
+        empty('T__autotransformer__%s%s' % (ph, tap), (tx, -1.4, 1.15), A)
+for z in (1.95, -1.95):
+    box('at_clamp_f%.0f' % (z * 10), (7.6, 0.18, 0.35), (0, -0.85, z), M['rust'], 0.01, A)
+    box('at_clamp_b%.0f' % (z * 10), (7.6, 0.18, 0.35), (0, 0.85, z), M['rust'], 0.01, A)
+box('at_foot_l', (0.5, 2.4, 0.2), (-3.4, 0, -2.2), M['rust'], 0.01, A)
+box('at_foot_r', (0.5, 2.4, 0.2), (3.4, 0, -2.2), M['rust'], 0.01, A)
+box('at_thermo', (0.5, 0.35, 0.4), (3.0, -0.95, 1.55), M['zinc'], 0.03, A)
+box('at_plate', (1.4, 0.05, 0.6), (0, -0.95, 1.95), M['label'], 0, A)
+
+# ---------------------------------------------------------------- dry-type transformer (louvred enclosure)
+A = asset('drytype', 80)
+box('dt_case', (4.4, 3.0, 7.0), (0, 0, 0), M['cabinet_grey'], 0.06, A)
+box('dt_hood', (4.7, 3.3, 0.25), (0, -0.05, 3.55), M['cabinet_grey'], 0.04, A)
+box('dt_plate', (1.6, 0.04, 1.2), (0, -1.52, 0.8), M['label'], 0, A)
+box('dt_logo', (1.0, 0.04, 0.2), (0, -1.53, 1.55), M['red'], 0, A)
+for i in range(7):
+    box('dt_louver%d' % i, (3.2, 0.05, 0.08), (0, -1.53, -1.2 - i * 0.28), M['plastic_dark'], 0, A)
+cyl('dt_ko', 0.35, 0.05, (0, -0.5, 3.69), M['steel'], verts=24, parent=A)
+
+# ---------------------------------------------------------------- NEMA size 00 starter: contactor + overload
+A = asset('starter00', 84)
+box('st_body', (1.9, 1.6, 2.0), (0, 0, 0.7), M['plastic_black'], 0.06, A)
+box('st_face', (1.6, 0.04, 0.8), (0, -0.82, 1.0), M['label'], 0, A)
+box('st_window', (0.5, 0.04, 0.35), (0, -0.82, 0.15), M['plastic_dark'], 0, A)
+fl = empty('st_flag', (0, -0.85, 0.15), A)
+box('st_flag_bar', (0.4, 0.03, 0.1), (0, 0, 0.08), M['label'], 0, fl)
+box('st_ol', (1.9, 1.5, 1.5), (0, 0.05, -1.05), M['plastic_black'], 0.06, A)
+for i, x in enumerate((-0.55, 0, 0.55)):
+    box('st_heater%d' % i, (0.4, 0.05, 0.45), (x, -0.72, -0.95), M['copper'], 0, A)
+box('st_reset', (0.5, 0.25, 0.25), (0, -0.85, -1.85), M['red'], 0.03, A)
+fl = empty('st_tripflag', (0.6, -0.78, -1.6), A)
+box('st_tripflag_bar', (0.2, 0.05, 0.12), (0, 0, 0), M['orange'], 0, fl)
+terminal('starter00', 'A1', (-0.75, -0.82, 0.15), A)
+terminal('starter00', 'A2', (0.75, -0.82, 0.15), A)
+terminal('starter00', '95', (-0.75, -0.75, -1.65), A)
+terminal('starter00', '96', (-0.45, -0.75, -1.65), A)
+poles('starter00', A, (-0.55, 0, 0.55), 1.62, -1.85, -0.82)
+
+# ---------------------------------------------------------------- manual motor protector (rotary-less GV2 style)
+A = asset('mmp', 88)
+box('mp_body', (0.9, 1.5, 1.8), (0, 0, 0), M['plastic_dark'], 0.05, A)
+box('mp_face', (0.75, 0.05, 0.9), (0, -0.77, 0.05), M['plastic_grey'], 0.02, A)
+box('mp_start', (0.28, 0.2, 0.28), (0.18, -0.85, 0.2), M['plastic_black'], 0.03, A)
+box('mp_stop', (0.28, 0.2, 0.28), (-0.18, -0.85, 0.2), M['red'], 0.03, A)
+cyl('mp_dial', 0.13, 0.05, (-0.18, -0.82, -0.25), M['label'], rot=(math.pi / 2, 0, 0), verts=16, parent=A)
+fl = empty('mp_tripflag', (0.2, -0.82, -0.25), A)
+box('mp_tripflag_bar', (0.18, 0.04, 0.1), (0, 0, 0), M['green'], 0, fl)
+poles('mmp', A, (-0.27, 0, 0.27), 0.78, -0.78, -0.77)
+
+# ---------------------------------------------------------------- 3-pole miniature circuit breaker
+A = asset('mcb3', 90)
+box('mb_body', (1.05, 1.4, 1.8), (0, 0, 0), M['plastic_light'], 0.04, A)
+box('mb_cap', (1.0, 0.25, 0.9), (0, -0.78, 0), M['plastic_light'], 0.03, A)
+box('mb_stripe', (1.0, 0.04, 0.12), (0, -0.92, 0.38), M['red'], 0, A)
+tg = empty('mcb_toggle', (0, -0.92, 0.0), A)
+box('mb_handle', (0.9, 0.18, 0.18), (0, -0.07, 0.08), M['plastic_black'], 0.02, tg)
+poles('mcb3', A, (-0.33, 0, 0.33), 0.78, -0.78, -0.72)
+
+# ---------------------------------------------------------------- DIN-rail analog timer (IDEC RTE style)
+A = asset('timer_rte', 92)
+box('tm_base', (0.95, 1.2, 1.4), (0, 0.15, 0), M['plastic_light'], 0.03, A)
+box('tm_body', (0.85, 0.7, 1.1), (0, -0.6, 0.05), M['sky'], 0.05, A)
+cyl('tm_knob', 0.22, 0.2, (0, -1.0, 0.12), M['plastic_black'], rot=(math.pi / 2, 0, 0), verts=24, bevel=0.02, parent=A)
+box('tm_ptr', (0.04, 0.04, 0.16), (0, -1.11, 0.22), M['label'], 0, A)
+empty('tm_led_out', (-0.28, -0.98, 0.45), A)
+empty('tm_led_pwr', (0.28, -0.98, 0.45), A)
+for i, x in enumerate((-0.25, 0.25)):
+    terminal('timer_rte', ('15', '18')[i], (x, -0.5, -0.55), A)
+    terminal('timer_rte', ('A1', 'A2')[i], (x, -0.5, 0.62), A)
+
+# ---------------------------------------------------------------- 7-day digital time clock
+A = asset('time_clock', 94)
+box('tc_body', (1.6, 0.9, 1.9), (0, 0, 0), M['plastic_light'], 0.08, A)
+box('tc_lcd', (1.15, 0.05, 0.5), (0, -0.47, 0.35), M['lcd'], 0.01, A)
+for i in range(5):
+    cyl('tc_btn%d' % i, 0.09, 0.08, (-0.5 + i * 0.25, -0.48, -0.15), M['plastic_grey'], rot=(math.pi / 2, 0, 0), verts=12, parent=A)
+box('tc_strip', (1.3, 0.3, 0.35), (0, -0.25, -0.9), M['plastic_dark'], 0.02, A)
+for i, t in enumerate(('L', 'N', 'O1', 'O2')):
+    terminal('time_clock', t, (-0.45 + i * 0.3, -0.42, -0.9), A)
+
+# ---------------------------------------------------------------- current transformer and electronic control board
+A = asset('ct_donut', 96)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.42, minor_radius=0.17, location=(0, 0, 0), rotation=(math.pi / 2, 0, 0))
+o = bpy.context.active_object
+o.name = 'ct_ring'
+_finish(o, M['plastic_black'], 0, A, smooth=True)
+box('ct_tab', (0.4, 0.2, 0.25), (0, 0, -0.62), M['plastic_black'], 0.02, A)
+box('ct_label', (0.28, 0.03, 0.12), (0, -0.12, -0.62), M['green'], 0, A)
+terminal('ct_donut', 'S1', (-0.1, -0.12, -0.72), A, False)
+terminal('ct_donut', 'S2', (0.1, -0.12, -0.72), A, False)
+
+A = asset('pcb_board', 98)
+box('pb_board', (2.6, 0.08, 2.2), (0, 0, 0), M['pcb'], 0.01, A)
+box('pb_xf', (0.55, 0.45, 0.5), (0.55, -0.27, -0.05), M['yellow'], 0.03, A)
+box('pb_ic', (0.6, 0.1, 0.22), (-0.55, -0.08, -0.35), M['plastic_black'], 0, A)
+for i in range(4):
+    cyl('pb_cap%d' % i, 0.09, 0.3, (-0.9 + i * 0.25, -0.2, 0.45), M['plastic_dark'], rot=(math.pi / 2, 0, 0), verts=12, parent=A)
+box('pb_terms', (2.2, 0.3, 0.25), (0, -0.18, -0.95), M['green'], 0.02, A)
+box('pb_terms2', (0.8, 0.3, 0.25), (-0.5, -0.18, 0.95), M['green'], 0.02, A)
+box('pb_relay', (0.4, 0.35, 0.3), (0.95, -0.2, 0.7), M['plastic_black'], 0.02, A)
+
 # ---------------------------------------------------------------- export
 bpy.ops.export_scene.gltf(
     filepath=OUT,

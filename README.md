@@ -1,6 +1,6 @@
 # Spark Academy
 
-An interactive website for Windows computers that teaches electricity, electronics, single-phase and three-phase power, motors, and PLC logic. It has a Kids side and an Adults side, 28 lessons, 31 virtual labs and games, a word bank, a guided tour, a separate NEC 2020 visual guide with eight topics, and **PLC Academy**: a separate section with 19 PLC modules, ten 3D labs (including a three-phase water well and control cabinets you build and troubleshoot), a ladder logic workbench, Easy and Advanced lesson modes, course search and a progress dashboard.
+An interactive website for Windows computers that teaches electricity, electronics, single-phase and three-phase power, motors, and PLC logic. It has a Kids side and an Adults side, 28 lessons, 31 virtual labs and games, a word bank, a guided tour, a separate NEC 2020 visual guide with eight topics, and **PLC Academy**: a separate section with 20 PLC modules, eleven 3D labs (including a three-phase water well, control cabinets you build and troubleshoot, and a real well station panel with an autotransformer starter), a ladder logic workbench, Easy and Advanced lesson modes, course search and a progress dashboard.
 
 **This is a learning aid, not a qualification.** All labs are simulations. Nothing here replaces training, supervision, or the adopted electrical code. The lesson content and the NEC guide have not yet been reviewed by a licensed electrician; a ready-to-sign review packet is in `review/electrician-review.html`.
 
@@ -37,17 +37,18 @@ The arcade has six games, each worth up to three stars: conductor or insulator, 
 
 Open `plc-academy.html` (linked from the home page and its menu). It follows the Kids or Adults side chosen on the start screen and keeps its own progress (`spark-plc-v1` in `localStorage`).
 
-**19 modules in four stages:** what a PLC is, hardware, the scan cycle, I/O wiring (sinking and sourcing), ladder logic, memory (seal-in, latch, interlock, one-shot), timers, counters, data and math, analog signals and PID, the five IEC 61131-3 languages, sequences, motor control, three-phase water well pumps, networks and HMI/SCADA, machine safety, control cabinets (build and troubleshoot), troubleshooting and commissioning, and capstone projects. Each module has a big idea, explanations, one or more labs, a five-question quiz (4 of 5 passes), key words, and curated free tutorials.
+**20 modules in four stages:** what a PLC is, hardware, the scan cycle, I/O wiring (sinking and sourcing), ladder logic, memory (seal-in, latch, interlock, one-shot), timers, counters, data and math, analog signals and PID, the five IEC 61131-3 languages, sequences, motor control, three-phase water well pumps, networks and HMI/SCADA, machine safety, control cabinets (build and troubleshoot), a real well station panel (autotransformer starter), troubleshooting and commissioning, and capstone projects. Each module has a big idea, explanations, one or more labs, a five-question quiz (4 of 5 passes), key words, and curated free tutorials.
 
 **Easy and Advanced modes.** A switch in the header changes every lesson between plain-language (Easy) and full technical detail (Advanced: standards, calculations, wire-colour tables). It starts from the side (Kids → Easy, Adults → Advanced) and is remembered in `spark-plc-mode`.
 
-**Finding your way.** A course sidebar lists all 19 modules by stage with a tick for each one passed (a drawer on phones). `Ctrl+K` or `/` opens a search palette over every module, lesson section, lab and key word. Each module has an "On this page" bar that follows your reading. The home page has a dashboard: progress ring, "continue where you left off", labs opened, cabinets commissioned, faults fixed, and ten badges.
+**Finding your way.** A course sidebar lists all 20 modules by stage with a tick for each one passed (a drawer on phones). `Ctrl+K` or `/` opens a search palette over every module, lesson section, lab and key word. Each module has an "On this page" bar that follows your reading. The home page has a dashboard: progress ring, "continue where you left off", labs opened, cabinets commissioned, faults fixed, station call-outs solved, and eleven badges.
 
 **Ten 3D labs** (three.js with physically based materials, image-based lighting, ambient occlusion, bloom and SMAA; drag to orbit, keyboard and touch work too): an exploded PLC rack, the scan cycle in slow motion, a conveyor and carton packer, an analog water tank (ON/OFF and PID, 4-20 mA), a star-delta starter with a rotating magnetic field, a traffic-light sequencer, an industrial network, and:
 
 - **Three-phase water well:** a cutaway from the utility pole to the house tap: casing, screen, water table and cone of depression, submersible pump and motor, drop cable, pitless adapter, pressure tank and switch, and the pump panel. An HMI faceplate shows tank pressure, flow, water level, starts per hour and the three phase currents with the unbalance calculation. Inject a low-yield well, a waterlogged tank, a leaking check valve, reversed rotation, a lost phase or a mis-set overload, and watch the protection respond.
 - **Build a cabinet:** a three-phase well pump panel. Choose the right parts from a bin that includes wrong ones (wrong coil voltage, wrong overload class or range), mount them on the backplate, wire them from the schematic through the wire duct, then commission it. A circuit simulator runs your actual wiring, so a wrong wire behaves wrongly.
 - **Fix a cabinet:** eight ready-built panels with a hidden fault (blown control fuse, overload set too low, two motor leads swapped, a lost phase, a burnt coil, an open neutral, a ground fault, a wrong wire). Use a simulated multimeter (AC/DC volts, ohms, megohms and a clamp meter), diagnose, repair and prove it by running the pump.
+- **Well station panel (autotransformer starter):** modelled on a photo of a real municipal well panel: main and door-operated motor breakers, the 1S, 2S and RUN contactors with the copper star-point bar, the starting autotransformer, the control transformer, backspin, transition and chlorinator timers, a phase monitor, a 7-day clock and the chemical feed pump starters. Tour every part, watch the closed-transition start sequence with a live chart of motor and line current (the line draws tap² of the starting current), see the pump spin backwards after a stop, and troubleshoot eleven call-outs: a blown control fuse, a lost phase, failed timers, open coils, a loose lug, a lost clock program, a bypassed chemical interlock, a stalled feed pump and a grounded motor.
 
 The 3D parts (enclosures, breakers, contactors, overloads, terminal blocks, transformer, power supply, PLC, relays, drive, submersible motor and pump, tank, pressure switch, well cap) are modelled in Blender by `tools/build_models.py` and embedded in `assets/models.js`. To rebuild them you need Blender's Python module (`pip install bpy`): `npm run build:models`. Choose Ultra, High, Medium, Low or Lowest graphics with the Quality button on any 3D view; Auto picks one from the measured frame time.
 
@@ -57,24 +58,25 @@ The home page also has a 3D three-phase motor section. three.js is loaded only w
 
 ### PLC Academy files
 
-| File                                                    | Purpose                                                                                                                                                           |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plc-academy.html`, `plc-academy.css`, `plc-academy.js` | The page, its styles, the router, lesson reader, quizzes, progress, sidebar, search palette, Easy/Advanced switch and dashboard                                   |
-| `plc-content.js`                                        | The 19 modules, quizzes, key words and the curated tutorial list                                                                                                  |
-| `plc-engine.js`                                         | The PLC engine: parses ladder text, runs scans, timers, counters, one-shots, 16-bit math, reports power flow, writes Structured Text                              |
-| `plc-calc.js`                                           | Plain functions for wiring rules, output fit, scaling, the E-stop model and the troubleshooting scenarios                                                         |
-| `ladder-view.js`                                        | Draws ladder logic as animated SVG and the timing diagram                                                                                                         |
-| `gfx3d.js`, `gfx3d.css`                                 | Shared 3D toolkit: stage, post-processing and quality tiers, lighting, orbit camera, picking, HTML labels, Blender models, particle "current flow", clean dispose |
-| `plc-scenes-a.js` to `plc-scenes-e.js`                  | The seven original 3D scenes                                                                                                                                      |
-| `plc-scenes-well.js`, `plc-labs-well.js`                | The three-phase water well scene, its water and pressure model, and the HMI lab                                                                                   |
-| `panel-sim.js`                                          | The cabinet circuit simulator: nets, three-phase voltages, coils, fuses and breakers, overload heating, phase monitor, dry-run relay, meter readings              |
-| `panel-designs.js`                                      | The pump panel layout, reference wiring, the parts bin and the eight faults                                                                                       |
-| `panel-view.js`                                         | The 3D cabinet: mounting, wiring through the duct, meter probes, live current flow                                                                                |
-| `plc-labs-workshop.js`                                  | The Build a cabinet and Fix a cabinet labs, the schematic and the multimeter                                                                                      |
-| `tools/build_models.py`, `tools/models-to-js.cjs`       | Blender script that models the 3D parts, and the step that embeds the GLB in `assets/models.js`                                                                   |
-| `plc-labs.js`, `plc-labs-scenes.js`, `plc-labs-more.js` | The first 13 labs and their controls                                                                                                                              |
-| `hero3d.js`                                             | The 3D motor on the home page                                                                                                                                     |
-| `vendor/`                                               | three.js r160.1 with its post-processing, loader and label add-ons, bundled into one file (MIT); see `vendor/README.md`                                           |
+| File                                                             | Purpose                                                                                                                                                           |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plc-academy.html`, `plc-academy.css`, `plc-academy.js`          | The page, its styles, the router, lesson reader, quizzes, progress, sidebar, search palette, Easy/Advanced switch and dashboard                                   |
+| `plc-content.js`                                                 | The 20 modules, quizzes, key words and the curated tutorial list                                                                                                  |
+| `plc-engine.js`                                                  | The PLC engine: parses ladder text, runs scans, timers, counters, one-shots, 16-bit math, reports power flow, writes Structured Text                              |
+| `plc-calc.js`                                                    | Plain functions for wiring rules, output fit, scaling, the E-stop model and the troubleshooting scenarios                                                         |
+| `ladder-view.js`                                                 | Draws ladder logic as animated SVG and the timing diagram                                                                                                         |
+| `gfx3d.js`, `gfx3d.css`                                          | Shared 3D toolkit: stage, post-processing and quality tiers, lighting, orbit camera, picking, HTML labels, Blender models, particle "current flow", clean dispose |
+| `plc-scenes-a.js` to `plc-scenes-e.js`                           | The seven original 3D scenes                                                                                                                                      |
+| `plc-scenes-well.js`, `plc-labs-well.js`                         | The three-phase water well scene, its water and pressure model, and the HMI lab                                                                                   |
+| `panel-sim.js`                                                   | The cabinet circuit simulator: nets, three-phase voltages, coils, fuses and breakers, overload heating, phase monitor, dry-run relay, meter readings              |
+| `panel-designs.js`                                               | The pump panel layout, reference wiring, the parts bin and the eight faults                                                                                       |
+| `panel-view.js`                                                  | The 3D cabinet: mounting, wiring through the duct, meter probes, live current flow                                                                                |
+| `plc-labs-workshop.js`                                           | The Build a cabinet and Fix a cabinet labs, the schematic and the multimeter                                                                                      |
+| `station-sim.js`, `plc-scenes-station.js`, `plc-labs-station.js` | The well station panel: its simulator (start sequence, timers, interlocks, meter test points, eleven faults), the 3D scene, and the lab                           |
+| `tools/build_models.py`, `tools/models-to-js.cjs`                | Blender script that models the 3D parts, and the step that embeds the GLB in `assets/models.js`                                                                   |
+| `plc-labs.js`, `plc-labs-scenes.js`, `plc-labs-more.js`          | The first 13 labs and their controls                                                                                                                              |
+| `hero3d.js`                                                      | The 3D motor on the home page                                                                                                                                     |
+| `vendor/`                                                        | three.js r160.1 with its post-processing, loader and label add-ons, bundled into one file (MIT); see `vendor/README.md`                                           |
 
 ### Ladder text format
 
@@ -145,6 +147,7 @@ node tests-plc-engine.cjs
 node tests-plc-calc.cjs
 node tests-plc-content.cjs
 node tests-panel-sim.cjs
+node tests-station-sim.cjs
 ```
 
 The browser test needs Playwright and axe-core, which are not project dependencies:
@@ -155,7 +158,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-`npm run test:browser` also runs `tests-plc-browser.cjs`, which opens every PLC Academy module and lab on both sides, plays the quizzes, tries the search palette, the Easy/Advanced switch and the course drawer, checks a narrow window, and runs the accessibility scan. `tests-panel-sim.cjs` checks the cabinet simulator: the reference panel runs, and every fault shows its symptom and is cured by its repair. For the 3D views in a headless browser, Chromium needs software rendering (the test passes the flags itself).
+`npm run test:browser` also runs `tests-plc-browser.cjs`, which opens every PLC Academy module and lab on both sides, plays the quizzes, tries the search palette, the Easy/Advanced switch and the course drawer, checks a narrow window, and runs the accessibility scan. `tests-panel-sim.cjs` checks the cabinet simulator: the reference panel runs, and every fault shows its symptom and is cured by its repair. `tests-station-sim.cjs` checks the well station simulator: the 1S → 2S → RUN closed-transition sequence, the tap current, backspin, the chemical interlock, the meter, and all eleven faults. For the 3D views in a headless browser, Chromium needs software rendering (the test passes the flags itself).
 
 Set `BROWSER=msedge` or `BROWSER=chrome` to use the installed Edge or Chrome, or `BROWSER=firefox` after `npx playwright install firefox`. GitHub runs all of this on Windows on every push and pull request.
 
