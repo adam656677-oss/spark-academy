@@ -40,7 +40,8 @@ const LABS = [
   'well',
   'cabinet-build',
   'cabinet-fix',
-  'station'
+  'station',
+  'softstart'
 ];
 const LABS_3D = [
   'rack',
@@ -53,7 +54,8 @@ const LABS_3D = [
   'well',
   'cabinet-build',
   'cabinet-fix',
-  'station'
+  'station',
+  'softstart'
 ];
 const NM = PLC_MODULES.length;
 const glArgs = [
@@ -148,7 +150,9 @@ const glArgs = [
         await clean(page, side + ' lab ' + id);
         if (
           side === 'adults' &&
-          ['scan', 'conveyor', 'tank', 'ladder', 'wiring', 'troubleshoot', 'station'].includes(id)
+          ['scan', 'conveyor', 'tank', 'ladder', 'wiring', 'troubleshoot', 'station', 'softstart'].includes(
+            id
+          )
         )
           await a11y(page, 'lab ' + id);
       }
@@ -220,7 +224,8 @@ const glArgs = [
           '#lab/conveyor',
           '#lab/wiring',
           '#lab/cabinet-fix',
-          '#lab/station'
+          '#lab/station',
+          '#lab/softstart'
         ]) {
           await page.goto(root + h);
           await page.waitForSelector('h1#h1');

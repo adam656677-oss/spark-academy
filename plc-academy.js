@@ -107,6 +107,10 @@
     station: [
       '3D',
       'A real well station panel with an autotransformer starter: tour it, watch the start sequence, and troubleshoot eleven call-outs.'
+    ],
+    softstart: [
+      '3D',
+      'A second real well panel with a soft starter, MAIN and BYPASS contactors: tour it, watch the ramp and soft stop, and troubleshoot eleven call-outs.'
     ]
   };
 
@@ -340,7 +344,7 @@
       ...[
         [
           '3D labs',
-          'Eleven 3D labs built from Blender models: a PLC rack, the scan cycle, a conveyor packer, a water tank, a star-delta starter, a traffic controller, an industrial network, a three-phase water well, a control cabinet you wire yourself, faulty cabinets to fix, and a real well station panel with an autotransformer starter.'
+          'Twelve 3D labs built from Blender models: a PLC rack, the scan cycle, a conveyor packer, a water tank, a star-delta starter, a traffic controller, an industrial network, a three-phase water well, a control cabinet you wire yourself, faulty cabinets to fix, and two real well panels: one with an autotransformer starter, one with a soft starter and bypass.'
         ],
         [
           'Ladder workbench',

@@ -27,7 +27,8 @@ const LABS = [
   'well',
   'cabinet-build',
   'cabinet-fix',
-  'station'
+  'station',
+  'softstart'
 ];
 
 t('20 modules in four stages, with unique ids and every stage used', () => {
@@ -134,7 +135,7 @@ t('Every lab id is registered by a lab script', () => {
   ]
     .map(read)
     .join('\n');
-  for (const id of LABS) assert(new RegExp(`register\\('${id}'`).test(src), id);
+  for (const id of LABS) assert(new RegExp(`(register|makeLab)\\('${id}'`).test(src), id);
 });
 
 t('The home page links to PLC Academy and loads the 3D toolkit lazily', () => {

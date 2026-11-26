@@ -585,6 +585,84 @@ box('pb_terms', (2.2, 0.3, 0.25), (0, -0.18, -0.95), M['green'], 0.02, A)
 box('pb_terms2', (0.8, 0.3, 0.25), (-0.5, -0.18, 0.95), M['green'], 0.02, A)
 box('pb_relay', (0.4, 0.35, 0.3), (0.95, -0.2, 0.7), M['plastic_black'], 0.02, A)
 
+
+# ================================================================ soft-starter well panel parts (second site)
+# ---------------------------------------------------------------- 12-circuit panelboard (load centre) with dead front
+A = asset('loadcenter', 104)
+box('lc_tub', (7.4, 2.0, 12.0), (0, 0, 0), M['cabinet_grey'], 0.05, A)
+box('lc_front', (7.0, 0.12, 6.2), (0, -1.06, 2.6), M['cabinet_grey'], 0.03, A)
+box('lc_lower', (7.0, 0.12, 5.4), (0, -1.06, -3.3), M['cabinet_grey'], 0.03, A)
+box('lc_window', (5.0, 0.05, 4.8), (0, -1.13, 2.4), M['plastic_dark'], 0, A)
+box('lc_label', (4.6, 0.04, 0.6), (0, -1.14, 5.2), M['label'], 0, A)
+box('lc_danger', (2.4, 0.04, 1.1), (0, -1.14, -2.3), M['red'], 0, A)
+box('lc_danger_w', (2.3, 0.045, 0.7), (0, -1.15, -2.45), M['label'], 0, A)
+box('lc_warn', (2.4, 0.04, 1.0), (0, -1.14, -3.7), M['orange'], 0, A)
+for col, x in ((0, -1.1), (1, 1.1)):
+    for r in range(6):
+        z = 4.1 - r * 0.72
+        box('lc_brk%d%d' % (col, r), (1.5, 0.22, 0.6), (x, -1.2, z), M['plastic_black'], 0.02, A)
+        h = empty('lc_handle_%d' % (col * 6 + r + 1), (x + (0.3 if col else -0.3), -1.34, z), A)
+        box('lc_h%d%d' % (col, r), (0.35, 0.18, 0.3), (0, 0, 0), M['plastic_black'], 0.02, h)
+        box('lc_num%d%d' % (col, r), (0.3, 0.04, 0.3), (0, -1.15, z), M['label'], 0, A)
+box('lc_main', (1.6, 0.25, 1.4), (1.1, -1.24, 0.2), M['plastic_black'], 0.03, A)
+for z in (3.0, 0.9, -1.0, -4.8):
+    for x in (-3.0, 3.0):
+        cyl('lc_scr', 0.08, 0.05, (x, -1.14, z), M['zinc'], rot=(math.pi / 2, 0, 0), verts=12, parent=A)
+
+# ---------------------------------------------------------------- small thermal-magnetic breaker (toggle handle)
+A = asset('mccb_small', 108)
+box('ms_body', (2.2, 1.8, 4.0), (0, 0, 0), M['plastic_black'], 0.06, A)
+box('ms_front', (1.8, 0.2, 2.2), (0, -0.98, 0.1), M['plastic_dark'], 0.04, A)
+box('ms_label', (1.4, 0.04, 0.55), (0, -1.1, 0.75), M['label'], 0, A)
+tg = empty('ms_toggle', (0, -1.1, -0.2), A)
+box('ms_handle', (0.5, 0.35, 0.8), (0, -0.12, 0), M['plastic_black'], 0.04, tg)
+for i, x in enumerate((-0.65, 0, 0.65)):
+    box('ms_lugt%d' % i, (0.5, 0.6, 0.5), (x, -0.5, 1.75), M['plastic_dark'], 0.02, A)
+    box('ms_lugb%d' % i, (0.5, 0.6, 0.5), (x, -0.5, -1.75), M['plastic_dark'], 0.02, A)
+poles('mccb_small', A, (-0.65, 0, 0.65), 1.75, -1.75, -0.82)
+
+# ---------------------------------------------------------------- soft starter (vented upper body, keypad module)
+A = asset('soft_starter', 112)
+box('sst_body', (7.0, 3.2, 8.0), (0, 0, -0.5), M['plastic_dark'], 0.08, A)
+box('sst_top', (7.0, 3.3, 3.0), (0, 0, 2.6), M['zinc'], 0.05, A)
+for r in range(7):
+    for c in range(16):
+        box('sst_vent', (0.25, 0.05, 0.14), (-3.0 + c * 0.4, -1.67, 1.5 + r * 0.32), M['plastic_black'], 0, A)
+box('sst_face', (6.4, 0.1, 5.6), (0, -1.62, -1.2), M['steel'], 0.03, A)
+box('sst_key', (2.8, 0.5, 3.4), (0.4, -1.85, -0.9), M['green'], 0.08, A)
+box('sst_keyface', (1.3, 0.1, 2.4), (0.75, -2.12, -0.95), M['plastic_black'], 0.04, A)
+box('sst_screen', (0.95, 0.04, 0.6), (0.75, -2.18, -0.35), M['screen'], 0.01, A)
+for i, (x, z, c) in enumerate(((0.35, -1.6, 'red'), (1.15, -1.6, 'green'), (0.75, -1.15, 'plastic_grey'))):
+    cyl('sst_btn%d' % i, 0.14, 0.06, (x, -2.19, z), M[c], rot=(math.pi / 2, 0, 0), verts=16, parent=A)
+box('sst_bottom', (6.4, 0.1, 1.0), (0, -1.66, -3.9), M['plastic_grey'], 0.02, A)
+box('sst_rating', (1.4, 0.04, 0.4), (-2.3, -1.68, 3.9 - 0.2), M['label'], 0, A)
+empty('sst_disp', (0.75, -2.21, -0.35), A)
+for i, x in enumerate((-2.3, 0, 2.3)):
+    box('sst_lt%d' % i, (0.7, 0.9, 0.5), (x, -0.9, 4.25), M['aluminium'], 0.03, A)
+    box('sst_lb%d' % i, (0.7, 0.9, 0.5), (x, -0.9, -4.75), M['aluminium'], 0.03, A)
+    terminal('soft_starter', ('1L1', '3L2', '5L3')[i], (x, -1.4, 4.3), A)
+    terminal('soft_starter', ('2T1', '4T2', '6T3')[i], (x, -1.4, -4.8), A)
+
+# ---------------------------------------------------------------- plug-in "ice cube" relay on its socket
+A = asset('relay_icecube', 116)
+box('ri_base', (0.95, 0.5, 1.2), (0, 0.25, 0), M['plastic_black'], 0.03, A)
+box('ri_cover', (0.8, 0.9, 0.95), (0, -0.4, 0.05), M['glass'], 0.04, A)
+box('ri_coil', (0.5, 0.6, 0.5), (0, -0.35, 0.15), M['yellow'], 0.02, A)
+box('ri_tag', (0.55, 0.04, 0.2), (0, -0.87, -0.32), M['label'], 0, A)
+empty('ri_led', (0.25, -0.88, 0.38), A)
+terminal('relay_icecube', 'A1', (-0.3, 0.0, -0.55), A)
+terminal('relay_icecube', 'A2', (0.3, 0.0, -0.55), A)
+
+# ---------------------------------------------------------------- power distribution block (three big lugs)
+A = asset('power_block', 118)
+box('pb2_base', (3.6, 0.8, 1.6), (0, 0, 0), M['plastic_black'], 0.04, A)
+for i, x in enumerate((-1.15, 0, 1.15)):
+    lug('pb2_lug%d' % i, (x, -0.55, 0.25), A, 0.8, 0.8, 0.6)
+    for j in range(5):
+        cyl('pb2_tap%d%d' % (i, j), 0.06, 0.1, (x - 0.4 + j * 0.2, -0.45, -0.55), M['zinc'], rot=(math.pi / 2, 0, 0), verts=8, parent=A)
+    terminal('power_block', ('L1', 'L2', 'L3')[i], (x, -0.85, 0.25), A, False)
+    terminal('power_block', ('T1', 'T2', 'T3')[i], (x, -0.5, -0.6), A, False)
+
 # ---------------------------------------------------------------- export
 bpy.ops.export_scene.gltf(
     filepath=OUT,

@@ -2060,7 +2060,7 @@ const PLC_MODULES = [
   {
     id: 'station',
     stage: 'pro',
-    title: 'A real well station panel: autotransformer starter',
+    title: 'Real well panels: autotransformer and soft starter',
     level: 'Advanced',
     minutes: 55,
     big: {
@@ -2073,6 +2073,11 @@ const PLC_MODULES = [
         id: 'station',
         intro:
           'Tour: click any part. Start sequence: watch 1S, 2S and RUN do their jobs while the chart shows motor and line current. Troubleshoot: eleven real-world call-outs. Measure, lock out, repair and prove.'
+      },
+      {
+        id: 'softstart',
+        intro:
+          'A second site: the same job done by a solid-state soft starter with a MAIN (isolation) contactor and a BYPASS contactor. Watch the current-limited ramp, the bypass and the soft stop, then work through eleven call-outs for this kind of panel.'
       }
     ],
     sections: [
@@ -2131,6 +2136,36 @@ const PLC_MODULES = [
         }
       },
       {
+        h: 'The other way: a soft starter with a bypass',
+        p: [
+          'Many well sites use a solid-state soft starter instead. Six thyristors (SCRs, two per phase back to back) switch on part-way through each half-cycle. Switching on later gives a lower average voltage; the starter ramps it up from about 30 % to 100 %, holding the current at or below a limit such as 3.5 times the motor full-load current.',
+          'Unlike an autotransformer, a soft starter does not transform current: line current equals motor current. In exchange it gives a smooth ramp with no steps, a soft stop that reduces water hammer, and built-in motor protection.',
+          'A MAIN (isolation) contactor connects the starter to the line only when the well runs. A BYPASS contactor closes at full speed so the motor runs straight off the line and the thyristors stay cool. If the bypass fails to close, the thyristors carry the full current and the starter overheats.'
+        ],
+        table: {
+          head: ['', 'Autotransformer starter', 'Soft starter with bypass'],
+          rows: [
+            [
+              'How it lowers the voltage',
+              'Transformer taps (50/65/80 %)',
+              'Thyristors switching part of each half-cycle'
+            ],
+            [
+              'Line current while starting',
+              'Tap² × locked-rotor current',
+              'Equal to motor current, held at a limit'
+            ],
+            ['Acceleration', 'One step, then a transition', 'A smooth ramp'],
+            ['Stopping', 'Coasts', 'Can ramp down (soft stop)'],
+            [
+              'Typical failure to look for',
+              'Transition never happens; contactor coils',
+              'Bypass not closing; shorted thyristor; settings'
+            ]
+          ]
+        }
+      },
+      {
         h: 'How to troubleshoot a panel like this',
         list: [
           'Ask first: what happened, when, after what (a storm, an outage, recent work)? Read the alarm history and the telemetry trends.',
@@ -2162,7 +2197,10 @@ const PLC_MODULES = [
             ['Runs, currents unbalanced', 'Lugs and connections; supply voltage balance'],
             ['Runs in HAND, not in AUTO', 'Time clock program and output; telemetry call'],
             ['Chemical pumps run with the well off', 'Interlock wiring: jumpers, welded starters'],
-            ['Motor breaker trips on start', 'Insulation test of motor and cable']
+            ['Motor breaker trips on start', 'Insulation test of motor and cable'],
+            ['Soft starter overheats after a few minutes', 'Bypass contactor coil and its command'],
+            ['Soft starter: shorted thyristor', 'Ohms across each L–T pair, locked out'],
+            ['Soft start groans and stalls', 'Current limit and ramp settings']
           ]
         }
       },
