@@ -89,7 +89,7 @@ const TRANSFORMER_LAB = {
       $('tEffValue').textContent = eff + ' %';
       const loops = n => Math.max(2, Math.min(10, Math.round(n / 100)));
       let g =
-        '<rect x="330" y="40" width="240" height="180" rx="10" fill="none" stroke="#8da2be" stroke-width="22"/>';
+        '<rect x="330" y="40" width="240" height="180" rx="10" fill="none" stroke="#b0a79b" stroke-width="22"/>';
       const coil = (x, n, col) => {
         let s = '';
         const k = loops(n),
@@ -100,8 +100,8 @@ const TRANSFORMER_LAB = {
         }
         return s;
       };
-      g += coil(330, np, '#82e8d0') + coil(570, ns, '#ffda75');
-      g += `<text x="330" y="244" text-anchor="middle" fill="#82e8d0" font-size="15">Primary: ${np} turns, ${vp} V</text><text x="570" y="244" text-anchor="middle" fill="#ffda75" font-size="15">Secondary: ${ns} turns, ${c.vs.toFixed(1)} V</text><text x="450" y="135" text-anchor="middle" fill="#cfe0f2" font-size="15">${c.type}</text>`;
+      g += coil(330, np, '#82e8a4') + coil(570, ns, '#ffda75');
+      g += `<text x="330" y="244" text-anchor="middle" fill="#82e8a4" font-size="15">Primary: ${np} turns, ${vp} V</text><text x="570" y="244" text-anchor="middle" fill="#ffda75" font-size="15">Secondary: ${ns} turns, ${c.vs.toFixed(1)} V</text><text x="450" y="135" text-anchor="middle" fill="#eae3d7" font-size="15">${c.type}</text>`;
       $('tSvg').innerHTML = g;
       out(
         `Vs = ${vp} × ${ns} ÷ ${np} = ${c.vs.toFixed(2)} V (${c.type}, ratio ${c.ratio.toFixed(2)}:1). Load current = ${c.vs.toFixed(2)} ÷ ${r} = ${c.is.toFixed(3)} A, output power = ${c.ps.toFixed(1)} W. Input power = ${c.pin.toFixed(1)} W, so primary current = ${c.ip.toFixed(3)} A and losses = ${c.loss.toFixed(1)} W.` +

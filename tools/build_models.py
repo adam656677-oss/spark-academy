@@ -663,6 +663,24 @@ for i, x in enumerate((-1.15, 0, 1.15)):
     terminal('power_block', ('L1', 'L2', 'L3')[i], (x, -0.85, 0.25), A, False)
     terminal('power_block', ('T1', 'T2', 'T3')[i], (x, -0.5, -0.6), A, False)
 
+
+# ---------------------------------------------------------------- mechanical 24-hour time switch (T100 style)
+A = asset('mech_clock', 120)
+box('mc2_case', (3.0, 1.6, 3.6), (0, 0, 0), M['cabinet_grey'], 0.12, A)
+box('mc2_window', (2.7, 0.06, 3.3), (0, -0.82, 0), M['plastic_dark'], 0.02, A)
+cyl('mc2_dial', 1.1, 0.06, (0, -0.86, 0.25), M['label'], rot=(math.pi / 2, 0, 0), verts=48, parent=A)
+cyl('mc2_night', 1.08, 0.065, (0, -0.865, 0.25), M['plastic_dark'], rot=(math.pi / 2, 0, 0), verts=48, parent=A)
+box('mc2_day', (1.08, 0.07, 2.16), (0.54, -0.87, 0.25), M['label'], 0, A)
+cyl('mc2_hub', 0.14, 0.12, (0, -0.92, 0.25), M['steel'], rot=(math.pi / 2, 0, 0), verts=20, parent=A)
+for i in range(24):
+    a = i / 24 * 2 * math.pi
+    box('mc2_tick%d' % i, (0.04, 0.03, 0.14 if i % 6 else 0.22), (math.sin(a) * 0.95, -0.9, 0.25 + math.cos(a) * 0.95), M['plastic_black'], 0, A)
+box('mc2_on', (0.22, 0.22, 0.3), (1.08, -0.95, 0.25), M['green'], 0.02, A)
+box('mc2_off', (0.22, 0.22, 0.3), (-1.08, -0.95, 0.25), M['red'], 0.02, A)
+box('mc2_pointer', (0.08, 0.1, 0.4), (0, -0.92, 1.5), M['yellow'], 0, A)
+box('mc2_lever', (0.5, 0.2, 0.2), (0.95, -0.9, -1.25), M['plastic_black'], 0.02, A)
+box('mc2_terms', (1.8, 0.3, 0.35), (0, -0.82, -1.5), M['plastic_dark'], 0.02, A)
+
 # ---------------------------------------------------------------- export
 bpy.ops.export_scene.gltf(
     filepath=OUT,

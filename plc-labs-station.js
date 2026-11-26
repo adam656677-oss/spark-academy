@@ -16,6 +16,8 @@
     } catch (e) {}
   };
 
+  const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
   /* ---------- live strip chart: motor amps, line amps, speed ---------- */
   const chart = FLA => {
     const c = el('canvas', {
@@ -32,14 +34,14 @@
       const g = c.getContext('2d'),
         w = c.width,
         h = c.height;
-      g.fillStyle = '#081421';
+      g.fillStyle = '#171412';
       g.fillRect(0, 0, w, h);
       const top = 6 * FLA;
       const y = a => h - 18 - (a / top) * (h - 30);
-      g.strokeStyle = '#22324a';
+      g.strokeStyle = '#3a3632';
       g.lineWidth = 1;
       g.font = '13px monospace';
-      g.fillStyle = '#8aa0bd';
+      g.fillStyle = '#aea599';
       [0, 2, 4, 6].forEach(m => {
         g.beginPath();
         g.moveTo(34, y(m * FLA));
@@ -66,9 +68,9 @@
         g.stroke();
       };
       line(1, '#ffb347');
-      line(0, '#6fe3ff');
+      line(0, '#7af4a3');
       line(2, '#9dff7a', (h - 60) * 0.5, (h - 60) * 0.25);
-      g.fillStyle = '#6fe3ff';
+      g.fillStyle = '#7af4a3';
       g.fillText('motor A', w - 210, h - 4);
       g.fillStyle = '#ffb347';
       g.fillText('line A', w - 145, h - 4);
@@ -141,10 +143,14 @@
             acc = 0;
             ch.draw(sim);
             view.show(sim);
+            const ks = JSON.stringify(sim.k);
+            if (lastK && ks !== lastK && window.SparkFX) SparkFX.sound('clunk');
+            lastK = ks;
             listeners.forEach(f => f(sim));
             scoped.forEach(f => f(sim));
           }
         };
+        let lastK = '';
         raf = requestAnimationFrame(loop);
         const onTick = f => listeners.push(f);
         let scoped = []; // listeners that belong to the open tab or scenario
@@ -492,7 +498,7 @@
               log
             );
             // diagnosis
-            const form = el('form', { class: 'quiz st-diag' });
+            const form = el('form', { class: 'quiz qz st-diag' });
             const fs = el('fieldset', {}, el('legend', { text: 'What is wrong?' }));
             const opts = f.options.map((t, i) => ({ t, i })).sort(() => Math.random() - 0.5);
             opts.forEach(({ t, i }) =>
@@ -521,11 +527,13 @@
                     if (!c) return (fb.textContent = 'Choose an answer first.');
                     if (+c.value !== f.correct) {
                       wrong++;
+                      if (window.SparkFX) SparkFX.answer(false, form);
                       fb.textContent =
                         'Not that. Measure more: work along the circuit from where the power comes in, and look for the point where it stops.';
                       return;
                     }
                     stage = 'repair';
+                    if (window.SparkFX) SparkFX.answer(true, c.closest('.opt') || form, 15);
                     fb.innerHTML = '';
                     fb.append(el('b', { text: 'Correct. ' }), f.explain);
                     const fixBtn = button(
@@ -566,12 +574,24 @@
               fb,
               act
             );
+            const best = load().best || {};
+            const t0 = performance.now();
+            const clock = el('span', { class: 'st-clock mono', 'aria-hidden': 'true', text: '0:00' });
+            onScoped(() => {
+              if (stage !== 'done') clock.textContent = mmss((performance.now() - t0) / 1000);
+            });
             work.append(
               el(
                 'div',
                 { class: 'st-info' },
-                el('h4', { text: 'Call-out: ' + f.title }),
-                el('p', { text: f.report })
+                el('div', { class: 'st-callhead' }, el('h4', { text: 'Call-out: ' + f.title }), clock),
+                el('p', { text: f.report }),
+                el('p', {
+                  class: 'small st-best',
+                  text: best[f.id]
+                    ? 'Your best: ' + mmss(best[f.id]) + '. Beat it!'
+                    : 'Beat the clock: solve it as fast as you safely can.'
+                })
               ),
               meter,
               form
@@ -582,7 +602,18 @@
                 stage = 'done';
                 const all = load().solved || {};
                 all[f.id] = { readings: readings.length, wrong };
-                store({ solved: all });
+                const secs = (performance.now() - t0) / 1000;
+                const bestAll = load().best || {};
+                const record = !bestAll[f.id] || secs < bestAll[f.id];
+                if (record) bestAll[f.id] = Math.round(secs);
+                store({ solved: all, best: bestAll });
+                clock.classList.add('done');
+                if (window.SparkFX)
+                  SparkFX.win(
+                    Math.max(40, 100 + Math.round(Math.max(0, 300 - secs) / 4) - wrong * 15),
+                    'Call-out solved in ' + mmss(secs) + (record ? ': NEW PERSONAL BEST!' : ''),
+                    fb
+                  );
                 fb.append(
                   el(
                     'p',

@@ -17,23 +17,23 @@
     const sensorSub = { pnp: 'output sources +24 V', npn: 'output sinks to 0 V', dry: 'just a switch' }[
       sensor
     ];
-    const lamp = r.reads ? '#4df0c6' : '#566b88';
+    const lamp = r.reads ? '#51ec85' : '#776f67';
     return `<svg class="wiring-svg" viewBox="0 0 640 300" role="img" aria-label="Wiring diagram: ${sensorName} connected to a ${module} input module. ${r.compatible ? (flow ? 'Current flows, the PLC reads 1.' : 'Compatible, sensor off, no current, the PLC reads 0.') : 'Incompatible: no current path, the PLC always reads 0.'}">
-      <path d="M30 30H610M30 270H610" stroke="#cfe0f2" stroke-width="5" stroke-linecap="round"/>
+      <path d="M30 30H610M30 270H610" stroke="#eae3d7" stroke-width="5" stroke-linecap="round"/>
       <text x="36" y="22" class="lv-tag">+24 V</text><text x="36" y="292" class="lv-tag">0 V</text>
       <path class="lv-wire ${flow ? 'on' : ''}" d="${path}" ${r.compatible ? '' : 'style="stroke:#7a3a46"'}/>
-      <rect x="130" y="${sy - 26}" width="120" height="52" rx="8" fill="#12233a" stroke="${r.compatible ? '#6f8db4' : '#ff7a8a'}" stroke-width="2.5"/>
+      <rect x="130" y="${sy - 26}" width="120" height="52" rx="8" fill="#2b2621" stroke="${r.compatible ? '#9f9384' : '#ff7a8a'}" stroke-width="2.5"/>
       <text x="190" y="${sy - 5}" text-anchor="middle" class="lv-boxt">${sensorName}</text>
       <text x="190" y="${sy + 14}" text-anchor="middle" class="lv-val">${sensorSub}</text>
       <text x="190" y="${sy + (sink ? -34 : 46)}" text-anchor="middle" class="lv-val">${active ? 'ACTIVATED' : 'not activated'}</text>
-      <rect x="380" y="80" width="190" height="140" rx="10" fill="#0f1c2e" stroke="#6f8db4" stroke-width="2.5"/>
+      <rect x="380" y="80" width="190" height="140" rx="10" fill="#221e1b" stroke="#9f9384" stroke-width="2.5"/>
       <text x="475" y="72" text-anchor="middle" class="lv-tag">PLC ${module} input</text>
       <circle cx="380" cy="110" r="6" fill="#ffd166"/><circle cx="380" cy="190" r="6" fill="#ffd166"/>
       <text x="394" y="${sink ? 114 : 114}" class="lv-in">${sink ? 'IN' : 'COM'}</text><text x="394" y="194" class="lv-in">${sink ? 'COM' : 'IN'}</text>
-      <circle cx="470" cy="150" r="14" fill="none" stroke="#9db4d0" stroke-width="3"/><path d="M462 142L478 158M478 142L462 158" stroke="${flow ? '#4df0c6' : '#9db4d0'}" stroke-width="0"/>
-      <path d="M470 138V162M462 150H478" stroke="${flow ? '#4df0c6' : '#9db4d0'}" stroke-width="3"/>
+      <circle cx="470" cy="150" r="14" fill="none" stroke="#bfb8ae" stroke-width="3"/><path d="M462 142L478 158M478 142L462 158" stroke="${flow ? '#51ec85' : '#bfb8ae'}" stroke-width="0"/>
+      <path d="M470 138V162M462 150H478" stroke="${flow ? '#51ec85' : '#bfb8ae'}" stroke-width="3"/>
       <text x="494" y="154" class="lv-val">opto</text>
-      <circle cx="530" cy="150" r="11" fill="${lamp}" stroke="#cfe0f2" stroke-width="2"/>
+      <circle cx="530" cy="150" r="11" fill="${lamp}" stroke="#eae3d7" stroke-width="2"/>
       <text x="475" y="246" text-anchor="middle" class="lv-tag">PLC reads: ${r.reads}</text>
       ${r.compatible ? '' : '<text x="190" y="' + (sink ? 70 : 240) + '" text-anchor="middle" fill="#ff9aa6" font-size="30" font-weight="700">✗ no current path</text>'}
     </svg>`;
@@ -475,25 +475,25 @@
       const svgHost = el('div', { class: 'lv-host wiring' });
       const msg = el('div', { class: 'phasecard', 'aria-live': 'polite' });
       const draw = () => {
-        const col = v => (v ? '#4df0c6' : '#566b88');
-        const bad = st.danger ? '#ff7a8a' : st.outputsOn ? '#4df0c6' : '#8aa0bd';
+        const col = v => (v ? '#51ec85' : '#776f67');
+        const bad = st.danger ? '#ff7a8a' : st.outputsOn ? '#51ec85' : '#aea599';
         svgHost.innerHTML = `<svg class="wiring-svg" viewBox="0 0 640 320" role="img" aria-label="E-stop with ${inp.dual ? 'two channels' : 'one channel'} feeding a safety relay that powers the machine. E-stop is ${inp.estop ? 'pressed' : 'released'}. Machine is ${st.outputsOn ? 'running' : 'stopped'}.">
-          <rect x="30" y="90" width="150" height="150" rx="10" fill="#12233a" stroke="#6f8db4" stroke-width="2.5"/>
+          <rect x="30" y="90" width="150" height="150" rx="10" fill="#2b2621" stroke="#9f9384" stroke-width="2.5"/>
           <text x="105" y="80" text-anchor="middle" class="lv-tag">E-stop button</text>
           <circle cx="105" cy="165" r="34" fill="${inp.estop ? '#7a1020' : '#ff5c6c'}" stroke="#fff" stroke-width="3"/>
           <text x="105" y="171" text-anchor="middle" class="lv-in">${inp.estop ? 'PRESSED' : 'STOP'}</text>
           <path class="lv-wire ${st.ch1 ? 'on' : ''}" d="M180 130H330"/><text x="190" y="122" class="lv-val">channel 1 ${st.ch1 ? 'closed' : 'open'}${inp.stuck === 'ch1' ? ' (STUCK)' : ''}</text>
           ${inp.dual ? `<path class="lv-wire ${st.ch2 ? 'on' : ''}" d="M180 200H330"/><text x="190" y="226" class="lv-val">channel 2 ${st.ch2 ? 'closed' : 'open'}</text>` : '<text x="190" y="226" class="lv-val" fill="#ff9aa6">(no second channel)</text>'}
-          <rect x="330" y="90" width="130" height="150" rx="10" fill="#0f1c2e" stroke="${st.latched ? '#ff7a8a' : '#6f8db4'}" stroke-width="2.5"/>
+          <rect x="330" y="90" width="130" height="150" rx="10" fill="#221e1b" stroke="${st.latched ? '#ff7a8a' : '#9f9384'}" stroke-width="2.5"/>
           <text x="395" y="80" text-anchor="middle" class="lv-tag">Safety relay</text>
           <text x="395" y="140" text-anchor="middle" class="lv-box1">${st.latched ? 'LOCKED OUT' : st.ok ? 'channels agree' : 'tripped'}</text>
           <text x="395" y="180" text-anchor="middle" class="lv-box2">monitors both</text>
           <path class="lv-wire ${st.outputsOn ? 'on' : ''}" d="M460 165H520"/>
-          <rect x="520" y="110" width="100" height="110" rx="10" fill="#12233a" stroke="${bad}" stroke-width="3"/>
+          <rect x="520" y="110" width="100" height="110" rx="10" fill="#2b2621" stroke="${bad}" stroke-width="3"/>
           <text x="570" y="100" text-anchor="middle" class="lv-tag">Machine</text>
           <g class="${st.outputsOn ? 'spin' : ''}" style="transform-origin:570px 165px"><circle cx="570" cy="165" r="26" fill="none" stroke="${bad}" stroke-width="4"/><path d="M570 139V191M544 165H596" stroke="${bad}" stroke-width="4"/></g>
           <text x="570" y="216" text-anchor="middle" class="lv-val">${st.outputsOn ? 'RUNNING' : 'stopped'}</text>
-          <text x="${col ? 30 : 30}" y="290" class="lv-val" fill="#9db4d0">A normally closed button breaks the circuit when pressed, so a broken wire also stops the machine.</text>
+          <text x="${col ? 30 : 30}" y="290" class="lv-val" fill="#bfb8ae">A normally closed button breaks the circuit when pressed, so a broken wire also stops the machine.</text>
         </svg>`;
         msg.innerHTML = '';
         msg.append(

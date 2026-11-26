@@ -199,15 +199,15 @@ const METER_LAB = {
       if (on && fn === 'A' && pos === 'series') done.a = true;
       if (!on && fn === 'O' && pos === 'R1') done.r = true;
       if (r.verdict === 'wrong' || r.verdict === 'invalid') done.mistake = true;
-      const col = { good: '#82e8d0', ok: '#bdcce0', wrong: '#ffda75', invalid: '#ff9f6a' }[r.verdict];
-      let g = `<path d="M150 70H750V250H150Z" fill="none" stroke="${on ? '#82e8d0' : '#506682'}" stroke-width="6"/>`;
-      if (pos === 'series') g += `<rect x="405" y="238" width="90" height="24" fill="#091a2d"/>`;
-      g += `<rect x="110" y="130" width="80" height="60" rx="8" fill="#10294f" stroke="#8da2be" stroke-width="3"/><text x="150" y="165" text-anchor="middle" fill="#f2f7ff" font-size="15">6 V</text><text x="150" y="212" text-anchor="middle" fill="#bdcce0" font-size="12">source</text>`;
-      g += `<rect x="270" y="52" width="120" height="36" rx="6" fill="#10294f" stroke="#8da2be" stroke-width="3"/><text x="330" y="76" text-anchor="middle" fill="#f2f7ff" font-size="15">R1 100 Ω</text>`;
-      g += `<rect x="720" y="115" width="60" height="90" rx="6" fill="#10294f" stroke="#8da2be" stroke-width="3"/><text x="750" y="153" text-anchor="middle" fill="#f2f7ff" font-size="14">R2</text><text x="750" y="173" text-anchor="middle" fill="#f2f7ff" font-size="14">200 Ω</text>`;
+      const col = { good: '#82e8a4', ok: '#ddd2c0', wrong: '#ffda75', invalid: '#ff9f6a' }[r.verdict];
+      let g = `<path d="M150 70H750V250H150Z" fill="none" stroke="${on ? '#82e8a4' : '#706962'}" stroke-width="6"/>`;
+      if (pos === 'series') g += `<rect x="405" y="238" width="90" height="24" fill="#1e1b18"/>`;
+      g += `<rect x="110" y="130" width="80" height="60" rx="8" fill="#352f2a" stroke="#b0a79b" stroke-width="3"/><text x="150" y="165" text-anchor="middle" fill="#faf9f7" font-size="15">6 V</text><text x="150" y="212" text-anchor="middle" fill="#ddd2c0" font-size="12">source</text>`;
+      g += `<rect x="270" y="52" width="120" height="36" rx="6" fill="#352f2a" stroke="#b0a79b" stroke-width="3"/><text x="330" y="76" text-anchor="middle" fill="#faf9f7" font-size="15">R1 100 Ω</text>`;
+      g += `<rect x="720" y="115" width="60" height="90" rx="6" fill="#352f2a" stroke="#b0a79b" stroke-width="3"/><text x="750" y="153" text-anchor="middle" fill="#faf9f7" font-size="14">R2</text><text x="750" y="173" text-anchor="middle" fill="#faf9f7" font-size="14">200 Ω</text>`;
       const [a, b] = pt[pos];
       g += `<path d="M380 130L${a[0]} ${a[1]}" stroke="#ff7b7b" stroke-width="4" fill="none"/><path d="M520 130L${b[0]} ${b[1]}" stroke="#9aa7b8" stroke-width="4" fill="none"/><circle cx="${a[0]}" cy="${a[1]}" r="6" fill="#ff7b7b"/><circle cx="${b[0]}" cy="${b[1]}" r="6" fill="#9aa7b8"/>`;
-      g += `<rect x="330" y="120" width="240" height="110" rx="12" fill="#1a2a40" stroke="${col}" stroke-width="4"/><rect x="350" y="138" width="200" height="46" rx="6" fill="#07192e"/><text x="450" y="170" text-anchor="middle" fill="${col}" font-size="24" font-weight="700">${r.text}</text><text x="450" y="210" text-anchor="middle" fill="#bdcce0" font-size="13">${{ V: 'VOLTS', A: 'AMPS', O: 'OHMS' }[fn]} setting</text>`;
+      g += `<rect x="330" y="120" width="240" height="110" rx="12" fill="#322d28" stroke="${col}" stroke-width="4"/><rect x="350" y="138" width="200" height="46" rx="6" fill="#1e1a17"/><text x="450" y="170" text-anchor="middle" fill="${col}" font-size="24" font-weight="700">${r.text}</text><text x="450" y="210" text-anchor="middle" fill="#ddd2c0" font-size="13">${{ V: 'VOLTS', A: 'AMPS', O: 'OHMS' }[fn]} setting</text>`;
       $('mtSvg').innerHTML = g;
       out(`Reading: ${r.text}. ${r.note}`);
       $('mtChal').innerHTML = [

@@ -485,7 +485,7 @@ const PLCLabs = (() => {
           const d = (known && preset.inputs ? preset.inputs : []).find(x => x.tag === t);
           tracks.push(
             d && d.kind === 'num'
-              ? { tag: t, label: t, kind: 'num', max: d.max, color: '#5ac8fa' }
+              ? { tag: t, label: t, kind: 'num', max: d.max, color: '#62f292' }
               : { tag: t, label: t }
           );
         });
@@ -503,9 +503,9 @@ const PLCLabs = (() => {
             label: t + ' acc',
             kind: 'num',
             max: pre || 1000,
-            color: '#c4a6ff'
+            color: '#e0d6c5'
           });
-          tracks.push({ tag: t + '.DN', label: t + '.DN', color: '#8fb8ff' });
+          tracks.push({ tag: t + '.DN', label: t + '.DN', color: '#d8cbb6' });
           void timer;
         });
         io.outputs.slice(0, 3).forEach(t => tracks.push({ tag: t, label: t, color: '#ffd166' }));

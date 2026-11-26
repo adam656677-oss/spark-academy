@@ -159,9 +159,9 @@ const Gfx3D = (() => {
       c.height = 256;
       const g = c.getContext('2d');
       const gr = g.createLinearGradient(0, 0, 0, 256);
-      gr.addColorStop(0, o.bgTop || '#21365a');
-      gr.addColorStop(0.55, o.bgMid || '#0f1a2c');
-      gr.addColorStop(1, o.bgBottom || '#060a12');
+      gr.addColorStop(0, o.bgTop || '#423e39');
+      gr.addColorStop(0.55, o.bgMid || '#211d1a');
+      gr.addColorStop(1, o.bgBottom || '#0d0c0b');
       g.fillStyle = gr;
       g.fillRect(0, 0, 32, 256);
       const t = new THREE.CanvasTexture(c);
@@ -209,7 +209,7 @@ const Gfx3D = (() => {
     }
 
     /* ---------- lights ---------- */
-    scene.add(new THREE.HemisphereLight(0xaec7ff, 0x1a2233, 0.3));
+    scene.add(new THREE.HemisphereLight(0xe3daca, 0x2b2622, 0.3));
     const key = new THREE.DirectionalLight(0xfff4e6, 2.3);
     key.position.set(5, 9, 6);
     key.castShadow = renderer.shadowMap.enabled;
@@ -225,7 +225,7 @@ const Gfx3D = (() => {
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.03;
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x6fb3ff, 1.1);
+    const rim = new THREE.DirectionalLight(0xffb76f, 1.1);
     rim.position.set(-6, 4, -7);
     scene.add(rim);
     S.key = key;
@@ -236,8 +236,8 @@ const Gfx3D = (() => {
       c.width = c.height = 512;
       const g = c.getContext('2d');
       const grad = g.createRadialGradient(256, 256, 20, 256, 256, 256);
-      grad.addColorStop(0, '#2a3446');
-      grad.addColorStop(0.65, '#151c28');
+      grad.addColorStop(0, '#3c3834');
+      grad.addColorStop(0.65, '#221e1b');
       grad.addColorStop(1, 'rgba(8,12,20,0)');
       g.fillStyle = grad;
       g.fillRect(0, 0, 512, 512);
@@ -757,6 +757,46 @@ const Gfx3D = (() => {
       };
       return m;
     };
+    /** A printed / engraved nameplate: lines of text on a brushed-metal (or cream) label. */
+    K.nameplate = (lines, w = 2, h = 0.6, o2 = {}) => {
+      const m = K.screen(w, h, 512);
+      m.userData.draw((g, cw, ch) => {
+        const gr = g.createLinearGradient(0, 0, 0, ch);
+        if (o2.cream) {
+          gr.addColorStop(0, '#f6f1e6');
+          gr.addColorStop(1, '#e4dccb');
+        } else {
+          gr.addColorStop(0, '#d9d6cf');
+          gr.addColorStop(0.5, '#b9b5ad');
+          gr.addColorStop(1, '#cfcbc3');
+        }
+        g.fillStyle = gr;
+        g.fillRect(0, 0, cw, ch);
+        if (!o2.cream)
+          for (let x = 0; x < cw; x += 2) {
+            g.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.08).toFixed(3) + ')';
+            g.fillRect(x, 0, 1, ch);
+          }
+        g.strokeStyle = 'rgba(0,0,0,.45)';
+        g.lineWidth = Math.max(2, ch * 0.03);
+        g.strokeRect(g.lineWidth, g.lineWidth, cw - g.lineWidth * 2, ch - g.lineWidth * 2);
+        const n = lines.length;
+        lines.forEach((t, i) => {
+          const big = i === 0;
+          const fs = Math.min(
+            (ch / (n + 0.6)) * (big ? 1.05 : 0.8),
+            (cw * 0.92) / (t.length * (big ? 0.6 : 0.55))
+          );
+          g.font = (big ? 'bold ' : '') + Math.round(fs) + 'px "Barlow Condensed", Arial, sans-serif';
+          g.fillStyle = o2.ink || '#17130e';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText(t, cw / 2, (ch * (i + 0.8)) / (n + 0.6));
+        });
+      });
+      m.material.toneMapped = true;
+      return m;
+    };
     const glowTex = (() => {
       const c = document.createElement('canvas');
       c.width = c.height = 128;
@@ -847,7 +887,7 @@ const Gfx3D = (() => {
     /** Particles that stream along a curve to show current / data / fluid. flow.level 0..1, flow.dir +1/-1. */
     K.flow = (curve, p = {}) => {
       const n = p.count || Math.max(10, Math.round(curve.getLength() * 3.2));
-      const color = new THREE.Color(p.color || 0x7fe8de);
+      const color = new THREE.Color(p.color || 0x7fe8a2);
       const geo = new THREE.SphereGeometry(p.size || 0.065, 10, 8);
       const mesh = new THREE.InstancedMesh(
         geo,

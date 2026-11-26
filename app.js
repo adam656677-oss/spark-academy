@@ -411,6 +411,7 @@ if (typeof document !== 'undefined') {
         } else b.classList.add('is-dim');
       });
     $('feedback').textContent = (ok ? 'Correct. ' : 'Not quite. ') + it.w;
+    if (window.SparkFX) SparkFX.answer(ok, $('answers').querySelectorAll('[data-answer]')[n], 10);
     const btn = document.createElement('button');
     btn.dataset.next = '1';
     btn.className = 'primary';
@@ -425,8 +426,15 @@ if (typeof document !== 'undefined') {
       prev = scores[audience][l.id],
       sc = quiz.score;
     if (prev == null || sc > prev) scores[audience][l.id] = sc;
-    if (ok && !passed[audience].includes(l.id)) passed[audience].push(l.id);
+    const firstPass = ok && !passed[audience].includes(l.id);
+    if (firstPass) passed[audience].push(l.id);
     save();
+    if (ok && window.SparkFX)
+      SparkFX.win(
+        firstPass ? 80 : 15,
+        firstPass ? 'Lesson passed: ' + l.title : 'Practice round passed',
+        $('question')
+      );
     cards();
     pips();
     quiz = null;
@@ -465,8 +473,11 @@ if (typeof document !== 'undefined') {
   // Games call this when a round ends. The best star count is kept per side.
   const award = (id, stars) => {
     if (audience === 'none' || !labOrder.includes(id)) return;
+    const gained = stars - (play[audience].stars[id] || 0);
     if (stars > (play[audience].stars[id] || 0)) play[audience].stars[id] = stars;
     save();
+    if (window.SparkFX && stars > 0)
+      SparkFX.win(gained > 0 ? gained * 30 : 5, stars + (stars === 1 ? ' star!' : ' stars!'));
     arcade();
     home();
   };
@@ -513,6 +524,7 @@ if (typeof document !== 'undefined') {
       play[audience].labs.push(name);
       save();
       home();
+      if (window.SparkFX) SparkFX.award(15, 'New lab unlocked', $('labResult'));
     }
     triedMarks();
     if (scroll) $('labStage').scrollIntoView({ block: 'start' });

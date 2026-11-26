@@ -152,7 +152,7 @@
           { tag: 'RUN', label: 'RUN', color: '#ffd166' },
           { tag: 'BELT', label: 'BELT', color: '#ffd166' },
           { tag: 'EYE', label: 'EYE beam' },
-          { tag: 'CNT', label: 'C1 count', kind: 'num', max: c.preset, color: '#c4a6ff' },
+          { tag: 'CNT', label: 'C1 count', kind: 'num', max: c.preset, color: '#e0d6c5' },
           { tag: 'SWAP', label: 'SWAP', color: '#ffd166' }
         ],
         { mem }
@@ -361,8 +361,8 @@
         panel,
         ctl,
         () => [
-          { tag: 'LEVEL', label: 'Level %', kind: 'num', max: 100, color: '#5ac8fa' },
-          { tag: 'SP', label: 'Setpoint / mid-band', kind: 'num', max: 100, color: '#8fb8ff' },
+          { tag: 'LEVEL', label: 'Level %', kind: 'num', max: 100, color: '#62f292' },
+          { tag: 'SP', label: 'Setpoint / mid-band', kind: 'num', max: 100, color: '#d8cbb6' },
           { tag: 'PUMP', label: 'Pump %', kind: 'num', max: 100, color: '#ffd166' },
           { tag: 'LT_FAULT', label: 'Fault', color: '#ff7a7a' }
         ],
@@ -496,7 +496,7 @@
               { tag: 'K1', label: 'K1 main', color: '#ffd166' },
               { tag: 'K2', label: 'K2 star', color: '#ffd166' },
               { tag: 'K3', label: 'K3 delta', color: '#ffd166' },
-              { tag: 'SPEED', label: 'Speed %', kind: 'num', max: 100, color: '#5ac8fa' },
+              { tag: 'SPEED', label: 'Speed %', kind: 'num', max: 100, color: '#62f292' },
               { tag: 'AMPS', label: 'Current × rated', kind: 'num', max: 6.5, color: '#ff8a8a' }
             ],
             { keep: 220, dt: 80, noTime: true }

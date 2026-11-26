@@ -71,7 +71,7 @@ XIC(RUN_P) XIO(LSH) XIO(LT_FAULT) OTE(PUMP)`;
     shell.position.y = 2.75;
     shell.renderOrder = 5;
     tank.add(shell);
-    const steel = k.mat(0x8f9db3, { m: 0.9, r: 0.3 });
+    const steel = k.mat(0xaca396, { m: 0.9, r: 0.3 });
     [0.15, 5.35].forEach(y => k.cyl(2.3, 2.3, 0.2, steel, [0, y, 0], tank, 48));
     [0, 1, 2, 3].forEach(i => {
       const a = (i * Math.PI) / 2 + 0.78;
@@ -98,7 +98,7 @@ XIC(RUN_P) XIO(LSH) XIO(LT_FAULT) OTE(PUMP)`;
       k.label(i * 25 + '%', { pos: [2.55, 0.25 + i * 1.2, 0], parent: tank, h: 0.3, fs: 18 });
 
     /* ----- reservoir, pump, pipes ----- */
-    const res = k.rbox(3.2, 1.4, 3.2, 0.2, k.mat(0x3c5a7a, { m: 0.4, r: 0.5 }), [-7.2, 0.7, 0.8]);
+    const res = k.rbox(3.2, 1.4, 3.2, 0.2, k.mat(0x615b55, { m: 0.4, r: 0.5 }), [-7.2, 0.7, 0.8]);
     void res;
     k.label('Reservoir', { pos: [-7.2, 2.0, 0.8], h: 0.36, fs: 20 });
     const pump = k.group([-4.4, 0.7, 0.8]);
@@ -108,9 +108,9 @@ XIC(RUN_P) XIO(LSH) XIO(LT_FAULT) OTE(PUMP)`;
       const pv = new T.Group();
       pv.rotation.z = (i * Math.PI * 2) / 5;
       imp.add(pv);
-      k.box(0.08, 0.5, 0.06, k.mat(0xe6e9ef, { m: 0.8, r: 0.3 }), [0, 0.3, 0], pv);
+      k.box(0.08, 0.5, 0.06, k.mat(0xefece6, { m: 0.8, r: 0.3 }), [0, 0.3, 0], pv);
     }
-    k.rbox(1.1, 0.9, 0.9, 0.1, k.mat(0x2b5f9e, { m: 0.55, r: 0.35 }), [-0.9, 0, 0], pump);
+    k.rbox(1.1, 0.9, 0.9, 0.1, k.mat(0x9e652b, { m: 0.55, r: 0.35 }), [-0.9, 0, 0], pump);
     k.label('Pump', { pos: [0, 1.4, 0], parent: pump, h: 0.36, fs: 20 });
     const pipeMat = k.mat(0x6e7f98, { m: 0.8, r: 0.3 });
     const inPath = k.route(
@@ -139,13 +139,13 @@ XIC(RUN_P) XIO(LSH) XIO(LT_FAULT) OTE(PUMP)`;
     k.tube(outPath, 0.17, pipeMat);
     const outFlow = k.flow(outPath, { color: 0x6fd0ff, size: 0.11, speed: 0.6, count: 30 });
     const valve = k.group([3.4, 0.8, 0]);
-    k.sphere(0.34, k.mat(0x3a475c, { m: 0.6, r: 0.4 }), [0, 0, 0], valve);
+    k.sphere(0.34, k.mat(0x504b46, { m: 0.6, r: 0.4 }), [0, 0, 0], valve);
     const handle = k.box(0.9, 0.1, 0.12, k.mat(0xff8a4c, { m: 0.2, r: 0.4 }), [0, 0.5, 0], valve);
     k.label('Outlet valve\n(demand)', { pos: [0, 1.4, 0], parent: valve, h: 0.5, fs: 18 });
 
     /* ----- instruments ----- */
     const lt = k.group([2.5, 2.7, 0]);
-    k.cyl(0.26, 0.26, 0.9, k.mat(0x2b5f9e, { m: 0.6, r: 0.3 }), [0.4, 0, 0], lt, 24).rotation.z = Math.PI / 2;
+    k.cyl(0.26, 0.26, 0.9, k.mat(0x9e652b, { m: 0.6, r: 0.3 }), [0.4, 0, 0], lt, 24).rotation.z = Math.PI / 2;
     const ltScr = k.screen(1.5, 0.8, 256);
     ltScr.position.set(1.4, 0.0, 0.3);
     lt.add(ltScr);
@@ -159,7 +159,7 @@ XIC(RUN_P) XIO(LSH) XIO(LT_FAULT) OTE(PUMP)`;
     };
     const lshLed = mkFloat(4.5, 'LSH (high)');
     const cab = k.group([6.2, 0, -2.4]);
-    k.rbox(2.8, 3.4, 1.1, 0.1, k.mat(0x39465c, { m: 0.5, r: 0.45 }), [0, 1.7, 0], cab);
+    k.rbox(2.8, 3.4, 1.1, 0.1, k.mat(0x504a45, { m: 0.5, r: 0.45 }), [0, 1.7, 0], cab);
     const cabScr = k.screen(2.4, 2.0, 512);
     cabScr.position.set(0, 1.9, 0.57);
     cab.add(cabScr);
@@ -173,7 +173,7 @@ XIC(RUN_P) XIO(LSH) XIO(LT_FAULT) OTE(PUMP)`;
       0.3
     );
     k.tube(sig, 0.04, k.mat(HEX.purple, { m: 0.2, r: 0.6 }));
-    const sigFlow = k.flow(sig, { color: 0xd9c2ff, size: 0.07, speed: 0.5 });
+    const sigFlow = k.flow(sig, { color: 0xeae3d7, size: 0.07, speed: 0.5 });
     sigFlow.level = 1;
 
     /* ----- model + control ----- */
@@ -215,11 +215,11 @@ XIC(RUN_P) XIO(LSH) XIO(LT_FAULT) OTE(PUMP)`;
     };
     const drawCab = () =>
       cabScr.userData.draw((g, w, h) => {
-        g.fillStyle = '#071423';
+        g.fillStyle = '#181512';
         g.fillRect(0, 0, w, h);
         const row = (i, a, b, c) => {
           g.font = `600 ${h * 0.075}px "Segoe UI", sans-serif`;
-          g.fillStyle = '#9db4d0';
+          g.fillStyle = '#bfb8ae';
           g.textAlign = 'left';
           g.fillText(a, 14, h * (0.12 + i * 0.125));
           g.font = `700 ${h * 0.085}px Consolas, monospace`;
@@ -236,24 +236,24 @@ XIC(RUN_P) XIO(LSH) XIO(LT_FAULT) OTE(PUMP)`;
           ctl.mode === 'pid' ? ctl.sp + ' %' : ctl.lo + '–' + ctl.hi + ' %',
           '#ffd166'
         );
-        row(4, 'Pump', Math.round(ctl.u * 100) + ' %', ctl.u > 0.05 ? '#4df0c6' : '#8aa0bd');
-        row(5, 'High float LSH', ctl.lsh ? 'TRIPPED' : 'clear', ctl.lsh ? '#ff7a7a' : '#8aa0bd');
+        row(4, 'Pump', Math.round(ctl.u * 100) + ' %', ctl.u > 0.05 ? '#51ec85' : '#aea599');
+        row(5, 'High float LSH', ctl.lsh ? 'TRIPPED' : 'clear', ctl.lsh ? '#ff7a7a' : '#aea599');
         row(
           6,
           'Transmitter',
           ctl.rt.physOut.LT_FAULT ? 'WIRE FAULT' : 'OK',
-          ctl.rt.physOut.LT_FAULT ? '#ff7a7a' : '#8aa0bd'
+          ctl.rt.physOut.LT_FAULT ? '#ff7a7a' : '#aea599'
         );
       });
     const drawLT = () =>
       ltScr.userData.draw((g, w, h) => {
-        g.fillStyle = '#0a1a2a';
+        g.fillStyle = '#1d1a17';
         g.fillRect(0, 0, w, h);
         g.fillStyle = ctl.fault === 'break' ? '#ff7a7a' : '#7dffcb';
         g.font = `700 ${h * 0.5}px Consolas, monospace`;
         g.textAlign = 'center';
         g.fillText(ctl.mA.toFixed(1), w / 2, h * 0.62);
-        g.fillStyle = '#9db4d0';
+        g.fillStyle = '#bfb8ae';
         g.font = `600 ${h * 0.22}px "Segoe UI", sans-serif`;
         g.fillText('mA', w / 2, h * 0.92);
       });
@@ -396,12 +396,12 @@ XIC(RUN) OTE(K1)`;
     ringShape.holes.push(hole);
     const ringGeo = new T.ExtrudeGeometry(ringShape, { depth: 2.2, bevelEnabled: false, curveSegments: 48 });
     ringGeo.translate(0, 0, -1.1);
-    const ring = new T.Mesh(ringGeo, k.mat(0x2c4a73, { m: 0.6, r: 0.4, a: 0.4, unique: true }));
+    const ring = new T.Mesh(ringGeo, k.mat(0x55504a, { m: 0.6, r: 0.4, a: 0.4, unique: true }));
     ring.material.depthWrite = false;
     ring.renderOrder = 3;
     M.add(ring);
-    k.cyl(0.08, 0.08, 4, k.mat(0xcfd6e2, { m: 0.9, r: 0.2 }), [0, 0, 0.4], M, 16).rotation.x = Math.PI / 2;
-    const phaseCol = [0xff5c6c, 0xffd166, 0x5aa8ff];
+    k.cyl(0.08, 0.08, 4, k.mat(0xe2dbcf, { m: 0.9, r: 0.2 }), [0, 0, 0.4], M, 16).rotation.x = Math.PI / 2;
+    const phaseCol = [0xff5c6c, 0xffd166, 0xffac5a];
     const blocks = [
       { a: 0, p: 0, s: 1 },
       { a: 60, p: 2, s: -1 },
@@ -447,12 +447,12 @@ XIC(RUN) OTE(K1)`;
     [-1.9, 0, 1.9].forEach((x, i) => void i || void x);
     // terminal box with links
     const tbx = k.group([4.2, 5.2, 0]);
-    k.rbox(3.0, 0.8, 1.2, 0.1, k.mat(0x39465c, { m: 0.5, r: 0.45 }), [0, 0, 0], tbx);
+    k.rbox(3.0, 0.8, 1.2, 0.1, k.mat(0x504a45, { m: 0.5, r: 0.45 }), [0, 0, 0], tbx);
     const term = {};
     ['U1', 'V1', 'W1', 'W2', 'U2', 'V2'].forEach((n, i) => {
       const x = -1.1 + (i % 3) * 1.1,
         z = i < 3 ? 0.3 : -0.3;
-      k.cyl(0.13, 0.13, 0.25, k.mat(0xd8dde8, { m: 0.9, r: 0.25 }), [x, 0.5, z], tbx, 16);
+      k.cyl(0.13, 0.13, 0.25, k.mat(0xe8e2d8, { m: 0.9, r: 0.25 }), [x, 0.5, z], tbx, 16);
       term[n] = [x, z];
     });
     k.label('U1  V1  W1\nW2  U2  V2', { pos: [0, 1.4, 0], parent: tbx, h: 0.5, fs: 18 });
@@ -490,8 +490,8 @@ XIC(RUN) OTE(K1)`;
     const KC = {};
     names.forEach(([id, role, x]) => {
       const g = k.group([x, 0, 0]);
-      k.rbox(1.7, 2.4, 1.2, 0.1, k.mat(0x39465c, { m: 0.5, r: 0.45 }), [0, 1.5, 0], g);
-      const arm = k.box(1.1, 0.4, 0.5, k.mat(0xaab4c4, { m: 0.8, r: 0.3 }), [0, 1.9, 0.62], g);
+      k.rbox(1.7, 2.4, 1.2, 0.1, k.mat(0x504a45, { m: 0.5, r: 0.45 }), [0, 1.5, 0], g);
+      const arm = k.box(1.1, 0.4, 0.5, k.mat(0xc0b8ae, { m: 0.8, r: 0.3 }), [0, 1.9, 0.62], g);
       const led = k.led(HEX.amber, [-0.55, 2.4, 0.62], g, 0.09);
       k.label(id + '\n' + role, { pos: [0, 3.35, 0], parent: g, h: 0.62, fs: 22 });
       KC[id] = { g, arm, led, t: 0, main: false, aux: false, coil: false };
@@ -527,7 +527,7 @@ XIC(RUN) OTE(K1)`;
     });
     // operator buttons
     const ped = k.group([-5.2, 0, 3.4]);
-    k.rbox(1.8, 1.0, 0.8, 0.1, k.mat(0x3a475c, { m: 0.5, r: 0.45 }), [0, 0.5, 0], ped);
+    k.rbox(1.8, 1.0, 0.8, 0.1, k.mat(0x504b46, { m: 0.5, r: 0.45 }), [0, 0.5, 0], ped);
     const bS = k.cyl(
       0.26,
       0.28,

@@ -183,77 +183,129 @@
 
   /* ---------- quiz ---------- */
   const renderQuiz = m => {
+    // One question at a time: answer, get instant feedback (and XP for a streak), then move on.
     const box = el('section', { class: 'quiz-sec', 'aria-labelledby': 'quizh' });
     box.append(
-      el('h2', { id: 'quizh', text: 'Check yourself' }),
+      el('h2', { id: 'quizh', text: 'Challenge: check yourself' }),
       el('p', {
         class: 'small',
-        text: 'Five questions. Score 4 or more to pass this module. You can retry as often as you like.'
+        text: 'Five questions, one at a time. Answer and you find out straight away. Get 4 or more to pass. Answers in a row build a combo.'
       })
     );
-    const form = el('form', { class: 'quiz' });
-    const items = m.quiz.map((qq, qi) => {
-      const order = shuffle(qq.c.map((t, i) => ({ t, ok: i === 0 })));
-      const name = m.id + '-q' + qi;
-      const fs = el('fieldset', {}, el('legend', { text: qi + 1 + '. ' + qq.q }));
-      order.forEach((o, oi) => {
-        const id = name + '-' + oi;
-        fs.append(
+    const form = el('form', { class: 'quiz qz' });
+    form.onsubmit = e => e.preventDefault();
+    const pips = el('ol', { class: 'qz-pips', 'aria-label': 'Question progress' });
+    const stage = el('div', { class: 'qz-stage' });
+    const nav = el('div', { class: 'row qz-nav' });
+    const result = el('div', { class: 'phasecard qz-result', 'aria-live': 'polite' });
+    form.append(pips, stage, nav, result);
+    let score = 0,
+      at = 0,
+      items = [];
+    const build = () => {
+      score = 0;
+      at = 0;
+      stage.innerHTML = '';
+      pips.innerHTML = '';
+      result.innerHTML = '';
+      result.hidden = true;
+      items = m.quiz.map((qq, qi) => {
+        const order = shuffle(qq.c.map((t, i) => ({ t, ok: i === 0 })));
+        const name = m.id + '-q' + qi;
+        const fs = el('fieldset', { class: 'qz-card' }, el('legend', { text: qi + 1 + '. ' + qq.q }));
+        const fb = el('p', { class: 'qfb', 'aria-live': 'polite' });
+        order.forEach((o, oi) => {
+          const id = name + '-' + oi;
+          const input = el('input', { type: 'radio', name, id, value: o.ok ? '1' : '0' });
+          input.onchange = () => grade(qi, input);
+          fs.append(el('div', { class: 'opt' }, input, el('label', { for: id, text: o.t })));
+        });
+        fs.append(fb);
+        fs.hidden = qi !== 0;
+        stage.append(fs);
+        pips.append(
           el(
-            'div',
-            { class: 'opt' },
-            el('input', { type: 'radio', name, id, value: o.ok ? '1' : '0' }),
-            el('label', { for: id, text: o.t })
+            'li',
+            { class: qi === 0 ? 'now' : '' },
+            el('span', { class: 'sr', text: 'Question ' + (qi + 1) })
           )
         );
+        return { fs, fb, qq, done: false };
       });
-      const fb = el('p', { class: 'qfb', 'aria-live': 'polite' });
-      fs.append(fb);
-      return { fs, fb, qq, name };
-    });
-    items.forEach(i => form.append(i.fs));
-    const result = el('div', { class: 'phasecard', 'aria-live': 'polite' });
-    const check = button(
-      'Check my answers',
-      () => {
-        let score = 0,
-          blank = 0;
-        items.forEach(i => {
-          const p = form.querySelector(`input[name="${i.name}"]:checked`);
-          if (!p) {
-            blank++;
-            i.fb.textContent = 'Not answered.';
-            i.fb.className = 'qfb bad';
-            return;
-          }
-          const ok = p.value === '1';
-          if (ok) score++;
-          i.fb.textContent = (ok ? 'Correct. ' : 'Not quite. ') + i.qq.w;
-          i.fb.className = 'qfb ' + (ok ? 'ok' : 'bad');
-        });
-        result.innerHTML = '';
-        const pass = score >= 4;
-        result.append(
-          el('b', { text: `You scored ${score} out of ${m.quiz.length}.` }),
-          el('p', {
-            text: blank
-              ? 'Some questions were left blank.'
-              : pass
-                ? 'Module passed. Well done!'
-                : 'Read the explanations above, then try again.'
-          })
-        );
-        if (pass) {
-          progress.passed[m.id] = Math.max(progress.passed[m.id] || 0, score);
-          save();
-          updateProgressUI();
-        }
-      },
-      { class: 'primary' }
-    );
-    form.append(el('div', { class: 'row' }, check), result);
-    form.onsubmit = e => e.preventDefault();
+      nav.innerHTML = '';
+    };
+    const grade = (qi, input) => {
+      const it = items[qi];
+      if (it.done) return;
+      it.done = true;
+      const ok = input.value === '1';
+      if (ok) score++;
+      it.fs.classList.add(ok ? 'right' : 'wrong');
+      input.closest('.opt').classList.add(ok ? 'picked-ok' : 'picked-bad');
+      it.fs.querySelectorAll('input').forEach(x => {
+        x.disabled = true;
+        if (x.value === '1') x.closest('.opt').classList.add('the-answer');
+      });
+      it.fb.textContent = (ok ? 'Correct! ' : 'Not quite. ') + it.qq.w;
+      it.fb.className = 'qfb ' + (ok ? 'ok' : 'bad');
+      pips.children[qi].className = ok ? 'ok' : 'bad';
+      if (window.SparkFX) SparkFX.answer(ok, input.closest('.opt'), 10);
+      nav.innerHTML = '';
+      const last = qi === items.length - 1;
+      const next = button(last ? 'See my score' : 'Next question', () => (last ? finish() : show(qi + 1)), {
+        class: 'primary big'
+      });
+      nav.append(next);
+      next.focus({ preventScroll: true });
+    };
+    const show = qi => {
+      at = qi;
+      items.forEach((it, i) => (it.fs.hidden = i !== qi));
+      [...pips.children].forEach((p, i) => i === qi && (p.className = 'now'));
+      nav.innerHTML = '';
+      const first = items[qi].fs.querySelector('input');
+      first && first.focus({ preventScroll: true });
+    };
+    const finish = () => {
+      items.forEach(it => (it.fs.hidden = true));
+      nav.innerHTML = '';
+      const pass = score >= 4;
+      result.hidden = false;
+      result.innerHTML = '';
+      result.append(
+        el(
+          'div',
+          { class: 'qz-score' },
+          el('b', { text: score + '/' + m.quiz.length }),
+          el('span', { text: pass ? 'PASSED' : 'TRY AGAIN' })
+        ),
+        el('b', { text: `You scored ${score} out of ${m.quiz.length}.` }),
+        el('p', {
+          text: pass
+            ? score === m.quiz.length
+              ? 'Perfect run. Module passed!'
+              : 'Module passed. Well done!'
+            : 'So close. Read the explanations, then have another go: the questions shuffle.'
+        }),
+        button('Try again', () => build(), { class: pass ? '' : 'primary' })
+      );
+      if (pass) {
+        const first = progress.passed[m.id] === undefined;
+        progress.passed[m.id] = Math.max(progress.passed[m.id] || 0, score);
+        save();
+        updateProgressUI();
+        if (window.SparkFX)
+          SparkFX.win(
+            first ? 100 + (score === 5 ? 50 : 0) : 20,
+            first ? 'Module passed: ' + m.title : 'Passed again',
+            result
+          );
+      }
+      result.querySelector('button').focus({ preventScroll: true });
+    };
+    build();
     box.append(form);
+    void at;
     return box;
   };
 
@@ -405,6 +457,7 @@
     if (!progress.labs[lab.id]) {
       progress.labs[lab.id] = Date.now();
       save();
+      if (window.SparkFX) SparkFX.award(15, 'New lab unlocked', panel);
     }
     keep(def.mount(panel, lab), my);
   };
@@ -467,6 +520,50 @@
       if (s.h) tocItems.push(['sec-' + i, s.h]);
       main.append(e);
     });
+    // Focus mode: one lesson part at a time, with a big Next button and XP for each part.
+    const parts = [...main.querySelectorAll('.lesson-sec')];
+    if (window.SparkFX && SparkFX.focus && parts.length > 1) {
+      let cur = 0;
+      const seen = new Set([0]);
+      const label = el('span', { class: 'fr-label' });
+      const pipsF = el(
+        'ol',
+        { class: 'qz-pips fr-pips', 'aria-hidden': 'true' },
+        parts.map(() => el('li'))
+      );
+      const prevB = button('◀ Back', () => go(cur - 1));
+      const nextB = button('Next part ▶', () => go(cur + 1), { class: 'primary big' });
+      const bar = el(
+        'div',
+        { class: 'fr-bar', role: 'group', 'aria-label': 'Lesson parts' },
+        label,
+        pipsF,
+        el('span', { class: 'spacer' }),
+        prevB,
+        nextB
+      );
+      parts[parts.length - 1].after(bar);
+      const go = i => {
+        if (i >= parts.length) {
+          const lab = document.getElementById('labsec-0');
+          lab && lab.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        cur = Math.max(0, i);
+        parts.forEach((p, k) => (p.hidden = k !== cur));
+        [...pipsF.children].forEach((p, k) => (p.className = k < cur ? 'ok' : k === cur ? 'now' : ''));
+        label.textContent = 'Part ' + (cur + 1) + ' of ' + parts.length;
+        prevB.disabled = cur === 0;
+        nextB.textContent = cur === parts.length - 1 ? 'On to the lab ▶' : 'Next part ▶';
+        if (!seen.has(cur)) {
+          seen.add(cur);
+          SparkFX.award(5, 'Read a lesson part', nextB);
+        }
+        parts[cur].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      go(0);
+      window.scrollTo(0, 0);
+    }
     // labs
     m.labs.forEach((l, i) => {
       const def = labDef(l.id);
@@ -687,6 +784,110 @@
       el('p', {}, el('a', { href: '#home', text: 'Go to PLC Academy home' }))
     );
 
+  /* ---------- parts library: spin the real components in 3D ---------- */
+  const viewParts = my => {
+    main.append(
+      el(
+        'header',
+        { class: 'mod-head' },
+        el('div', { class: 'eyebrow', text: 'Parts library' }),
+        el('h1', { id: 'h1', tabindex: '-1', text: 'The real parts in the well panels' }),
+        el('p', {
+          class: 'lead',
+          text: 'Every major component from the two well panels: what it does, the datasheet facts, and the manufacturer’s own page. Pick a part to spin our 3D model of it. Photos, logos and CAD files belong to the manufacturers, so we link to them instead of copying them.'
+        })
+      )
+    );
+    const wrap = el('div', { class: 'parts-wrap' });
+    const list = el('div', { class: 'parts-list', role: 'list' });
+    const viewer = el('div', { class: 'parts-view' });
+    const host = el('div', { class: 'stage parts-stage' });
+    const card = el('div', { class: 'parts-card', 'aria-live': 'polite' });
+    viewer.append(host, card);
+    wrap.append(list, viewer);
+    main.append(wrap);
+    let cur = null,
+      lib = null,
+      S = null;
+    const show = p => {
+      [...list.children].forEach(c => c.setAttribute('aria-current', String(c.dataset.id === p.id)));
+      card.innerHTML = '';
+      card.append(
+        el('div', { class: 'eyebrow', text: p.maker }),
+        el('h2', { text: p.name }),
+        el('p', { class: 'mono parts-model', text: p.model }),
+        el('p', { text: p.what }),
+        el('p', { class: 'small' }, el('b', { text: 'In the panel: ' }), p.where),
+        el(
+          'table',
+          { class: 'plc-table parts-facts' },
+          el(
+            'tbody',
+            {},
+            p.facts.map(([k, v]) => el('tr', {}, el('th', { scope: 'row', text: k }), el('td', { text: v })))
+          )
+        ),
+        p.links.length
+          ? el(
+              'ul',
+              { class: 'plain reslist' },
+              p.links.map(([t, u]) => link(t, u, ''))
+            )
+          : el('p', {
+              class: 'small',
+              text: 'Find the catalogue number on the device label and look it up on the manufacturer’s site.'
+            })
+      );
+      if (S && lib) {
+        if (cur) S.scene.remove(cur);
+        cur = S.k.model(lib, p.asset, [0, 0, 0]);
+        const b = new S.THREE.Box3().setFromObject(cur);
+        const c = b.getCenter(new S.THREE.Vector3());
+        cur.position.sub(c);
+        const size = b.getSize(new S.THREE.Vector3()).length();
+        S.flyTo({ az: 0.6, el: 0.25, r: size * 1.35, target: [0, 0, 0] }, 700);
+        S.requestRender();
+      }
+    };
+    PARTS_LIBRARY.forEach((p, i) => {
+      const b = el(
+        'button',
+        { type: 'button', class: 'parts-item', role: 'listitem', 'data-id': p.id, 'aria-current': 'false' },
+        el('span', { class: 'parts-n', text: String(i + 1).padStart(2, '0') }),
+        el('span', { class: 'parts-t' }, el('b', { text: p.name }), el('span', { text: p.model }))
+      );
+      b.onclick = () => show(p);
+      list.append(b);
+    });
+    keep(
+      Gfx3D.stage(host, {
+        label: '3D model of the selected part. Drag to turn it.',
+        cam: { az: 0.6, el: 0.25, r: 12, target: [0, 0, 0] },
+        autoRotate: true,
+        exposure: 0.75,
+        envIntensity: 0.35,
+        bgTop: '#2a2621',
+        bgMid: '#1b1916',
+        bgBottom: '#0f0e0c'
+      }).then(async st => {
+        if (!st) {
+          host.append(
+            el('p', { class: 'small', text: 'The 3D view needs WebGL. The facts and links still work.' })
+          );
+          return () => {};
+        }
+        S = st;
+        try {
+          lib = await Gfx3D.models();
+        } catch (e) {}
+        show(PARTS_LIBRARY[0]);
+        return () => st.dispose();
+      }),
+      my
+    );
+    if (!S) show(PARTS_LIBRARY[0]);
+  };
+
   /* ---------- shell: course sidebar, lesson mode switch, search palette ---------- */
   const sidenav = document.getElementById('sidenav');
   const navBtn = document.getElementById('navBtn');
@@ -715,6 +916,7 @@
       [
         ['#home', '⌂', 'Home and dashboard'],
         ['#labs', '◆', 'All labs'],
+        ['#parts', '⚙', 'Parts library'],
         ['#resources', '↗', 'Tutorials'],
         ['#words', 'Aa', 'Word bank']
       ].map(([h, i, t]) =>
@@ -859,9 +1061,18 @@
           hay: norm(d.title + ' ' + LAB_INFO[id][1])
         });
     });
+    (typeof PARTS_LIBRARY !== 'undefined' ? PARTS_LIBRARY : []).forEach(p =>
+      out.push({
+        kind: 'Part',
+        t: p.name,
+        d: p.maker + ' · ' + p.model,
+        h: '#parts',
+        hay: norm(p.name + ' ' + p.maker + ' ' + p.model + ' ' + p.what)
+      })
+    );
     return out;
   };
-  const rank = { Lab: 0, Module: 1, Section: 2, Word: 3 };
+  const rank = { Lab: 0, Module: 1, Part: 2, Section: 2, Word: 3 };
   const search = q => {
     const words = norm(q).split(/\s+/).filter(Boolean);
     if (!words.length)
@@ -1195,6 +1406,9 @@
     } else if (a === 'resources') {
       viewResources();
       document.title = 'Tutorials · PLC Academy · Spark Academy';
+    } else if (a === 'parts') {
+      viewParts(my);
+      document.title = 'Parts library · PLC Academy · Spark Academy';
     } else if (a === 'words') {
       viewWords();
       document.title = 'Word bank · PLC Academy · Spark Academy';
@@ -1221,6 +1435,7 @@
   };
   let lastFocusReady = false;
   window.addEventListener('hashchange', () => route());
+  if (window.SparkFX) SparkFX.onFocus(() => route(true));
   window.addEventListener('pagehide', cleanup);
   route();
 })();

@@ -252,7 +252,7 @@
     motor.position.y += pb2.min.y - mb.max.y;
     k.label('Submersible pump\n(stages + intake)', { pos: [WX + 3, pumpTop - 1.5, 0.4], h: 0.32 });
     k.label('3-phase motor 460 V', { pos: [WX + 3, pb2.min.y - 2, 0.4], h: 0.32 });
-    const spinGlow = k.glow(0x7fe8ff, 3.2, [WX, pb2.min.y - 1.8, 0.5]);
+    const spinGlow = k.glow(0x89f5ad, 3.2, [WX, pb2.min.y - 1.8, 0.5]);
     spinGlow.visible = false;
     // drop cable down the side of the pipe
     const cableCurve = k.route(
@@ -396,12 +396,12 @@
     k.cyl(0.32, 0.4, 15, k.mat(0x6b5235, { r: 0.85 }), [0, 7.5, 0], pole, 16);
     k.box(5, 0.35, 0.35, k.mat(0x6b5235, { r: 0.85 }), [0, 14, 0], pole);
     const ins = [-2, 0, 2].map(
-      x => (k.cyl(0.14, 0.18, 0.5, k.mat(0x9fb4c8, { r: 0.2, m: 0.1 }), [x, 14.45, 0], pole, 12), x)
+      x => (k.cyl(0.14, 0.18, 0.5, k.mat(0xbdb5aa, { r: 0.2, m: 0.1 }), [x, 14.45, 0], pole, 12), x)
     );
     const xf = k.cyl(0.8, 0.8, 1.8, k.mat(0x8a9198, { m: 0.6, r: 0.4 }), [0.9, 11.6, 0.4], pole, 24);
     void xf;
     k.label('Utility 480 V\n3-phase service', { pos: [0, 16.2, 0], parent: pole, h: 0.36 });
-    const phaseCol = [0xff5c6c, 0xffd166, 0x5aa8ff];
+    const phaseCol = [0xff5c6c, 0xffd166, 0xffac5a];
     const lineFlows = ins.map((x, i) => {
       const a = new T.Vector3(19 + x, 14.7, -4),
         b = new T.Vector3(13.9, 6.6, -5.3 + i * 0.25);

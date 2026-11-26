@@ -16,7 +16,7 @@
     for (let v = 0; v <= 100; v += 10) {
       const [x0, y0] = pt(v, 74),
         [x1, y1] = pt(v, v % 20 ? 80 : 84);
-      ticks += `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="#9db4d0" stroke-width="2"/>`;
+      ticks += `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="#bfb8ae" stroke-width="2"/>`;
       if (v % 20 === 0) {
         const [tx, ty] = pt(v, 62);
         ticks += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" class="g-t">${v}</text>`;
@@ -24,11 +24,11 @@
     }
     const [nx, ny] = pt(psi, 70);
     return `<svg viewBox="0 0 200 170" class="hmi-gauge" role="img" aria-label="Tank pressure ${psi.toFixed(0)} psi; pump starts at ${cutIn} and stops at ${cutOut}">
-      <path d="${arc(0, 100, 88)}" stroke="#22324a" stroke-width="10" fill="none"/>
+      <path d="${arc(0, 100, 88)}" stroke="#3a3632" stroke-width="10" fill="none"/>
       <path d="${arc(cutIn, cutOut, 88)}" stroke="#35e07a" stroke-width="10" fill="none"/>
       ${ticks}
       <path d="M100 100L${nx} ${ny}" stroke="#ff5c6c" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="100" cy="100" r="7" fill="#eaf6ff"/>
+      <circle cx="100" cy="100" r="7" fill="#f8f5f1"/>
       <text x="100" y="140" text-anchor="middle" class="g-v">${psi.toFixed(0)}</text>
       <text x="100" y="158" text-anchor="middle" class="g-t">psi · cut-in ${cutIn} / out ${cutOut}</text>
     </svg>`;

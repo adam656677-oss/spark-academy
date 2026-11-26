@@ -124,10 +124,12 @@ const glArgs = [
         await page.waitForTimeout(250);
         await clean(page, side + ' module ' + m.id);
         // answer the quiz correctly and check the score is saved
-        const radios = page.locator('.quiz-sec .quiz input[value="1"]');
-        assert.equal(await radios.count(), 5, m.id);
-        for (let i = 0; i < 5; i++) await radios.nth(i).check();
-        await page.getByRole('button', { name: 'Check my answers' }).click();
+        // the challenge shows one question at a time: answer it, then go on
+        assert.equal(await page.locator('.quiz-sec .quiz input[value="1"]').count(), 5, m.id);
+        for (let i = 0; i < 5; i++) {
+          await page.locator('.quiz-sec fieldset:not([hidden]) input[value="1"]').check();
+          await page.getByRole('button', { name: i < 4 ? 'Next question' : 'See my score' }).click();
+        }
         assert(/5 out of 5/.test(await page.locator('.quiz-sec .quiz .phasecard').innerText()), m.id);
       }
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('spark-plc-v1')));
@@ -213,6 +215,24 @@ const glArgs = [
         assert.equal(await page.evaluate(() => localStorage.getItem('spark-plc-mode')), 'easy');
         await page.getByRole('button', { name: 'Advanced', exact: true }).click();
         pass('adults: the Easy/Advanced switch changes the lesson and is remembered');
+
+        // engagement layer: XP was earned along the way, focus mode steps through a lesson, parts library spins
+        const fx = await page.evaluate(() => SparkFX.state);
+        assert(fx.xp > 0 && fx.level >= 1, 'XP was awarded');
+        await page.goto(root + '#m/timers');
+        await page.waitForSelector('h1#h1');
+        await page.getByRole('button', { name: /Focus/ }).click();
+        await page.waitForSelector('.fr-bar');
+        assert.equal(await page.locator('.lesson-sec:not([hidden])').count(), 1, 'one lesson part at a time');
+        await page.getByRole('button', { name: 'Next part ▶' }).click();
+        await page.getByRole('button', { name: /Focus/ }).click();
+        await page.waitForFunction(() => !document.querySelector('.fr-bar'));
+        await page.goto(root + '#parts');
+        await page.waitForSelector('.parts-item');
+        await page.locator('.parts-item').nth(1).click();
+        assert(/LC1F400/.test(await page.locator('.parts-card').innerText()));
+        await a11y(page, 'parts library');
+        pass('adults: XP, focus mode and the parts library work');
 
         // narrow window
         await page.setViewportSize({ width: 390, height: 800 });

@@ -9,7 +9,7 @@
   util.drawProgram = (g, W, H, prog, st = {}) => {
     const L = 50,
       T = 78;
-    g.fillStyle = '#07111d';
+    g.fillStyle = '#141210';
     g.fillRect(0, 0, W, H);
     const wd = n =>
       n.k === 'ins'
@@ -24,7 +24,7 @@
           ? Math.max(...n.items.map(ht))
           : n.branches.reduce((s, b) => s + ht(b), 0);
     const line = (x1, y1, x2, y2, on) => {
-      g.strokeStyle = on ? '#4df0c6' : '#4a5d78';
+      g.strokeStyle = on ? '#51ec85' : '#68615a';
       g.lineWidth = 6;
       g.beginPath();
       g.moveTo(x1, y1);
@@ -43,7 +43,7 @@
       const mem = solved ? st.mem || {} : st.prev || st.mem || {};
       const on = id => !!(f && f[id] && f[id].o);
       const rows = ht(r.root);
-      g.fillStyle = '#9db4d0';
+      g.fillStyle = '#bfb8ae';
       g.font = 'italic 28px "Segoe UI", sans-serif';
       g.textAlign = 'left';
       if (r.comment) g.fillText(r.comment.length > 54 ? r.comment.slice(0, 52) + '…' : r.comment, L, y - 22);
@@ -86,7 +86,7 @@
         line(cx + half, mid, x + CW, mid, !!(fi && fi.o));
         const bit = !!mem[a];
         const lit = n.op === 'XIO' ? !bit : bit;
-        g.strokeStyle = lit ? (coil ? '#ffd166' : '#4df0c6') : '#9db4d0';
+        g.strokeStyle = lit ? (coil ? '#ffd166' : '#51ec85') : '#bfb8ae';
         g.lineWidth = 7;
         g.lineCap = 'round';
         g.beginPath();
@@ -108,10 +108,10 @@
         g.stroke();
         g.lineCap = 'butt';
         g.textAlign = 'center';
-        g.fillStyle = '#eaf6ff';
+        g.fillStyle = '#f8f5f1';
         g.font = '700 32px "Segoe UI", sans-serif';
         g.fillText(a, cx, mid - 40);
-        g.fillStyle = lit ? '#4df0c6' : '#8aa0bd';
+        g.fillStyle = lit ? '#51ec85' : '#aea599';
         g.font = '700 28px Consolas, monospace';
         g.fillText(bit ? '1' : '0', cx, mid + 56);
       };
@@ -142,7 +142,7 @@
       line(x, y + RH / 2, Rx, y + RH / 2, on(r.root.id));
       y += rows * RH + 64;
     });
-    g.strokeStyle = '#cfe0f2';
+    g.strokeStyle = '#eae3d7';
     g.lineWidth = 8;
     g.beginPath();
     g.moveTo(L, T - 14);
@@ -209,8 +209,8 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     ctl.onState = fn => ctl.handlers.push(fn);
 
     /* ----- platform and plates ----- */
-    k.rbox(12.6, 0.5, 6.4, 0.3, k.mat(0x273245, { m: 0.4, r: 0.45 }), [0, 0.25, 0]);
-    k.rbox(12.0, 0.08, 5.8, 0.25, k.mat(0x0f1724, { m: 0.2, r: 0.5 }), [0, 0.54, 0]);
+    k.rbox(12.6, 0.5, 6.4, 0.3, k.mat(0x3a3632, { m: 0.4, r: 0.45 }), [0, 0.25, 0]);
+    k.rbox(12.0, 0.08, 5.8, 0.25, k.mat(0x1d1916, { m: 0.2, r: 0.5 }), [0, 0.54, 0]);
     k.label('PLC', { pos: [0, 5.6, -2.8], h: 0.7, fs: 34 });
     const plate = (x, w, color, title) => {
       const g = k.group([x, 0.58, 0]);
@@ -218,15 +218,15 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
       k.label(title, { pos: [0, 0.12, 3.2], parent: g, h: 0.46, fs: 24 });
       return g;
     };
-    plate(-3.9, 2.8, 0x16445c, 'INPUT IMAGE');
-    plate(0.1, 5.8, 0x2c2a52, 'PROGRAM');
+    plate(-3.9, 2.8, 0x5c3916, 'INPUT IMAGE');
+    plate(0.1, 5.8, 0x423e3a, 'PROGRAM');
     plate(4.2, 2.8, 0x4f3a18, 'OUTPUT IMAGE');
 
     /* ----- image-table cells ----- */
     const cells = {};
     const cell = (name, x, z, color) => {
       const g = k.group([x, 0.9, z]);
-      k.rbox(1.8, 0.55, 1.5, 0.08, k.mat(0x1c2535, { m: 0.3, r: 0.4 }), [0, 0.12, 0], g);
+      k.rbox(1.8, 0.55, 1.5, 0.08, k.mat(0x2d2824, { m: 0.3, r: 0.4 }), [0, 0.12, 0], g);
       const scr = k.screen(1.6, 0.9, 256);
       scr.rotation.x = -Math.PI / 2;
       scr.position.set(0, 0.42, 0);
@@ -235,16 +235,16 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
       c.glow.visible = false;
       c.draw = () => {
         scr.userData.draw((ctx, w, h) => {
-          ctx.fillStyle = c.val ? '#0f4a3a' : '#0c1522';
+          ctx.fillStyle = c.val ? '#322c27' : '#1a1714';
           ctx.fillRect(0, 0, w, h);
-          ctx.strokeStyle = c.val ? '#4df0c6' : '#3b4c66';
+          ctx.strokeStyle = c.val ? '#51ec85' : '#56504b';
           ctx.lineWidth = 6;
           ctx.strokeRect(3, 3, w - 6, h - 6);
-          ctx.fillStyle = '#eaf6ff';
+          ctx.fillStyle = '#f8f5f1';
           ctx.font = `700 ${h * 0.3}px "Segoe UI", sans-serif`;
           ctx.textAlign = 'center';
           ctx.fillText(name, w / 2, h * 0.38);
-          ctx.fillStyle = c.val ? '#4df0c6' : '#8aa0bd';
+          ctx.fillStyle = c.val ? '#51ec85' : '#aea599';
           ctx.font = `700 ${h * 0.42}px Consolas, monospace`;
           ctx.fillText(c.val ? '1' : '0', w / 2, h * 0.84);
         });
@@ -269,8 +269,8 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     const pg = k.group([0.1, 3.5, -2.7]);
     pg.rotation.x = -0.12;
     pg.add(pscr);
-    k.box(7.5, 4.7, 0.14, k.mat(0x0c1320, { m: 0.5, r: 0.3 }), [0, 0, -0.09], pg);
-    k.box(0.2, 1.9, 0.2, k.mat(0x4a566b, { m: 0.6, r: 0.4 }), [0, -3.0, -0.12], pg);
+    k.box(7.5, 4.7, 0.14, k.mat(0x191613, { m: 0.5, r: 0.3 }), [0, 0, -0.09], pg);
+    k.box(0.2, 1.9, 0.2, k.mat(0x615a54, { m: 0.6, r: 0.4 }), [0, -3.0, -0.12], pg);
     const beam = k.box(
       7.3,
       0.08,
@@ -288,7 +288,7 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     const devs = {};
     const stale = {};
     const base = (g, color) => {
-      k.cyl(0.62, 0.7, 0.5, k.mat(0x4a566b, { m: 0.5, r: 0.4 }), [0, 0.25, 0], g, 36);
+      k.cyl(0.62, 0.7, 0.5, k.mat(0x615a54, { m: 0.5, r: 0.4 }), [0, 0.25, 0], g, 36);
       return k.cyl(
         0.42,
         0.44,
@@ -303,8 +303,8 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
       const g = k.group([-7.2, 0, z]);
       let cap = null;
       if (name === 'SENSOR') {
-        k.cyl(0.62, 0.7, 0.5, k.mat(0x4a566b, { m: 0.5, r: 0.4 }), [0, 0.25, 0], g, 36);
-        k.cyl(0.3, 0.3, 0.9, k.mat(0x35506b, { m: 0.6, r: 0.3 }), [0, 0.95, 0], g, 24);
+        k.cyl(0.62, 0.7, 0.5, k.mat(0x615a54, { m: 0.5, r: 0.4 }), [0, 0.25, 0], g, 36);
+        k.cyl(0.3, 0.3, 0.9, k.mat(0x56504a, { m: 0.6, r: 0.3 }), [0, 0.95, 0], g, 24);
         const eye = k.led(HEX.red, [0.32, 1.1, 0], g, 0.09);
         const crate = k.box(
           0.9,
@@ -340,15 +340,15 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     mkDev('SENSOR', -2.3, HEX.amber, 'Box sensor\n(click)');
     // output devices
     const motor = k.group([7.4, 0, 1.2]);
-    k.cyl(0.75, 0.75, 1.6, k.mat(0x2b5f9e, { m: 0.55, r: 0.35 }), [0, 0.95, 0], motor, 40).rotation.z =
+    k.cyl(0.75, 0.75, 1.6, k.mat(0x9e652b, { m: 0.55, r: 0.35 }), [0, 0.95, 0], motor, 40).rotation.z =
       Math.PI / 2;
     for (let i = 0; i < 9; i++) {
-      const f = k.box(1.5, 0.08, 0.2, k.mat(0x24518a, { m: 0.5, r: 0.4 }), [0, 0.95, 0], motor);
+      const f = k.box(1.5, 0.08, 0.2, k.mat(0x8a5724, { m: 0.5, r: 0.4 }), [0, 0.95, 0], motor);
       f.rotation.x = (i * Math.PI) / 9 + 0.1;
     }
-    k.box(1.8, 0.2, 1.7, k.mat(0x3a475c, { m: 0.5, r: 0.5 }), [0, 0.12, 0], motor);
+    k.box(1.8, 0.2, 1.7, k.mat(0x504b46, { m: 0.5, r: 0.5 }), [0, 0.12, 0], motor);
     const shaft = k.group([0.95, 0.95, 0], motor);
-    k.cyl(0.12, 0.12, 0.7, k.mat(0xcfd6e2, { m: 0.9, r: 0.2 }), [0.25, 0, 0], shaft, 16).rotation.z =
+    k.cyl(0.12, 0.12, 0.7, k.mat(0xe2dbcf, { m: 0.9, r: 0.2 }), [0.25, 0, 0], shaft, 16).rotation.z =
       Math.PI / 2;
     const fan = k.group([0.75, 0, 0], shaft);
     for (let i = 0; i < 4; i++) {
@@ -359,7 +359,7 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     }
     k.label('MOTOR', { pos: [0, 2.2, 0], parent: motor, h: 0.5, fs: 24 });
     const lamp = k.group([7.4, 0, -1.2]);
-    k.cyl(0.62, 0.7, 0.5, k.mat(0x4a566b, { m: 0.5, r: 0.4 }), [0, 0.25, 0], lamp, 36);
+    k.cyl(0.62, 0.7, 0.5, k.mat(0x615a54, { m: 0.5, r: 0.4 }), [0, 0.25, 0], lamp, 36);
     const bulbMat = k.mat(0xffe9a6, { m: 0, r: 0.2, e: 0xffc94d, ei: 0, unique: true });
     k.sphere(0.5, bulbMat, [0, 1.0, 0], lamp);
     const bulbGlow = k.glow(0xffc94d, 3.8, [0, 1.0, 0], lamp);
@@ -386,7 +386,7 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     /* ----- scan clock on the floor ----- */
     const clock = k.group([0, 0.02, 5.3]);
     const arcs = {};
-    const cols = { read: 0x39d6b0, solve: 0xffc94d, write: 0xff8a4c, house: 0x8f9bb3 };
+    const cols = { read: 0x39d66d, solve: 0xffc94d, write: 0xff8a4c, house: 0xaca396 };
     // four quarters laid out clockwise from the top: read, solve, write, housekeeping
     PHASES.forEach((p, i) => {
       const ring = new THREE.Mesh(
@@ -443,7 +443,7 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     );
     const drawCounter = () =>
       counterScr.userData.draw((g, w, h) => {
-        g.fillStyle = '#06101b';
+        g.fillStyle = '#12100f';
         g.fillRect(0, 0, w, h);
         g.fillStyle = '#7dffcb';
         g.font = `700 ${h * 0.5}px Consolas, monospace`;
@@ -457,10 +457,10 @@ XIC(MOTOR) XIC(SENSOR) OTE(LAMP)`;
     const sendPacket = (curve, val, dur, done, rev) => {
       const m = new THREE.Mesh(
         pktGeo,
-        new THREE.MeshBasicMaterial({ color: val ? 0x4df0c6 : 0x6c7f9d, toneMapped: false })
+        new THREE.MeshBasicMaterial({ color: val ? 0x51ec85 : 0x938676, toneMapped: false })
       );
       S.scene.add(m);
-      const gl = k.glow(val ? 0x4df0c6 : 0x6c7f9d, 1.1, [0, 0, 0], m);
+      const gl = k.glow(val ? 0x51ec85 : 0x938676, 1.1, [0, 0, 0], m);
       gl.visible = !!val;
       packets.push({ m, curve, t: 0, dur, done, rev: !!rev });
     };

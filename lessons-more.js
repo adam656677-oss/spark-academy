@@ -704,7 +704,7 @@ const MORE_LABS = [
           for (let i = 0; i < s; i++) {
             const x = 60 + i * 100,
               y = 25 + j * 50;
-            g += `<rect x="${x}" y="${y}" width="80" height="34" rx="6" fill="#10294f" stroke="#ffda75" stroke-width="2"/><rect x="${x + 80}" y="${y + 11}" width="6" height="12" fill="#ffda75"/><text x="${x + 40}" y="${y + 22}" text-anchor="middle" fill="#f2f7ff" font-size="12">${More.cells[type].v} V</text>`;
+            g += `<rect x="${x}" y="${y}" width="80" height="34" rx="6" fill="#352f2a" stroke="#ffda75" stroke-width="2"/><rect x="${x + 80}" y="${y + 11}" width="6" height="12" fill="#ffda75"/><text x="${x + 40}" y="${y + 22}" text-anchor="middle" fill="#faf9f7" font-size="12">${More.cells[type].v} V</text>`;
           }
         $('btSvg').setAttribute('viewBox', `0 0 900 ${40 + q * 50}`);
         $('btSvg').innerHTML = g;
@@ -747,13 +747,13 @@ const MORE_LABS = [
         $('soSvg').innerHTML =
           `<circle cx="${sx}" cy="${sy}" r="${18 + sun / 50}" fill="#ffda75" opacity="${0.25 + sun / 1400}"/>` +
           `<path d="M${sx} ${sy}L${cx} ${cy}" stroke="#ffda75" stroke-width="2" stroke-dasharray="6 6" opacity="${sun ? 0.8 : 0.2}"/>` +
-          `<line x1="${cx - len * Math.cos(face)}" y1="${cy - len * Math.sin(face)}" x2="${cx + len * Math.cos(face)}" y2="${cy + len * Math.sin(face)}" stroke="#82e8d0" stroke-width="12" stroke-linecap="round"/>` +
-          `<path d="M${cx} ${cy}l${22 * nx} ${22 * ny}" stroke="#cfe0f2" stroke-width="3"/>` +
+          `<line x1="${cx - len * Math.cos(face)}" y1="${cy - len * Math.sin(face)}" x2="${cx + len * Math.cos(face)}" y2="${cy + len * Math.sin(face)}" stroke="#82e8a4" stroke-width="12" stroke-linecap="round"/>` +
+          `<path d="M${cx} ${cy}l${22 * nx} ${22 * ny}" stroke="#eae3d7" stroke-width="3"/>` +
           (sh
             ? `<rect x="${cx - 80}" y="40" width="${(160 * sh) / 100}" height="180" fill="#000" opacity=".4"/>`
             : '') +
-          `<text x="${cx}" y="232" text-anchor="middle" fill="#bdcce0" font-size="13">The short line shows which way the panel faces</text>` +
-          `<rect x="560" y="200" width="300" height="20" rx="6" fill="#0b1b30" stroke="#8da2be"/><rect x="560" y="200" width="${(r.ac / 400) * 300}" height="20" rx="6" fill="#82e8d0"/><text x="560" y="190" fill="#cfe0f2" font-size="14">AC output ${r.ac.toFixed(0)} W of 400 W rated</text>`;
+          `<text x="${cx}" y="232" text-anchor="middle" fill="#ddd2c0" font-size="13">The short line shows which way the panel faces</text>` +
+          `<rect x="560" y="200" width="300" height="20" rx="6" fill="#211d1a" stroke="#b0a79b"/><rect x="560" y="200" width="${(r.ac / 400) * 300}" height="20" rx="6" fill="#82e8a4"/><text x="560" y="190" fill="#eae3d7" font-size="14">AC output ${r.ac.toFixed(0)} W of 400 W rated</text>`;
         out(
           `DC from the panel: 400 × ${sun}/1000 × cos ${ang}° × ${100 - sh}% = ${r.dc.toFixed(0)} W. After a 96% efficient inverter: ${r.ac.toFixed(0)} W AC. ` +
             (r.ac >= 300 ? 'Goal reached!' : 'More sun, a smaller angle, and less shade all help.')
@@ -778,13 +778,13 @@ const MORE_LABS = [
           r = More.magnet({ turns, amps, core, reverse });
         $('emNValue').textContent = turns;
         $('emIValue').textContent = amps.toFixed(1) + ' A';
-        let g = core ? '<rect x="250" y="70" width="400" height="40" rx="6" fill="#8da2be"/>' : '';
+        let g = core ? '<rect x="250" y="70" width="400" height="40" rx="6" fill="#b0a79b"/>' : '';
         const loops = Math.min(30, Math.round(turns / 10));
         for (let i = 0; i < loops; i++)
-          g += `<ellipse cx="${270 + (i * 360) / Math.max(loops - 1, 1)}" cy="90" rx="8" ry="34" fill="none" stroke="${amps ? '#ffb98f' : '#506682'}" stroke-width="3"/>`;
-        g += `<text x="225" y="96" text-anchor="end" fill="#f2f7ff" font-size="20">${r.north === 'left' ? 'N' : 'S'}</text><text x="675" y="96" fill="#f2f7ff" font-size="20">${r.north === 'right' ? 'N' : 'S'}</text>`;
+          g += `<ellipse cx="${270 + (i * 360) / Math.max(loops - 1, 1)}" cy="90" rx="8" ry="34" fill="none" stroke="${amps ? '#ffb98f' : '#706962'}" stroke-width="3"/>`;
+        g += `<text x="225" y="96" text-anchor="end" fill="#faf9f7" font-size="20">${r.north === 'left' ? 'N' : 'S'}</text><text x="675" y="96" fill="#faf9f7" font-size="20">${r.north === 'right' ? 'N' : 'S'}</text>`;
         for (let k = 0; k < r.clips; k++)
-          g += `<path d="M${290 + k * 17} 128v40a5 5 0 0 0 10 0v-32" fill="none" stroke="#cfe0f2" stroke-width="2"/>`;
+          g += `<path d="M${290 + k * 17} 128v40a5 5 0 0 0 10 0v-32" fill="none" stroke="#eae3d7" stroke-width="2"/>`;
         $('emSvg').innerHTML = g;
         out(
           `${turns} turns × ${amps.toFixed(1)} A = ${r.ampTurns.toFixed(0)} ampere-turns${core ? ` × ${More.CORE_FACTOR} for the iron core` : ''}. Clips lifted: ${r.clips} of 20. North pole on the ${r.north}. ` +
@@ -870,12 +870,12 @@ const MORE_LABS = [
           r = More.vdrop({ awg, feet, amps, volts: 120 });
         $('vdFtValue').textContent = feet + ' ft';
         $('vdAValue').textContent = amps + ' A';
-        const col = r.pct <= 3 ? '#82e8d0' : r.pct <= 5 ? '#ffda75' : '#ff9f6a';
+        const col = r.pct <= 3 ? '#82e8a4' : r.pct <= 5 ? '#ffda75' : '#ff9f6a';
         $('vdSvg').innerHTML =
-          `<rect x="40" y="60" width="120" height="80" rx="10" fill="#10294f" stroke="#8da2be"/><text x="100" y="105" text-anchor="middle" fill="#f2f7ff">120 V</text>` +
+          `<rect x="40" y="60" width="120" height="80" rx="10" fill="#352f2a" stroke="#b0a79b"/><text x="100" y="105" text-anchor="middle" fill="#faf9f7">120 V</text>` +
           `<path d="M160 80H740M160 120H740" stroke="${col}" stroke-width="${2 + (14 - awg) / 2 + 2}"/>` +
-          `<rect x="740" y="60" width="120" height="80" rx="10" fill="#10294f" stroke="#8da2be"/><text x="800" y="105" text-anchor="middle" fill="#f2f7ff">${r.atLoad.toFixed(1)} V</text>` +
-          `<text x="450" y="60" text-anchor="middle" fill="#cfe0f2" font-size="14">${feet} ft out and ${feet} ft back, ${awg} AWG</text>`;
+          `<rect x="740" y="60" width="120" height="80" rx="10" fill="#352f2a" stroke="#b0a79b"/><text x="800" y="105" text-anchor="middle" fill="#faf9f7">${r.atLoad.toFixed(1)} V</text>` +
+          `<text x="450" y="60" text-anchor="middle" fill="#eae3d7" font-size="14">${feet} ft out and ${feet} ft back, ${awg} AWG</text>`;
         const goal = feet === 150 && amps === 16 && r.pct <= 3;
         out(
           `Wire path ${2 * feet} ft × ${More.ohmsPerKft[awg]} Ω per 1,000 ft = ${r.r.toFixed(3)} Ω. Drop = ${amps} A × ${r.r.toFixed(3)} Ω = ${r.drop.toFixed(1)} V (${r.pct.toFixed(1)}%). The load gets ${r.atLoad.toFixed(1)} V and the wire turns ${r.watts.toFixed(0)} W into heat. ` +
@@ -913,8 +913,8 @@ const MORE_LABS = [
           px = x0 + w * k,
           qy = y0 - r.vars * k;
         $('pfSvg').innerHTML =
-          `<path d="M${x0} ${y0}H${px}" stroke="#82e8d0" stroke-width="5"/><path d="M${px} ${y0}V${qy}" stroke="#bfa6ff" stroke-width="5" stroke-dasharray="10 6"/><path d="M${x0} ${y0}L${px} ${qy}" stroke="#ffda75" stroke-width="5"/>` +
-          `<text x="${(x0 + px) / 2}" y="${y0 + 24}" text-anchor="middle" fill="#82e8d0" font-size="14">Real ${w} W</text><text x="${px + 10}" y="${(y0 + qy) / 2}" fill="#bfa6ff" font-size="14">Reactive ${r.vars.toFixed(0)} VAR</text><text x="${(x0 + px) / 2 - 20}" y="${(y0 + qy) / 2 - 12}" text-anchor="end" fill="#ffda75" font-size="14">Apparent ${r.va.toFixed(0)} VA</text>`;
+          `<path d="M${x0} ${y0}H${px}" stroke="#82e8a4" stroke-width="5"/><path d="M${px} ${y0}V${qy}" stroke="#e0d6c5" stroke-width="5" stroke-dasharray="10 6"/><path d="M${x0} ${y0}L${px} ${qy}" stroke="#ffda75" stroke-width="5"/>` +
+          `<text x="${(x0 + px) / 2}" y="${y0 + 24}" text-anchor="middle" fill="#82e8a4" font-size="14">Real ${w} W</text><text x="${px + 10}" y="${(y0 + qy) / 2}" fill="#e0d6c5" font-size="14">Reactive ${r.vars.toFixed(0)} VAR</text><text x="${(x0 + px) / 2 - 20}" y="${(y0 + qy) / 2 - 12}" text-anchor="end" fill="#ffda75" font-size="14">Apparent ${r.va.toFixed(0)} VA</text>`;
         out(
           `Apparent power = ${w} ÷ ${f.toFixed(2)} = ${r.va.toFixed(0)} VA. Current = ${r.va.toFixed(0)} ÷ 240 = ${r.amps.toFixed(1)} A (at power factor 1.0 it would be ${r.ampsAtUnity.toFixed(1)} A). Reactive power ${r.vars.toFixed(0)} VAR, phase angle ${r.angle.toFixed(0)}°. ` +
             (w === 2400 && r.amps <= 11

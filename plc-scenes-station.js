@@ -211,7 +211,7 @@
       bloom: 0.35,
       exposure: 0.62,
       envIntensity: 0.28,
-      bgTop: '#2a3340',
+      bgTop: '#393531',
       bgMid: '#3b4552',
       bgBottom: '#4b5563'
     });
@@ -272,6 +272,27 @@
       parts[p.id] = { ...p, model: m };
       S.pickable(m, { part: p.id });
     });
+
+    /* ---------- printed nameplates on the parts (model and ratings; no logos) ---------- */
+    const plateOn = (id, lines, dy = 0, w = 2, h = 0.7, opts = {}) => {
+      const m = parts[id].model;
+      if (!m) return;
+      cab.updateMatrixWorld(true);
+      const b = new T.Box3().setFromObject(m);
+      const c = b.getCenter(new T.Vector3());
+      const pl = k.nameplate(lines, w, h, opts);
+      pl.position.copy(cab.worldToLocal(new T.Vector3(c.x + (opts.dx || 0), c.y + dy, b.max.z + 0.03)));
+      cab.add(pl);
+    };
+    ['K2S', 'K1S', 'KRN'].forEach(id =>
+      plateOn(id, ['GMC-300', '300 A  ·  coil 120 V AC'], -1.75, 1.6, 0.5, { cream: true })
+    );
+    plateOn('Q0', ['MOLDED CASE BREAKER', 'Tmax T5  ·  400 A  ·  480 V'], 2.55, 2.4, 0.55);
+    plateOn('AT', ['STARTING AUTOTRANSFORMER', '480 V  ·  TAPS 50 / 65 / 80 %'], 1.15, 3.4, 0.6, {
+      dx: -2.3
+    });
+    plateOn('DT', ['DRY-TYPE TRANSFORMER', '480 V – 240/120 V  ·  1 PH'], 0.6, 2.6, 0.7, { cream: true });
+    plateOn('CPT', ['CPT-500VA', '480 – 120 V'], -1.6, 1.6, 0.45, { cream: true });
     // DIN rails behind the top timers and the middle breakers
     const rail = (x0, x1, y) => {
       const r = k.model(lib, 'din_rail', [(x0 + x1) / 2, y, 0.05], cab);
@@ -418,7 +439,7 @@
           [V(s1T), [s1T.x, -7.6 - i * 0.2, zc + 1], [a0.x, -7.6 - i * 0.2, zc + 1], V(a0)],
           i,
           0.18,
-          0xc58cff
+          0xffe88c
         )
       );
       F.atm.push(
@@ -426,7 +447,7 @@
           [V(a65), [a65.x, -8.6 + i * 0.1, zc + 1.8], [rnT.x, -8.6 + i * 0.1, zc + 1.8], V(rnT)],
           i,
           0.2,
-          0x6fe3ff
+          0x7af4a3
         )
       );
       const olT = tp('OL', Tn);
@@ -435,10 +456,10 @@
           [V(rnT), [rnT.x, -7.2, zc + 0.3], [olT.x, -7.2, zc + 0.3], [olT.x, olT.y + 1.2, olT.z], V(olT)],
           i,
           0.24,
-          0x6fe3ff
+          0x7af4a3
         )
       );
-      F.olm.push(cable([V(olT), [olT.x, -16, olT.z + 0.4 * i]], i, 0.26, 0x6fe3ff));
+      F.olm.push(cable([V(olT), [olT.x, -16, olT.z + 0.4 * i]], i, 0.26, 0x7af4a3));
     }
     // the hot-lug glow on phase B at the RUN load lug
     const lugGlow = k.glow(0xff5a1f, 2.2, V(tp('KRN', 'T2')), cab);
@@ -504,7 +525,7 @@
         0.6
       ),
       0.07,
-      k.mat(0x2f6fd0, { r: 0.5 }),
+      k.mat(0xd0802f, { r: 0.5 }),
       cab
     );
     k.tube(
@@ -578,7 +599,7 @@
     /* ---------- selection box ---------- */
     const selBox = new T.LineSegments(
       new T.EdgesGeometry(new T.BoxGeometry(1, 1, 1)),
-      new T.LineBasicMaterial({ color: 0x7fe8ff, transparent: true, opacity: 0.95, toneMapped: false })
+      new T.LineBasicMaterial({ color: 0x89f5ad, transparent: true, opacity: 0.95, toneMapped: false })
     );
     selBox.visible = false;
     cab.add(selBox);
@@ -600,7 +621,7 @@
     /* ---------- probes ---------- */
     const probe = col => {
       const g = new T.Group();
-      const tip = new T.Mesh(new T.ConeGeometry(0.07, 0.5, 16), k.mat(0xd8dde4, { m: 0.9, r: 0.25 }));
+      const tip = new T.Mesh(new T.ConeGeometry(0.07, 0.5, 16), k.mat(0xe4e0d8, { m: 0.9, r: 0.25 }));
       tip.rotation.x = -Math.PI / 2;
       tip.position.z = 0.25;
       const body = new T.Mesh(new T.CylinderGeometry(0.12, 0.12, 1.3, 16), k.mat(col, { r: 0.35 }));

@@ -18,7 +18,7 @@ const Hero3D = (() => {
     if (!S) return null;
     const T = S.THREE,
       k = S.k;
-    const col = [0xff5c6c, 0xffd166, 0x5aa8ff];
+    const col = [0xff5c6c, 0xffd166, 0xffac5a];
     // stator ring, coils, rotor
     const M = new T.Group();
     M.position.set(-4.4, 0, 0);
@@ -31,7 +31,7 @@ const Hero3D = (() => {
     const geo = new T.ExtrudeGeometry(shape, { depth: 2.4, bevelEnabled: false, curveSegments: 48 });
     geo.translate(0, 0, -1.2);
     const ringMat = new T.MeshStandardMaterial({
-      color: 0x2c4a73,
+      color: 0x55504a,
       metalness: 0.6,
       roughness: 0.4,
       transparent: true,

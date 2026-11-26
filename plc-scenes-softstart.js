@@ -131,8 +131,8 @@
     {
       id: 'KB',
       asset: 'contactor_large',
-      pos: [-0.6, -6.8, 1.6],
-      scale: 1.2,
+      pos: [-0.6, -6.8, 1.9],
+      scale: 1.35,
       name: 'BYPASS contactor',
       what: 'Connected across the soft starter (input to output). At the end of the start the starter closes it, so the motor runs straight off the line and the thyristors stay cool.',
       test: 'Coil 120 V only when the motor is at speed. If it never closes, the starter overheats.'
@@ -148,16 +148,16 @@
     {
       id: 'SS',
       asset: 'soft_starter',
-      pos: [8.6, -8.6, 2.2],
-      scale: 1.35,
+      pos: [8.4, -8.2, 1.65],
+      scale: 0.95,
       name: 'Soft starter (about 250 A)',
       what: 'Six thyristors (two per phase) fire later or earlier in each half-cycle to raise the motor voltage along a ramp, with a current limit. It also protects the motor: phase loss, thermal overload from its FLA setting, stall, shorted thyristors and its own temperature.',
       test: 'Read its display and fault history first. Input 1L1–3L2–5L3, output 2T1–4T2–6T3. Locked out, each thyristor (1L1–2T1 and so on) should read open.'
     },
     {
       id: 'CLK',
-      asset: 'time_clock',
-      pos: [-10.6, -9.6, 0.5],
+      asset: 'mech_clock',
+      pos: [-10.6, -9.6, 0.9],
       scale: 1.25,
       name: 'Time clock',
       what: 'Lets the well run in AUTO only in the programmed hours. A mechanical clock stops during an outage and is then off schedule.',
@@ -186,7 +186,7 @@
       bloom: 0.35,
       exposure: 0.62,
       envIntensity: 0.28,
-      bgTop: '#2a3340',
+      bgTop: '#393531',
       bgMid: '#3b4552',
       bgBottom: '#4b5563'
     });
@@ -281,6 +281,91 @@
         k.mat(i % 2 ? 0xe8704a : 0xd94a3a, { r: 0.5 }),
         door
       );
+    // Mechanical 24-hour time switch (Intermatic T100 style): a grey case, a printed dial that turns once a
+    // day, with an ON tripper and an OFF tripper. Built here so the dial can rotate.
+    const dialTex = k.screen(2.2, 2.2, 512);
+    const drawDial = ok => {
+      dialTex.userData.draw((g, w) => {
+        const c = w / 2;
+        g.fillStyle = '#e9e4da';
+        g.fillRect(0, 0, w, w);
+        g.fillStyle = '#d8d1c3';
+        g.beginPath();
+        g.arc(c, c, c * 0.98, 0, Math.PI * 2);
+        g.fill();
+        // night half shaded
+        g.fillStyle = '#2b2724';
+        g.beginPath();
+        g.moveTo(c, c);
+        g.arc(c, c, c * 0.96, Math.PI * 0.5, Math.PI * 1.5);
+        g.fill();
+        g.strokeStyle = '#17130e';
+        g.fillStyle = '#17130e';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        for (let hr = 0; hr < 24; hr++) {
+          const a = (hr / 24) * Math.PI * 2 - Math.PI / 2;
+          const night = hr < 6 || hr >= 18;
+          g.strokeStyle = night ? '#e9e4da' : '#17130e';
+          g.lineWidth = hr % 6 ? 3 : 7;
+          g.beginPath();
+          g.moveTo(c + Math.cos(a) * c * 0.8, c + Math.sin(a) * c * 0.8);
+          g.lineTo(c + Math.cos(a) * c * 0.94, c + Math.sin(a) * c * 0.94);
+          g.stroke();
+          if (hr % 3 === 0) {
+            g.fillStyle = night ? '#e9e4da' : '#17130e';
+            g.font = 'bold ' + Math.round(w * 0.06) + 'px Arial';
+            g.fillText(
+              String(hr === 0 ? 12 : hr > 12 ? hr - 12 : hr),
+              c + Math.cos(a) * c * 0.66,
+              c + Math.sin(a) * c * 0.66
+            );
+          }
+        }
+        g.fillStyle = '#ff6b1a';
+        g.font = 'bold ' + Math.round(w * 0.05) + 'px Arial';
+        g.fillText(ok ? 'AM  ·  PM' : 'RESET ME', c, c * 1.3);
+        g.fillStyle = '#5c554c';
+        g.beginPath();
+        g.arc(c, c, c * 0.12, 0, Math.PI * 2);
+        g.fill();
+      });
+    };
+    drawDial(true);
+    const mechClock = pos => {
+      const g = new T.Group();
+      g.position.set(...pos);
+      k.rbox(3.0, 3.6, 1.6, 0.15, k.mat(0x8a8f8c, { m: 0.5, r: 0.45 }), [0, 0, -0.1], g);
+      k.box(2.7, 3.3, 0.06, k.mat(0x1b1916, { r: 0.6 }), [0, 0, 0.72], g);
+      const dial = new T.Group();
+      dial.position.set(0, 0.25, 0.78);
+      const face = new T.Mesh(new T.CircleGeometry(1.1, 64), dialTex.material);
+      dial.add(face);
+      // trippers: ON (green) and OFF (red) clips on the dial rim
+      [
+        [0x2fbf5a, 6],
+        [0xd8322a, 18]
+      ].forEach(([col, hr]) => {
+        const a = -((hr / 24) * Math.PI * 2 - Math.PI / 2);
+        const t = k.box(
+          0.22,
+          0.3,
+          0.22,
+          k.mat(col, { r: 0.4 }),
+          [Math.cos(a) * 1.08, Math.sin(a) * 1.08, 0.12],
+          dial
+        );
+        t.rotation.z = a;
+      });
+      g.add(dial);
+      // fixed pointer at the top and the manual lever
+      k.box(0.08, 0.4, 0.1, k.mat(0xffcc00, { e: 0xffcc00, ei: 0.4 }), [0, 1.5, 0.86], g);
+      k.box(0.5, 0.2, 0.2, k.mat(0x17130e), [0.95, -1.25, 0.82], g);
+      k.box(1.8, 0.35, 0.3, k.mat(0x2a2622, { r: 0.6 }), [0, -1.5, 0.75], g);
+      g.userData.dial = dial;
+      cab.add(g);
+      return g;
+    };
     PARTS.forEach(p => {
       let m;
       if (p.door) {
@@ -296,10 +381,28 @@
           b.rotation.y = Math.PI;
         });
         door.add(m);
-      } else m = k.model(lib, p.asset, p.pos, cab, p.scale || 1);
+      } else if (p.asset === 'mech_clock') m = mechClock(p.pos);
+      else m = k.model(lib, p.asset, p.pos, cab, p.scale || 1);
       parts[p.id] = { ...p, model: m };
       S.pickable(m, { part: p.id });
     });
+
+    /* ---------- printed nameplates on the parts (model and ratings; no logos) ---------- */
+    const plateOn = (id, lines, dy = 0, w = 2, h = 0.7, opts = {}) => {
+      const m = parts[id].model;
+      if (!m) return;
+      cab.updateMatrixWorld(true);
+      const b = new T.Box3().setFromObject(m);
+      const c = b.getCenter(new T.Vector3());
+      const pl = k.nameplate(lines, w, h, opts);
+      pl.position.copy(cab.worldToLocal(new T.Vector3(c.x + (opts.dx || 0), c.y + dy, b.max.z + 0.03)));
+      cab.add(pl);
+    };
+    plateOn('SS', ['Altistart 480  ·  ATS480C25Y', '250 A  ·  208–690 V  ·  ctl 110–230 V'], 3.35, 3.6, 0.5);
+    plateOn('KB', ['TeSys F  ·  LC1F400', '400 A AC-3  ·  coil 120 V'], -2.6, 2.4, 0.5, { cream: true });
+    plateOn('KM', ['NEMA SIZE 5', '270 A  ·  coil 120 V'], -1.8, 1.8, 0.5, { cream: true });
+    plateOn('Q0', ['400 AMP  ·  MAIN', 'THERMAL-MAGNETIC CIRCUIT BREAKER'], 2.9, 3.0, 0.6);
+    plateOn('LC', ['QO  ·  12 CIRCUITS', '120/240 V'], 4.0, 2.6, 0.45, { cream: true });
     // DIN rails
     const rail = (x0, x1, y) => {
       const r = k.model(lib, 'din_rail', [(x0 + x1) / 2, y, 0.05], cab);
@@ -383,17 +486,17 @@
         )
       );
       F.kbl.push(
-        cable([V(kbL), [kbL.x, -2.2 - i * 0.3, z + 1.4], [xs, -2.2 - i * 0.3, z + 1.4]], i, 0.24, 0x6fe3ff)
+        cable([V(kbL), [kbL.x, -2.2 - i * 0.3, z + 1.4], [xs, -2.2 - i * 0.3, z + 1.4]], i, 0.24, 0x7af4a3)
       );
       F.kbt.push(
         cable(
           [V(kbT), [kbT.x, -17.6 - i * 0.3, z + 1.2], [ssT.x, -17.6 - i * 0.3, z + 1.2], V(ssT)],
           i,
           0.24,
-          0x6fe3ff
+          0x7af4a3
         )
       );
-      F.mot.push(cable([V(ssT), [ssT.x + 0.3, -19.5, ssT.z + 0.5]], i, 0.3, 0x6fe3ff));
+      F.mot.push(cable([V(ssT), [ssT.x + 0.3, -19.5, ssT.z + 0.5]], i, 0.3, 0x7af4a3));
     }
     const lugGlow = k.glow(0xff5a1f, 2.4, V(tp('SS', '4T2')), cab);
     lugGlow.material.opacity = 0;
@@ -487,9 +590,7 @@
       disp.position.set(p.x, p.y, p.z + 0.04);
       cab.add(disp);
     }
-    const clockScreen = k.screen(1.4, 0.6, 256);
-    clockScreen.position.set(parts.CLK.pos[0], parts.CLK.pos[1] + 0.42, parts.CLK.pos[2] + 0.6);
-    cab.add(clockScreen);
+    let clockWasOk = true;
     const tag = (text, x, y, w = 3) => {
       const m = k.screen(w, 0.5, 256);
       m.userData.draw((g, cw, chh) => {
@@ -517,7 +618,7 @@
     note.userData.draw((g, w, h) => {
       g.fillStyle = '#f2efe6';
       g.fillRect(0, 0, w, h);
-      g.fillStyle = '#2a2f6b';
+      g.fillStyle = '#504a45';
       g.font = 'italic ' + Math.round(h * 0.3) + 'px "Comic Sans MS", cursive';
       g.textAlign = 'center';
       g.fillText('Bypass', w / 2, h * 0.42);
@@ -540,7 +641,7 @@
     /* ---------- selection, probes, views ---------- */
     const selBox = new T.LineSegments(
       new T.EdgesGeometry(new T.BoxGeometry(1, 1, 1)),
-      new T.LineBasicMaterial({ color: 0x7fe8ff, transparent: true, opacity: 0.95, toneMapped: false })
+      new T.LineBasicMaterial({ color: 0x89f5ad, transparent: true, opacity: 0.95, toneMapped: false })
     );
     selBox.visible = false;
     S.scene.add(selBox);
@@ -561,7 +662,7 @@
     };
     const probe = col => {
       const g = new T.Group();
-      const tip = new T.Mesh(new T.ConeGeometry(0.07, 0.5, 16), k.mat(0xd8dde4, { m: 0.9, r: 0.25 }));
+      const tip = new T.Mesh(new T.ConeGeometry(0.07, 0.5, 16), k.mat(0xe4e0d8, { m: 0.9, r: 0.25 }));
       tip.rotation.x = -Math.PI / 2;
       tip.position.z = 0.25;
       const body = new T.Mesh(new T.CylinderGeometry(0.12, 0.12, 1.3, 16), k.mat(col, { r: 0.35 }));
@@ -661,28 +762,29 @@
                   ? ['DEC', Math.round(a[0]) + ' A']
                   : ['READY', 'In ' + s.ss.In + ' A'];
       disp.userData.draw((g, w, h) => {
-        g.fillStyle = c ? '#0c2a33' : '#05080a';
+        g.fillStyle = c ? '#231f1c' : '#080707';
         g.fillRect(0, 0, w, h);
-        g.fillStyle = s.ss.state === 'fault' ? '#ff6b6b' : '#bff3ff';
+        g.fillStyle = s.ss.state === 'fault' ? '#ff6b6b' : '#e9e2d5';
         g.textAlign = 'center';
         g.font = 'bold ' + Math.round(h * 0.36) + 'px monospace';
         g.fillText(msg[0], w / 2, h * 0.45);
         g.font = Math.round(h * (s.ss.state === 'fault' ? 0.14 : 0.24)) + 'px monospace';
         g.fillText(msg[1], w / 2, h * 0.82);
       });
-      clockScreen.userData.draw((g, w, h) => {
-        g.fillStyle = '#b9c6ad';
-        g.fillRect(0, 0, w, h);
-        g.fillStyle = '#1c2418';
-        g.textAlign = 'center';
-        g.font = 'bold ' + Math.round(h * 0.55) + 'px monospace';
-        g.fillText(s.clock.ok ? '06:15' : '21:40', w / 2, h * 0.58);
-        g.font = 'bold ' + Math.round(h * 0.2) + 'px monospace';
-        g.fillText(s.clockOut() ? 'ON' : 'OFF', w / 2, h * 0.9);
-      });
+      if (s.clock.ok !== clockWasOk) {
+        clockWasOk = s.clock.ok;
+        drawDial(s.clock.ok);
+      }
+      // the dial turns (one turn a day in reality; sped up here so you can see it is running)
+      clockSpin = s.clock.ok && c ? 0.05 : 0;
       S.requestRender();
     };
+    let clockSpin = 0;
     S.onFrame(dt => {
+      if (clockSpin) {
+        parts.CLK.model.userData.dial.rotation.z -= clockSpin * dt;
+        S.requestRender();
+      }
       Object.values(flags).forEach(f => {
         if (f.target === undefined) return;
         f.o.position.y += (f.target - f.o.position.y) * Math.min(1, dt * 18);

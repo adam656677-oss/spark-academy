@@ -382,8 +382,8 @@ const Games = {
   // Drawn without showing which contacts are closed: working that out is the game.
   rungSvg: (rung, inputs) => {
     const gw = 560 / rung.length,
-      wire = 'stroke="#8da2be" stroke-width="5" fill="none"';
-    let g = '<path d="M40 30V230M760 30V230" stroke="#cfe0f2" stroke-width="6"/>';
+      wire = 'stroke="#b0a79b" stroke-width="5" fill="none"';
+    let g = '<path d="M40 30V230M760 30V230" stroke="#eae3d7" stroke-width="6"/>';
     rung.forEach((group, gi) => {
       const x0 = 40 + gi * gw,
         cx = x0 + gw / 2;
@@ -394,10 +394,10 @@ const Games = {
           k === 0
             ? `<path d="M${x0} 90H${cx - 45}M${cx + 45} 90H${x0 + gw}" ${wire}/>`
             : `<path d="M${x0 + 18} 90V${y}H${cx - 45}M${cx + 45} ${y}H${x0 + gw - 18}V90" ${wire}/>`;
-        g += `<rect x="${cx - 45}" y="${y - 24}" width="90" height="48" rx="7" fill="#2a3447" stroke="#8da2be" stroke-width="2.5"/><text x="${cx}" y="${y + 6}" text-anchor="middle" fill="#f2f7ff" font-size="17" font-weight="700">${c[0]} ${c[1] ? '|/|' : '| |'}</text><text x="${cx}" y="${y - 32}" text-anchor="middle" fill="${on ? '#ffda75' : '#cfe0f2'}" font-size="13">${c[1] ? 'NC' : 'NO'} · input ${c[0]} is ${on ? 'ON' : 'OFF'}</text>`;
+        g += `<rect x="${cx - 45}" y="${y - 24}" width="90" height="48" rx="7" fill="#3c3835" stroke="#b0a79b" stroke-width="2.5"/><text x="${cx}" y="${y + 6}" text-anchor="middle" fill="#faf9f7" font-size="17" font-weight="700">${c[0]} ${c[1] ? '|/|' : '| |'}</text><text x="${cx}" y="${y - 32}" text-anchor="middle" fill="${on ? '#ffda75' : '#eae3d7'}" font-size="13">${c[1] ? 'NC' : 'NO'} · input ${c[0]} is ${on ? 'ON' : 'OFF'}</text>`;
       });
     });
-    g += `<path d="M600 90H672M728 90H760" ${wire}/><circle cx="700" cy="90" r="28" fill="#2a3447" stroke="#ffda75" stroke-width="3"/><text x="700" y="97" text-anchor="middle" fill="#ffda75" font-size="22" font-weight="700">?</text><text x="700" y="140" text-anchor="middle" fill="#cfe0f2" font-size="13">output coil</text>`;
+    g += `<path d="M600 90H672M728 90H760" ${wire}/><circle cx="700" cy="90" r="28" fill="#3c3835" stroke="#ffda75" stroke-width="3"/><text x="700" y="97" text-anchor="middle" fill="#ffda75" font-size="22" font-weight="700">?</text><text x="700" y="140" text-anchor="middle" fill="#eae3d7" font-size="13">output coil</text>`;
     return g;
   }
 };

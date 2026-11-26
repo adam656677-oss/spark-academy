@@ -53,18 +53,18 @@ XIC(T1.DN) RES(C1)`;
 
     /* ----- structure ----- */
     const steel = k.mat(0x59667d, { m: 0.7, r: 0.35 });
-    k.rbox(10.2, 0.5, 2.3, 0.2, k.mat(0x2a3446, { m: 0.5, r: 0.4 }), [-1.4, 0.95, 0]);
+    k.rbox(10.2, 0.5, 2.3, 0.2, k.mat(0x3c3834, { m: 0.5, r: 0.4 }), [-1.4, 0.95, 0]);
     [-5.9, 3.0].forEach(x => [-0.9, 0.9].forEach(z => k.box(0.22, 0.75, 0.22, steel, [x, 0.38, z])));
     const beltTex = (() => {
       const c = document.createElement('canvas');
       c.width = 128;
       c.height = 64;
       const g = c.getContext('2d');
-      g.fillStyle = '#20262f';
+      g.fillStyle = '#2c2723';
       g.fillRect(0, 0, 128, 64);
-      g.fillStyle = '#313a48';
+      g.fillStyle = '#413c38';
       for (let i = 0; i < 2; i++) g.fillRect(i * 64, 0, 28, 64);
-      g.fillStyle = '#3d495b';
+      g.fillStyle = '#514c47';
       g.fillRect(0, 0, 128, 4);
       g.fillRect(0, 60, 128, 4);
       const t = new T.CanvasTexture(c);
@@ -91,8 +91,8 @@ XIC(T1.DN) RES(C1)`;
     void rollers;
     // motor on the belt
     const mot = k.group([-6.7, 0.95, 0]);
-    k.cyl(0.5, 0.5, 1.1, k.mat(0x2b5f9e, { m: 0.55, r: 0.35 }), [0, 0, 0], mot, 32).rotation.z = Math.PI / 2;
-    const mshaft = k.cyl(0.08, 0.08, 0.5, k.mat(0xcfd6e2, { m: 0.9, r: 0.2 }), [0.7, 0, 0], mot, 12);
+    k.cyl(0.5, 0.5, 1.1, k.mat(0x9e652b, { m: 0.55, r: 0.35 }), [0, 0, 0], mot, 32).rotation.z = Math.PI / 2;
+    const mshaft = k.cyl(0.08, 0.08, 0.5, k.mat(0xe2dbcf, { m: 0.9, r: 0.2 }), [0.7, 0, 0], mot, 12);
     mshaft.rotation.z = Math.PI / 2;
     const mfan = k.box(0.05, 0.7, 0.16, k.mat(0xffc94d, { m: 0.3, r: 0.4 }), [0.98, 0, 0], mot);
     k.label('Belt motor', { pos: [0, 1.0, 0], parent: mot, h: 0.34, fs: 20 });
@@ -106,7 +106,7 @@ XIC(T1.DN) RES(C1)`;
         0.14,
         0.14,
         0.3,
-        k.mat(0x3b5a7a, { m: 0.6, r: 0.3 }),
+        k.mat(0x615a54, { m: 0.6, r: 0.3 }),
         [EYE_X, EYE_Y, z - Math.sign(z) * 0.2],
         undefined,
         16
@@ -122,7 +122,7 @@ XIC(T1.DN) RES(C1)`;
 
     /* ----- operator pedestal ----- */
     const ped = k.group([-4.2, 0, 3.0]);
-    k.rbox(1.6, 1.2, 0.8, 0.1, k.mat(0x3a475c, { m: 0.5, r: 0.45 }), [0, 0.6, 0], ped);
+    k.rbox(1.6, 1.2, 0.8, 0.1, k.mat(0x504b46, { m: 0.5, r: 0.45 }), [0, 0.6, 0], ped);
     const bStart = k.cyl(
       0.26,
       0.28,
@@ -167,7 +167,7 @@ XIC(T1.DN) RES(C1)`;
     });
     k.label('Run (green)\nSwap (amber)', { pos: [0, 2.9, 0], parent: tower, h: 0.5, fs: 18 });
     const cab = k.group([-3.2, 0, -3.8]);
-    k.rbox(3.0, 3.2, 1.2, 0.1, k.mat(0x39465c, { m: 0.5, r: 0.45 }), [0, 1.6, 0], cab);
+    k.rbox(3.0, 3.2, 1.2, 0.1, k.mat(0x504a45, { m: 0.5, r: 0.45 }), [0, 1.6, 0], cab);
     const cabScr = k.screen(2.5, 1.4, 512);
     cabScr.position.set(0, 1.9, 0.63);
     cab.add(cabScr);
@@ -184,7 +184,7 @@ XIC(T1.DN) RES(C1)`;
       k.box(0.08, 0.9, 3.5, cartonMat, [-1.2, 0.45, 0], g);
       return { g, z, boxes: 0 };
     };
-    k.rbox(3.4, 0.35, 15.5, 0.1, k.mat(0x2a3446, { m: 0.5, r: 0.4 }), [4.5, 0.18, 0]);
+    k.rbox(3.4, 0.35, 15.5, 0.1, k.mat(0x3c3834, { m: 0.5, r: 0.4 }), [4.5, 0.18, 0]);
     let cartons = [mkCarton(0)];
     let active = cartons[0];
     let entering = null,
@@ -227,9 +227,9 @@ XIC(T1.DN) RES(C1)`;
       cabScr.userData.draw((g, w, h) => {
         const m = ctl.rt.mem,
           o = ctl.rt.physOut;
-        g.fillStyle = '#071423';
+        g.fillStyle = '#181512';
         g.fillRect(0, 0, w, h);
-        g.fillStyle = '#9db4d0';
+        g.fillStyle = '#bfb8ae';
         g.font = `600 ${h * 0.14}px "Segoe UI", sans-serif`;
         g.textAlign = 'left';
         g.fillText('BOX COUNT  (C1)', 18, h * 0.2);
@@ -237,11 +237,11 @@ XIC(T1.DN) RES(C1)`;
         g.font = `700 ${h * 0.46}px Consolas, monospace`;
         g.fillText(`${m['C1.ACC'] || 0} / ${ctl.preset}`, 18, h * 0.64);
         g.font = `700 ${h * 0.12}px Consolas, monospace`;
-        g.fillStyle = o.RUN ? '#4df0c6' : '#8aa0bd';
+        g.fillStyle = o.RUN ? '#51ec85' : '#aea599';
         g.fillText(o.RUN ? 'RUN' : 'STOP', 14, h * 0.92);
-        g.fillStyle = o.BELT ? '#4df0c6' : '#8aa0bd';
+        g.fillStyle = o.BELT ? '#51ec85' : '#aea599';
         g.fillText('BELT ' + (o.BELT ? 'ON' : 'off'), w * 0.3, h * 0.92);
-        g.fillStyle = o.SWAP ? '#ffc94d' : '#8aa0bd';
+        g.fillStyle = o.SWAP ? '#ffc94d' : '#aea599';
         g.fillText('SWAP ' + (o.SWAP ? 'ON' : 'off'), w * 0.65, h * 0.92);
       });
     let mA = 0,

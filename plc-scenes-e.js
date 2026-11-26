@@ -12,7 +12,7 @@
       text: 'The HMI (client) sends a request, "read holding registers 0 to 9". The PLC (server) answers with the values. Nothing moves unless the client asks, so the HMI repeats the question every second or so (polling).',
       len: 3.6,
       steps: [
-        { at: 0.2, from: 'hmi', to: 'plc', label: 'Request:\nread regs 0-9', color: 0x6fd0ff },
+        { at: 0.2, from: 'hmi', to: 'plc', label: 'Request:\nread regs 0-9', color: 0x7af4a3 },
         { at: 1.7, from: 'plc', to: 'hmi', label: 'Response:\n10 values', color: 0x7dffcb }
       ]
     },
@@ -39,7 +39,7 @@
       text: "SCADA browses the PLC's tag tree once, then subscribes. After that the PLC pushes a message only when a value changes, with a timestamp and quality. It adds security: certificates and encryption.",
       len: 4,
       steps: [
-        { at: 0.2, from: 'scada', to: 'plc', label: 'Subscribe:\nTank level', color: 0x6fd0ff },
+        { at: 0.2, from: 'scada', to: 'plc', label: 'Subscribe:\nTank level', color: 0x7af4a3 },
         { at: 1.5, from: 'plc', to: 'scada', label: 'Level 62.4 %\n(good)', color: 0x7dffcb },
         { at: 2.7, from: 'plc', to: 'scada', label: 'Level 62.9 %\n(changed)', color: 0x7dffcb }
       ]
@@ -49,7 +49,7 @@
       text: 'A gateway publishes values to a topic on a broker. Anyone subscribed (a dashboard, a cloud service) receives them. The PLC never has to accept incoming connections, which is good for security.',
       len: 3.4,
       steps: [
-        { at: 0.2, from: 'plc', to: 'cloud', label: 'PUBLISH\nplant/tank/level', color: 0xd9c2ff },
+        { at: 0.2, from: 'plc', to: 'cloud', label: 'PUBLISH\nplant/tank/level', color: 0xeae3d7 },
         { at: 1.7, from: 'cloud', to: 'scada', label: 'Delivered to\nsubscriber', color: 0x7dffcb }
       ]
     }
@@ -90,16 +90,16 @@
     const ctl = { S, mode: 'modbus', handlers: [], selected: null, packets: 0 };
     ctl.onChange = fn => ctl.handlers.push(fn);
     const nodes = {};
-    const dark = k.mat(0x39465c, { m: 0.5, r: 0.45 });
+    const dark = k.mat(0x504a45, { m: 0.5, r: 0.45 });
     // the switch
     const sw = k.group([0, 0, 0]);
-    k.rbox(2.6, 0.7, 1.4, 0.1, k.mat(0x2b6b5e, { m: 0.5, r: 0.4 }), [0, 0.35, 0], sw);
+    k.rbox(2.6, 0.7, 1.4, 0.1, k.mat(0x504b46, { m: 0.5, r: 0.4 }), [0, 0.35, 0], sw);
     for (let i = 0; i < 6; i++) k.led(HEX.green, [-1.0 + i * 0.4, 0.72, 0.5], sw, 0.05).set(true);
     k.label('Ethernet switch', { pos: [0, 1.4, 0], parent: sw, h: 0.4, fs: 22 });
     const mk = {
       plc: g => {
-        k.rbox(2.4, 1.8, 1.2, 0.1, k.mat(0x2e5fb0, { m: 0.4, r: 0.4 }), [0, 0.9, 0], g);
-        k.box(2.0, 0.9, 0.05, k.mat(0x0b1017), [0, 1.0, 0.62], g);
+        k.rbox(2.4, 1.8, 1.2, 0.1, k.mat(0xb06f2e, { m: 0.4, r: 0.4 }), [0, 0.9, 0], g);
+        k.box(2.0, 0.9, 0.05, k.mat(0x13110f), [0, 1.0, 0.62], g);
         k.led(HEX.green, [-0.8, 1.35, 0.66], g).set(true);
       },
       hmi: g => {
@@ -110,9 +110,9 @@
         sc.rotation.x = 0;
         g.add(sc);
         sc.userData.draw((c, w, h) => {
-          c.fillStyle = '#0b2438';
+          c.fillStyle = '#26211d';
           c.fillRect(0, 0, w, h);
-          c.fillStyle = '#4df0c6';
+          c.fillStyle = '#51ec85';
           c.font = `700 ${h * 0.2}px sans-serif`;
           c.fillText('TANK 62%', 12, h * 0.4);
           c.fillStyle = '#ffd166';
@@ -126,16 +126,16 @@
             1.6,
             1.0,
             0.08,
-            k.mat([0xffc94d, 0xff8a4c, 0xb98cff][i], { m: 0.3, r: 0.5 }),
+            k.mat([0xffc94d, 0xff8a4c, 0xffe88c][i], { m: 0.3, r: 0.5 }),
             [-0.9 + i * 0.9, 0.8, 0],
             g
           );
       },
       vfd: g => {
         k.rbox(1.4, 2.0, 1.0, 0.1, k.mat(0x555f73, { m: 0.5, r: 0.4 }), [0, 1.0, 0], g);
-        const f = k.cyl(0.4, 0.4, 0.1, k.mat(0x20262f, { m: 0.5 }), [0, 0.6, 0.55], g, 24);
+        const f = k.cyl(0.4, 0.4, 0.1, k.mat(0x2c2723, { m: 0.5 }), [0, 0.6, 0.55], g, 24);
         f.rotation.x = Math.PI / 2;
-        k.cyl(0.5, 0.5, 0.9, k.mat(0x2b5f9e, { m: 0.55, r: 0.35 }), [1.8, 0.5, 0], g, 24).rotation.z =
+        k.cyl(0.5, 0.5, 0.9, k.mat(0x9e652b, { m: 0.55, r: 0.35 }), [1.8, 0.5, 0], g, 24).rotation.z =
           Math.PI / 2;
       },
       scada: g => {
@@ -145,9 +145,9 @@
         sc.position.set(0, 1.8, 0.1);
         g.add(sc);
         sc.userData.draw((c, w, h) => {
-          c.fillStyle = '#0b2438';
+          c.fillStyle = '#26211d';
           c.fillRect(0, 0, w, h);
-          c.strokeStyle = '#4df0c6';
+          c.strokeStyle = '#51ec85';
           c.lineWidth = 3;
           c.beginPath();
           for (let x = 0; x < w; x += 6) c.lineTo(x, h * 0.55 + Math.sin(x / 18) * h * 0.2);
@@ -156,7 +156,7 @@
         k.rbox(2.0, 0.12, 0.8, 0.05, dark, [0, 0.55, 0.9], g);
       },
       cloud: g => {
-        const m = k.mat(0xdde8f7, { m: 0, r: 0.9 });
+        const m = k.mat(0xf0ece4, { m: 0, r: 0.9 });
         [
           [-0.9, 1.1, 0, 0.8],
           [0, 1.4, 0, 1.0],
@@ -186,7 +186,7 @@
         ],
         1.2
       );
-      k.tube(c, 0.06, k.mat(0x4fe3e0, { m: 0.3, r: 0.5 }));
+      k.tube(c, 0.06, k.mat(0x4fe380, { m: 0.3, r: 0.5 }));
       nodes[id] = { g, glow, curve: c, pulse: 0 };
     });
     // packets
@@ -320,10 +320,10 @@ XIC(S4) OTE(EW_Y)
     ctl.rt = new PLCEngine.Runtime(ctl.prog, IO);
     ctl.onScan = fn => ctl.handlers.push(fn);
     // roads
-    const asph = k.mat(0x1d2430, { m: 0.1, r: 0.8 });
+    const asph = k.mat(0x2b2622, { m: 0.1, r: 0.8 });
     k.box(34, 0.1, 4.4, asph, [0, 0.05, 0]);
     k.box(4.4, 0.1, 34, asph, [0, 0.06, 0]);
-    const line = k.mat(0xdfe6f2, { m: 0, r: 0.6 });
+    const line = k.mat(0xefeae2, { m: 0, r: 0.6 });
     for (let i = -16; i <= 16; i += 2) {
       if (Math.abs(i) > 3) {
         k.box(1.0, 0.02, 0.1, line, [i, 0.12, 0]);
@@ -344,7 +344,7 @@ XIC(S4) OTE(EW_Y)
       const g = k.group([x, 0, z]);
       g.rotation.y = ry;
       k.cyl(0.08, 0.08, 3.0, k.mat(0x59667d, { m: 0.7, r: 0.4 }), [0, 1.5, 0], g, 10);
-      k.box(0.6, 1.7, 0.5, k.mat(0x151a22, { m: 0.3, r: 0.5 }), [0, 3.2, 0], g);
+      k.box(0.6, 1.7, 0.5, k.mat(0x1f1b18, { m: 0.3, r: 0.5 }), [0, 3.2, 0], g);
       const lamps = [
         [HEX.red, 'R', 3.75],
         [HEX.amber, 'Y', 3.2],
@@ -377,21 +377,21 @@ XIC(S4) OTE(EW_Y)
       { axis: 'EW', dx: 1, dz: 0, x: -17, z: -0.95, stop: -3.2 },
       { axis: 'EW', dx: -1, dz: 0, x: 17, z: 0.95, stop: 3.2 }
     ];
-    const colors = [0xff6b6b, 0x5aa8ff, 0xffd166, 0x7dffcb, 0xd9c2ff, 0xe6e9ef];
+    const colors = [0xff6b6b, 0xffac5a, 0xffd166, 0x7dffcb, 0xeae3d7, 0xefece6];
     let cars = [];
     let ci = 0;
     // one template per colour; every car is a clone that shares its geometry and materials
     const carTemplates = colors.map(c => {
       const g = new T.Group();
       k.rbox(0.95, 0.5, 1.9, 0.18, k.mat(c, { m: 0.5, r: 0.3 }), [0, 0.45, 0], g);
-      k.rbox(0.8, 0.4, 1.0, 0.15, k.mat(0x1a2536, { m: 0.2, r: 0.2 }), [0, 0.85, -0.1], g).castShadow = false;
+      k.rbox(0.8, 0.4, 1.0, 0.15, k.mat(0x2d2823, { m: 0.2, r: 0.2 }), [0, 0.85, -0.1], g).castShadow = false;
       [
         [-0.5, -0.6],
         [0.5, -0.6],
         [-0.5, 0.6],
         [0.5, 0.6]
       ].forEach(([x, z]) => {
-        const w = k.cyl(0.2, 0.2, 0.15, k.mat(0x0b0e13), [x, 0.2, z], g, 12);
+        const w = k.cyl(0.2, 0.2, 0.15, k.mat(0x110f0d), [x, 0.2, z], g, 12);
         w.rotation.z = Math.PI / 2;
         w.castShadow = false;
       });

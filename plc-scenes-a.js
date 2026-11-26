@@ -4,16 +4,16 @@
 const Scenes = (() => {
   const T = () => window.THREE;
   const HEX = {
-    steel: 0x9aa7ba,
-    dark: 0x1c222d,
-    plastic: 0x2b3340,
-    panel: 0x10151d,
+    steel: 0xb4aba0,
+    dark: 0x292420,
+    plastic: 0x393632,
+    panel: 0x191614,
     green: 0x3ecf8e,
-    blue: 0x4c8dff,
+    blue: 0xffa64c,
     amber: 0xffc94d,
     orange: 0xff8a4c,
-    purple: 0xb98cff,
-    cyan: 0x4fe3e0,
+    purple: 0xffe88c,
+    cyan: 0x4fe380,
     red: 0xff5c6c,
     copper: 0xc8793a
   };
@@ -48,20 +48,20 @@ const Scenes = (() => {
     ctl.onSelect = fn => ctl.handlers.push(fn);
 
     // back panel and DIN rail
-    k.rbox(15.4, 5.6, 0.2, 0.15, k.mat(0x2d3646, { m: 0.35, r: 0.5 }), [0, 2.3, -0.9]);
-    k.box(15, 0.34, 0.14, k.mat(0xc7d0dc, { m: 0.95, r: 0.25 }), [0, 1.9, -0.78]);
+    k.rbox(15.4, 5.6, 0.2, 0.15, k.mat(0x3e3a35, { m: 0.35, r: 0.5 }), [0, 2.3, -0.9]);
+    k.box(15, 0.34, 0.14, k.mat(0xdcd4c7, { m: 0.95, r: 0.25 }), [0, 1.9, -0.78]);
 
     const mods = {};
     const bodyDark = c => k.mat(c, { m: 0.15, r: 0.5, unique: true });
     RACK_MODULES.forEach((m, i) => {
       const g = k.group([0, 0, 0]);
-      const body = k.rbox(1.5, 3.6, 1.5, 0.1, bodyDark(0x303a4a), [0, 1.9, 0], g);
+      const body = k.rbox(1.5, 3.6, 1.5, 0.1, bodyDark(0x413d39), [0, 1.9, 0], g);
       k.box(1.52, 0.28, 1.52, k.mat(m.color, { m: 0.1, r: 0.45 }), [0, 3.62, 0], g);
       // dark front window
       k.box(1.26, 1.9, 0.05, k.mat(HEX.panel, { m: 0.3, r: 0.25 }), [0, 2.35, 0.76], g);
       // terminal block (lifts forward when exploded)
       const tb = k.group([0, 0.62, 0.78], g);
-      k.rbox(1.34, 0.78, 0.42, 0.05, k.mat(0xaab4c4, { m: 0.3, r: 0.5 }), [0, 0, 0], tb);
+      k.rbox(1.34, 0.78, 0.42, 0.05, k.mat(0xc0b8ae, { m: 0.3, r: 0.5 }), [0, 0, 0], tb);
       const screws = [];
       for (let j = 0; j < 4; j++)
         for (let r = 0; r < 2; r++) {
@@ -99,7 +99,7 @@ const Scenes = (() => {
         scr.position.set(0.1, 2.0, 0.8);
         g.add(scr);
         info.screen = scr;
-        const port = k.box(0.5, 0.3, 0.1, k.mat(0x0b0f16, { m: 0.2, r: 0.4 }), [0.3, 1.45, 0.8], g);
+        const port = k.box(0.5, 0.3, 0.1, k.mat(0x12100f, { m: 0.2, r: 0.4 }), [0.3, 1.45, 0.8], g);
         info.link = k.led(HEX.green, [0.18, 1.62, 0.86], g, 0.03);
         info.link.set(true);
         k.cyl(0.14, 0.14, 0.1, k.mat(0x768196, { m: 0.8, r: 0.3 }), [-0.4, 1.6, 0.82], g).rotation.x =
@@ -127,7 +127,7 @@ const Scenes = (() => {
         leds.forEach(l => l.set(true));
       } else {
         for (let a = 0; a < 2; a++) {
-          k.box(0.5, 0.36, 0.14, k.mat(0x0b0f16, { m: 0.2, r: 0.4 }), [0, 2.9 - a * 0.7, 0.8], g);
+          k.box(0.5, 0.36, 0.14, k.mat(0x12100f, { m: 0.2, r: 0.4 }), [0, 2.9 - a * 0.7, 0.8], g);
           k.led(HEX.green, [0.18, 3.1 - a * 0.7, 0.88], g, 0.03).set(true);
         }
         k.label('ETH 1\nETH 2', { pos: [0, 1.6, 0.95], parent: g, h: 0.45, fs: 18 });
@@ -156,8 +156,8 @@ const Scenes = (() => {
         S.scene.remove(busMesh);
         busMesh.geometry.dispose();
       }
-      busMesh = k.tube(curve, 0.05, k.mat(0x6dd3ff, { m: 0.3, r: 0.3, e: 0x2a8fbf, ei: 0.5 }));
-      if (!busFlow) busFlow = k.flow(curve, { color: 0x9df3ff, size: 0.08, speed: 0.7, count: 26 });
+      busMesh = k.tube(curve, 0.05, k.mat(0x78f4a1, { m: 0.3, r: 0.3, e: 0x2abf5c, ei: 0.5 }));
+      if (!busFlow) busFlow = k.flow(curve, { color: 0xddd2bf, size: 0.08, speed: 0.7, count: 26 });
       busFlow.curve = curve;
       void x0;
     };
@@ -311,12 +311,12 @@ const Scenes = (() => {
       cpu.leds[1].set(false);
       if (cpu.screen)
         cpu.screen.userData.draw((g, w, h) => {
-          g.fillStyle = '#0c1d2e';
+          g.fillStyle = '#201d1a';
           g.fillRect(0, 0, w, h);
           g.fillStyle = '#7dffcb';
           g.font = `700 ${h * 0.34}px Consolas, monospace`;
           g.fillText('RUN', 10, h * 0.42);
-          g.fillStyle = '#9ec3e6';
+          g.fillStyle = '#e6c29e';
           g.font = `${h * 0.22}px Consolas, monospace`;
           g.fillText('scan ' + (Math.floor(t / 0.35) % 1000), 10, h * 0.8);
         });

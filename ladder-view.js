@@ -361,7 +361,7 @@ const LadderView = (() => {
       const g = c.getContext('2d');
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
-      g.fillStyle = '#081421';
+      g.fillStyle = '#171412';
       g.fillRect(0, 0, W, H);
       const x0 = 96,
         x1 = W - 10,
@@ -369,7 +369,7 @@ const LadderView = (() => {
       const px = i => x0 + (i / (n - 1)) * (x1 - x0);
       // one-second gridlines (scans are simulated time)
       g.strokeStyle = 'rgba(140,170,210,.16)';
-      g.fillStyle = '#9db4d0';
+      g.fillStyle = '#bfb8ae';
       g.font = '11px "Cascadia Mono", Consolas, monospace';
       g.lineWidth = 1;
       const perSec = 1000 / this.dt;
@@ -387,7 +387,7 @@ const LadderView = (() => {
       this.tracks.forEach((t, k) => {
         const yTop = 8 + k * rowH,
           yBot = yTop + rowH - 12;
-        g.fillStyle = '#cfe0f2';
+        g.fillStyle = '#eae3d7';
         g.font = '600 12px "Segoe UI", system-ui, sans-serif';
         g.textAlign = 'left';
         g.fillText(t.label || t.tag, 8, yTop + 15);
@@ -397,7 +397,7 @@ const LadderView = (() => {
         g.lineTo(x1, yBot + 0.5);
         g.stroke();
         if (!this.data.length) return;
-        const col = t.color || (t.kind === 'num' ? '#c4a6ff' : '#4df0c6');
+        const col = t.color || (t.kind === 'num' ? '#e0d6c5' : '#51ec85');
         g.strokeStyle = col;
         g.lineWidth = 2;
         g.beginPath();

@@ -9,7 +9,7 @@ const PanelView = (() => {
     red: 0xc3262f,
     white: 0xe6e8eb,
     green: 0x2f9a4d,
-    blue: 0x2a5bd7,
+    blue: 0xd7802a,
     cable: 0x3a3f47
   };
   const PLATE_Z = -1.21; // front face of the backplate
@@ -28,9 +28,9 @@ const PanelView = (() => {
       bloomThreshold: 1.6,
       exposure: 0.82,
       aoRadius: 0.35,
-      bgTop: '#2a3140',
-      bgMid: '#171c25',
-      bgBottom: '#0b0e14'
+      bgTop: '#393531',
+      bgMid: '#221e1a',
+      bgBottom: '#110f0e'
     });
     if (!S) return null;
     let lib;
@@ -240,7 +240,7 @@ const PanelView = (() => {
       S.scene.add(r);
       return r;
     };
-    const hoverRing = mkRing(0x7fe8ff),
+    const hoverRing = mkRing(0x89f5ad),
       selRing = mkRing(0xffb454);
     const hoverLabel = k.label('', { h: 0.3 });
     hoverLabel.visible = false;
@@ -263,7 +263,7 @@ const PanelView = (() => {
     /* ---------- probes ---------- */
     const probe = col => {
       const g = new T.Group();
-      const tip = new T.Mesh(new T.ConeGeometry(0.06, 0.4, 16), k.mat(0xd8dde4, { m: 0.9, r: 0.25 }));
+      const tip = new T.Mesh(new T.ConeGeometry(0.06, 0.4, 16), k.mat(0xe4e0d8, { m: 0.9, r: 0.25 }));
       tip.rotation.x = -Math.PI / 2;
       tip.position.z = 0.2;
       const body = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.9, 16), k.mat(col, { r: 0.35 }));
@@ -287,13 +287,13 @@ const PanelView = (() => {
     /* ---------- slots (build mode) ---------- */
     const slots = {};
     const slotMat = new T.MeshBasicMaterial({
-      color: 0x7fe8ff,
+      color: 0x89f5ad,
       transparent: true,
       opacity: 0.12,
       depthWrite: false,
       toneMapped: false
     });
-    const slotEdge = new T.LineBasicMaterial({ color: 0x7fe8ff, transparent: true, opacity: 0.7 });
+    const slotEdge = new T.LineBasicMaterial({ color: 0x89f5ad, transparent: true, opacity: 0.7 });
     ctl.showSlots = (ids, active) => {
       Object.values(slots).forEach(s => (cab.remove(s), S.picks.splice(S.picks.indexOf(s), 1)));
       for (const id of Object.keys(slots)) delete slots[id];
@@ -311,7 +311,7 @@ const PanelView = (() => {
         g.add(box, edges);
         g.position.set(L.pos[0], L.pos[1], PLATE_Z + 0.03);
         g.userData = { pick: true, slot: id };
-        const lab = k.label(id, { pos: [0, 0, sz.z + 0.2], parent: g, h: 0.38, color: '#9ff1ff' });
+        const lab = k.label(id, { pos: [0, 0, sz.z + 0.2], parent: g, h: 0.38, color: '#ddd3c1' });
         void lab;
         cab.add(g);
         S.picks.push(g);
@@ -398,7 +398,7 @@ const PanelView = (() => {
         tube.userData = { pick: true, wire: i };
         if (!w.fixed || ctl.mode !== 'build') S.picks.push(tube);
         const f = k.flow(curve, {
-          color: w.color === 'black' ? 0xffd36b : w.color === 'white' ? 0xbfe7ff : 0xff8a7a,
+          color: w.color === 'black' ? 0xffd36b : w.color === 'white' ? 0xe9e2d5 : 0xff8a7a,
           size: 0.05,
           speed: 0.6,
           parent: wireGroup
@@ -460,7 +460,7 @@ const PanelView = (() => {
       if (tog && q1) tog.rotation.x = q1.on && !q1.tripped ? -0.45 : q1.tripped ? 0 : 0.45;
       ['F1', 'F2', 'F3'].forEach(f => {
         const w = findIn(f, 'fh_window');
-        if (w && st(f)) w.material.color && w.material.color.setHex(st(f).blown ? 0x3a0d0d : 0xbfe3ff);
+        if (w && st(f)) w.material.color && w.material.color.setHex(st(f).blown ? 0x3a0d0d : 0xe9e2d5);
       });
       if (pm) {
         setLed('PM1', 'pm_led_ok', 0x35e07a, pm.ok);

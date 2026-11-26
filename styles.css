@@ -5,22 +5,22 @@
    fonts that ship with Windows (Bahnschrift, Segoe UI, Cascadia Mono), with safe fallbacks. */
 :root {
   color-scheme: dark;
-  --bg: #0d121a;
-  --panel: #161e2b;
-  --panel2: #1e2939;
-  --ink: #eef2f8;
-  --muted: #b3bfd1;
-  --line: #2e3c52;
-  --ui: #8296b1;
+  --bg: #161311;
+  --panel: #24201d;
+  --panel2: #312b26;
+  --ink: #f7f4ef;
+  --muted: #c9c3bb;
+  --line: #44403c;
+  --ui: #a69b8d;
   --accent: #ffb454;
   --accent-ink: #ffc373;
   --on-accent: #1b1203;
-  --good: #63e2b7;
+  --good: #63e28d;
   --bad: #ff9a9a;
   --sun: #ffd166;
   --star: #ffd166;
-  --focus: #9ceaff;
-  --screen: #081421;
+  --focus: #dcd1bf;
+  --screen: #171412;
   --screen-ink: #e6fff5;
   --radius: 12px;
   --radius-lg: 18px;
@@ -38,22 +38,22 @@ body[data-audience='kids'] {
   --bg: #fff6e2;
   --panel: #ffffff;
   --panel2: #fff0c9;
-  --ink: #1b2440;
-  --muted: #465072;
-  --line: #1b2440;
-  --ui: #1b2440;
-  --accent: #2457ff;
-  --accent-ink: #1c44d6;
+  --ink: #332d28;
+  --muted: #625c56;
+  --line: #332d28;
+  --ui: #332d28;
+  --accent: #ff9224;
+  --accent-ink: #d6791c;
   --on-accent: #ffffff;
-  --good: #0a7350;
+  --good: #0c712e;
   --bad: #b8232a;
   --sun: #ffc933;
   --star: #a85f00;
-  --focus: #1b2440;
+  --focus: #332d28;
   --radius: 16px;
   --radius-lg: 24px;
-  --shadow: 0 5px 0 #1b2440;
-  --btn-shadow: 0 3px 0 #1b2440;
+  --shadow: 0 5px 0 #332d28;
+  --btn-shadow: 0 3px 0 #332d28;
 }
 * {
   box-sizing: border-box;
@@ -270,7 +270,7 @@ footer {
   height: 40px;
   border-radius: 12px;
   background: var(--sun);
-  color: #1b2440;
+  color: #332d28;
   font-size: 26px;
   line-height: 1;
 }
@@ -536,7 +536,7 @@ body[data-audience='kids'] .lesson-card {
 }
 .done .num {
   background: var(--good);
-  color: #06281c;
+  color: #1a1714;
 }
 body[data-audience='kids'] .done .num {
   color: #fff;
@@ -608,7 +608,7 @@ body.reading main > #reader {
   width: 100%;
   background: var(--screen);
   border-radius: var(--radius);
-  border: 1.5px solid #2e4666;
+  border: 1.5px solid #4f4a45;
 }
 .reader-fig figcaption {
   font-size: 0.88em;
@@ -722,7 +722,7 @@ body.reading main > #reader {
   place-items: center;
   font: 700 12px var(--mono);
   background: var(--good);
-  color: #06281c;
+  color: #1a1714;
 }
 .step-now {
   display: flex;
@@ -999,7 +999,7 @@ pre {
   font-family: var(--mono);
   font-size: 0.95em;
   background: var(--screen);
-  border: 1.5px solid #2e4666;
+  border: 1.5px solid #4f4a45;
   border-left: 5px solid var(--accent);
   border-radius: var(--radius);
   padding: 14px 16px;
@@ -1022,15 +1022,15 @@ pre {
   display: block;
   background: var(--screen);
   border-radius: var(--radius);
-  border: 1.5px solid #2e4666;
+  border: 1.5px solid #4f4a45;
 }
 .lamp {
   width: 80px;
   height: 80px;
   border-radius: 50%;
   display: inline-block;
-  background: #3b4c65;
-  border: 5px solid #8da2be;
+  background: #56504a;
+  border: 5px solid #b0a79b;
   margin: 16px;
 }
 .lamp.on {
@@ -1041,14 +1041,14 @@ pre {
   height: 28px;
   max-width: 530px;
   background: var(--screen);
-  border: 1.5px solid #2e4666;
+  border: 1.5px solid #4f4a45;
   border-radius: 10px;
   overflow: hidden;
 }
 .meter span {
   display: block;
   height: 100%;
-  background: #80e2d3;
+  background: #80e2a1;
   width: 0;
 }
 .kid-tip {
@@ -1056,7 +1056,7 @@ pre {
   border: 2.5px solid var(--ink);
   border-radius: var(--radius);
   padding: 10px 14px;
-  color: #1b2440;
+  color: #332d28;
   font-weight: 700;
 }
 
@@ -1110,7 +1110,7 @@ body[data-audience='kids'] .cards button {
   text-align: center;
   background: var(--screen);
   color: var(--screen-ink);
-  border-color: #2e4666;
+  border-color: #4f4a45;
 }
 .cards button.down,
 body[data-audience='kids'] .cards button.down {
@@ -1141,7 +1141,7 @@ body[data-audience='kids'] .cards button.down {
 .loadbar {
   height: 26px;
   background: var(--screen);
-  border: 1.5px solid #2e4666;
+  border: 1.5px solid #4f4a45;
   border-radius: 99px;
   overflow: hidden;
   position: relative;
@@ -1150,7 +1150,7 @@ body[data-audience='kids'] .cards button.down {
   display: block;
   height: 100%;
   width: 0;
-  background: #63e2b7;
+  background: #63e28d;
 }
 .loadbar span.over {
   background: #ff7b7b;
@@ -1275,7 +1275,7 @@ body[data-audience='none'] {
   border-radius: 28px;
   text-align: left;
   font-weight: 600;
-  border: 3px solid #1b2440;
+  border: 3px solid #332d28;
 }
 .door:hover,
 .door:focus-visible {
@@ -1283,23 +1283,23 @@ body[data-audience='none'] {
 }
 .door-kids {
   background: #fff6e2 url(electric-background.svg) 0 0/420px 340px;
-  color: #1b2440;
+  color: #332d28;
   box-shadow: 0 8px 0 #ffc933;
 }
 .door-adults {
-  background: #161e2b;
+  background: #24201d;
   background-image:
     linear-gradient(#ffffff0a 1px, transparent 1px), linear-gradient(90deg, #ffffff0a 1px, transparent 1px);
   background-size: 28px 28px;
-  color: #eef2f8;
+  color: #f7f4ef;
   border-color: #ffb454;
   box-shadow: 0 8px 0 #7a4f12;
 }
 .door-art {
   width: 100%;
   border-radius: 18px;
-  background: #081421;
-  border: 2px solid #1b2440;
+  background: #171412;
+  border: 2px solid #332d28;
 }
 .door-title {
   font: 700 44px/1 var(--display);
@@ -1309,10 +1309,10 @@ body[data-audience='none'] {
   max-width: 380px;
 }
 .door-kids .door-text {
-  color: #2f3a5e;
+  color: #4b4642;
 }
 .door-adults .door-text {
-  color: #cdd7e6;
+  color: #e5dcce;
 }
 .door-go {
   margin-top: 8px;
@@ -1321,7 +1321,7 @@ body[data-audience='none'] {
   font-weight: 800;
 }
 .door-kids .door-go {
-  background: #2457ff;
+  background: #ff9224;
   color: #fff;
 }
 .door-adults .door-go {
@@ -1529,9 +1529,9 @@ label.button {
   display: grid;
   place-items: center;
   border-radius: var(--radius-lg);
-  border: 1.5px solid #2e3c52;
-  background: radial-gradient(120% 90% at 50% 0%, #1d3050 0%, #0d1626 55%, #070b14 100%);
-  color: #eaf6ff;
+  border: 1.5px solid #44403c;
+  background: radial-gradient(120% 90% at 50% 0%, #3a3633 0%, #1d1916 55%, #0f0d0c 100%);
+  color: #f8f5f1;
 }
 .hero3d-play {
   display: grid;
@@ -1542,5 +1542,5 @@ label.button {
 }
 .hero3d-play p {
   margin: 0;
-  color: #cfe0f2;
+  color: #eae3d7;
 }

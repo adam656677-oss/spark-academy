@@ -751,6 +751,11 @@
             )
           );
           save({ ['built_' + (adv ? 'adv' : 'basic')]: assisted ? 'assisted' : 'solo' });
+          if (window.SparkFX)
+            SparkFX.win(
+              assisted ? 150 : 300,
+              assisted ? 'Panel commissioned!' : 'Panel commissioned with no help!'
+            );
         }
       };
       meter.addEventListener('reading', e => {
@@ -980,6 +985,7 @@
           const f = solvedSet();
           f[fault.id] = { readings, wrongGuesses };
           save({ faults: f });
+          if (window.SparkFX) SparkFX.win(Math.max(40, 120 - wrongGuesses * 20), 'Cabinet fixed and proven!');
           body.prepend(
             el(
               'div',
