@@ -111,7 +111,22 @@
     softstart: [
       '3D',
       'A second real well panel with a soft starter, MAIN and BYPASS contactors: tour it, watch the ramp and soft stop, and troubleshoot eleven call-outs.'
-    ]
+    ],
+    'ind-oneline': ['2D', 'Plant one-line diagram: hunt the symbols against the clock.'],
+    'ind-motor': ['2D', 'Motor branch circuit calculator to NEC Article 430, plus a timed sizing challenge.'],
+    'ind-wire': ['2D', 'Ampacity derating and a live conduit cross-section filling up.'],
+    'ind-xfmr': ['2D', 'Transformer currents, fault current through %Z, and rotating delta-wye phasors.'],
+    'ind-ground': [
+      '2D',
+      'Ground faults on solid, ungrounded and HRG systems; find the faulted feeder with a pulser.'
+    ],
+    'ind-coord': ['2D', 'Drag breaker settings on time-current curves until they coordinate.'],
+    'ind-arc': ['2D', 'NFPA 70E table method, approach boundaries, and dress the worker against the clock.'],
+    'ind-vfd': ['2D', 'Run a VFD: DC bus, PWM, V/Hz; then fix five drive call-outs.'],
+    'ind-mcc': ['3D', 'A 3D motor control center lineup: find buckets and put the lockout steps in order.'],
+    'ind-ats': ['2D', 'Standby generator and transfer switch: pull the utility and watch the timers.'],
+    'ind-pq': ['2D', 'Build harmonics into a wave, watch the neutral current, and size PF capacitors.'],
+    'ind-hazloc': ['2D', 'Classify hazardous locations and decode equipment markings, rapid fire.']
   };
 
   /* ---------- section renderer ---------- */
@@ -349,7 +364,8 @@
           class: 'lead',
           text: easy
             ? 'PLCs are the little computers that run factories. Open 3D machines, press buttons, and watch what the PLC decides.'
-            : 'Twenty modules from "what is a PLC?" to building and fixing real control cabinets, including a real well station panel: 3D animated labs, a ladder logic workbench with live power flow and timing diagrams, quizzes, and the best free tutorials.'
+            : PLC_MODULES.length +
+              ' modules from "what is a PLC?" to building and fixing real control cabinets and a full industrial electricity stage: 3D animated labs, a ladder logic workbench with live power flow and timing diagrams, quizzes, and the best free tutorials.'
         }),
         el(
           'div',
@@ -416,7 +432,7 @@
         'div',
         { class: 'sec-head' },
         el('div', { class: 'eyebrow', text: 'Learning path' }),
-        el('h2', { id: 'pathh', text: PLC_MODULES.length + ' modules, four stages' })
+        el('h2', { id: 'pathh', text: PLC_MODULES.length + ' modules, ' + PLC_STAGES.length + ' stages' })
       )
     );
     PLC_STAGES.forEach(([sid, title, desc]) => {

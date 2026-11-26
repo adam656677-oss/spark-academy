@@ -1,4 +1,4 @@
-/* PLC Academy curriculum: 19 modules in four stages. Every module has a big idea (Kids and Adults wording),
+/* PLC Academy curriculum: the core modules (Stage 5 is in industrial-content.js). Every module has a big idea (Kids and Adults wording),
    explanation sections (some Adults-only), one or more labs, a five-question quiz, and curated free tutorials.
    A quiz entry is q(question, [right answer, wrong, wrong], reason): the right answer is written first and
    the page shuffles the choices. */

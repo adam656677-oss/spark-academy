@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const read = f => fs.readFileSync(__dirname + '/' + f, 'utf8');
 const { PLC_MODULES: M, PLC_STAGES: S, PLC_RESOURCE_GROUPS: G } = require('./plc-content.js');
+require('./industrial-content.js'); // Stage 5 adds its modules to the same lists
 let n = 0;
 const t = (name, f) => {
   f();
@@ -28,13 +29,25 @@ const LABS = [
   'cabinet-build',
   'cabinet-fix',
   'station',
-  'softstart'
+  'softstart',
+  'ind-oneline',
+  'ind-motor',
+  'ind-wire',
+  'ind-xfmr',
+  'ind-ground',
+  'ind-coord',
+  'ind-arc',
+  'ind-vfd',
+  'ind-mcc',
+  'ind-ats',
+  'ind-pq',
+  'ind-hazloc'
 ];
 
-t('20 modules in four stages, with unique ids and every stage used', () => {
-  assert.equal(M.length, 20);
-  assert.equal(new Set(M.map(m => m.id)).size, 20);
-  assert.equal(S.length, 4);
+t('32 modules in five stages, with unique ids and every stage used', () => {
+  assert.equal(M.length, 32);
+  assert.equal(new Set(M.map(m => m.id)).size, 32);
+  assert.equal(S.length, 5);
   for (const [id] of S)
     assert(
       M.some(m => m.stage === id),
@@ -131,7 +144,9 @@ t('Every lab id is registered by a lab script', () => {
     'plc-labs-more.js',
     'plc-labs-workshop.js',
     'plc-labs-well.js',
-    'plc-labs-station.js'
+    'plc-labs-station.js',
+    'plc-labs-industrial-a.js',
+    'plc-labs-industrial-b.js'
   ]
     .map(read)
     .join('\n');

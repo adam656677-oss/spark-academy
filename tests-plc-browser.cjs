@@ -23,6 +23,7 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 const { PLC_MODULES } = require('./plc-content.js');
+require('./industrial-content.js'); // adds Stage 5 to the same list
 const LABS = [
   'rack',
   'scan',
@@ -41,7 +42,19 @@ const LABS = [
   'cabinet-build',
   'cabinet-fix',
   'station',
-  'softstart'
+  'softstart',
+  'ind-oneline',
+  'ind-motor',
+  'ind-wire',
+  'ind-xfmr',
+  'ind-ground',
+  'ind-coord',
+  'ind-arc',
+  'ind-vfd',
+  'ind-mcc',
+  'ind-ats',
+  'ind-pq',
+  'ind-hazloc'
 ];
 const LABS_3D = [
   'rack',
@@ -55,7 +68,8 @@ const LABS_3D = [
   'cabinet-build',
   'cabinet-fix',
   'station',
-  'softstart'
+  'softstart',
+  'ind-mcc'
 ];
 const NM = PLC_MODULES.length;
 const glArgs = [
@@ -118,7 +132,7 @@ const glArgs = [
         await page.goto(root + '#m/' + m.id);
         await page.waitForSelector('h1#h1');
         await page.waitForSelector(
-          '.lab-panel .stage canvas, .lab-panel .g3d-msg, .lab-panel .lv-host, .lab-panel .lab-wiring, .lab-panel .lab-data, .lab-panel .lab-safety, .lab-panel .lab-trouble, .lab-panel .lab-lang',
+          '.lab-panel .stage canvas, .lab-panel .g3d-msg, .lab-panel .lv-host, .lab-panel .lab-wiring, .lab-panel .lab-data, .lab-panel .lab-safety, .lab-panel .lab-trouble, .lab-panel .lab-lang, .lab-panel .ind-grid, .lab-panel .drill',
           { timeout: 15000 }
         );
         await page.waitForTimeout(250);

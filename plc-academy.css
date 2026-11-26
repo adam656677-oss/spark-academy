@@ -2175,3 +2175,211 @@ body.focus-mode .lesson-sec:not([hidden]) {
   font-weight: 700;
   color: var(--accent-ink);
 }
+
+/* ---------- Stage 5: industrial electricity labs ---------- */
+.ind-grid {
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+}
+.ind-fig {
+  border-radius: 14px;
+  background: radial-gradient(120% 90% at 50% 0%, #1b1f18, #0a0c09 70%);
+  border: 6px solid #2a2622;
+  box-shadow:
+    inset 0 0 0 1px #000,
+    0 12px 30px #000a;
+  padding: 8px;
+}
+.ind-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ind-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.oneline [data-sym] {
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.oneline [data-sym]:hover,
+.oneline [data-sym]:focus-visible {
+  filter: drop-shadow(0 0 6px #ffcc00);
+  outline: none;
+}
+.oneline [data-sym].hit-ok .ol,
+.oneline [data-sym].hit-ok path {
+  stroke: #43e37f !important;
+}
+.oneline [data-sym].hit-bad .ol,
+.oneline [data-sym].hit-bad path {
+  stroke: #ff5a4a !important;
+}
+.ind-out {
+  margin-top: 12px;
+}
+.ind-kv {
+  display: grid;
+  gap: 6px;
+}
+.ind-kv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--panel2);
+  border: 1px solid #000;
+  font-size: 0.95em;
+}
+body[data-audience='kids'] .ind-kv-row {
+  border: 2px solid #17130e;
+}
+.ind-kv-row b {
+  text-align: right;
+  color: var(--ink);
+}
+.ind-kv-row.hot b {
+  color: var(--accent-ink);
+}
+.ind-kv-row.bad b {
+  color: var(--bad);
+}
+.ind-bars {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.ind-bar {
+  display: grid;
+  grid-template-columns: 8em 1fr 6em;
+  align-items: center;
+  gap: 10px;
+  font: 600 0.9em var(--cond);
+}
+.ind-bar i {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  box-shadow: 0 0 10px #0008;
+}
+.ind-bar b {
+  font-family: var(--mono);
+  text-align: right;
+}
+.ind-verdict {
+  margin-top: 10px;
+  font-weight: 700;
+  font-size: 1.05em;
+}
+.ind-verdict.ok {
+  color: var(--good);
+}
+.ind-verdict.bad {
+  color: var(--bad);
+}
+.drill {
+  margin: 20px 0;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background:
+    var(--screw) 8px 8px / 10px 10px no-repeat,
+    var(--screw) calc(100% - 8px) 8px / 10px 10px no-repeat,
+    var(--plate);
+  border: 1px solid #000;
+  box-shadow:
+    var(--shadow),
+    inset 0 3px 0 #ff6b1a;
+}
+body[data-audience='kids'] .drill {
+  border: 2.5px solid #17130e;
+}
+.drill-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.drill-head h4 {
+  margin: 0;
+  flex: 1;
+}
+.drill-score {
+  font-weight: 700;
+  color: var(--good);
+}
+.drill-q {
+  font: 700 clamp(18px, 2vw, 22px) / 1.3 var(--display);
+  color: var(--ink);
+  margin: 10px 0;
+}
+.drill-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.drill-choices button {
+  justify-content: flex-start;
+  text-align: left;
+  text-transform: none;
+}
+.drill-in {
+  max-width: 180px;
+  font: 700 1.2em var(--mono) !important;
+}
+.order-list {
+  display: grid;
+  gap: 6px;
+  padding-left: 26px;
+  margin: 10px 0;
+}
+.order-list li {
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--panel2);
+  border: 1px solid #000;
+}
+.order-list li > * {
+  vertical-align: middle;
+}
+.order-list li button {
+  padding: 4px 10px;
+  margin-left: 6px;
+}
+.order-list li.ok {
+  box-shadow: inset 4px 0 0 var(--good);
+}
+.order-list li.bad {
+  box-shadow: inset 4px 0 0 var(--bad);
+}
+.order-t {
+  display: inline-block;
+  min-width: min(100%, 26em);
+}
+.ppe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.ppe-grid button {
+  text-transform: none;
+  justify-content: flex-start;
+  text-align: left;
+}
+.haz-mark {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.clamp-row {
+  margin-top: 6px;
+}
+@media (max-width: 960px) {
+  .ind-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
