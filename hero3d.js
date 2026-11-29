@@ -271,8 +271,8 @@ const Hero3D = (() => {
           w.pos[i * 3 + 2] = (w.p - 1) * 0.55;
         }
         w.g.attributes.position.needsUpdate = true;
+        const beadTime = S.reduced ? 0 : t;
         for (let i = 0; i < 26; i++) {
-          const beadTime = S.reduced ? 0 : t;
           const x = X0 + ((i / 26 + ((beadTime * 0.05) % 1)) % 1) * (X1 - X0);
           dummy.position.set(x, 1.7 * Math.sin(1.35 * x - a - w.p * ((2 * Math.PI) / 3)), (w.p - 1) * 0.55);
           dummy.updateMatrix();
