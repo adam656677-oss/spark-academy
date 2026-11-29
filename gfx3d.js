@@ -147,7 +147,7 @@ const Gfx3D = (() => {
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = o.exposure || 0.98;
+    renderer.toneMappingExposure = o.exposure ?? 1.02;
     renderer.shadowMap.enabled = o.shadows !== false;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -209,8 +209,8 @@ const Gfx3D = (() => {
     }
 
     /* ---------- lights ---------- */
-    scene.add(new THREE.HemisphereLight(0xe3daca, 0x2b2622, 0.3));
-    const key = new THREE.DirectionalLight(0xfff4e6, 2.3);
+    scene.add(new THREE.HemisphereLight(0xe3daca, 0x2b2622, 0.38));
+    const key = new THREE.DirectionalLight(0xfff4e6, 2.45);
     key.position.set(5, 9, 6);
     key.castShadow = renderer.shadowMap.enabled;
     key.shadow.mapSize.set(2048, 2048);
@@ -225,7 +225,7 @@ const Gfx3D = (() => {
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.03;
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xffb76f, 1.1);
+    const rim = new THREE.DirectionalLight(0xffb76f, 1.25);
     rim.position.set(-6, 4, -7);
     scene.add(rim);
     S.key = key;
