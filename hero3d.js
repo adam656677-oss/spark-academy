@@ -206,6 +206,12 @@ const Hero3D = (() => {
     head.rotation.z = -Math.PI / 2;
     head.position.set(1.15, 0, 1.4);
     arrow.add(shaft, head);
+    M.traverse(o => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
     k.label('Rotating magnetic field', { pos: [-4.4, 3.5, 0], h: 0.5, fs: 24 });
 
     // three phase waves
