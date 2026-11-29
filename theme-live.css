@@ -975,3 +975,8 @@ body[data-audience='kids'] .g3d .g3d-bar button[aria-pressed='true'] {
     inset 0 0 0 1px #ffcc0066,
     0 0 10px #ffcc0044;
 }
+
+/* Kids guide copy stays high-contrast on the warm enamel panel. */
+body[data-audience='kids'] #guideText {
+  color: #17130e !important;
+}
