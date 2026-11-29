@@ -18,6 +18,10 @@
   from { stroke-dashoffset: 700; }
   to { stroke-dashoffset: 0; }
 }
+@keyframes spark-text-in {
+  from { transform: translateY(4px); }
+  to { transform: translateY(0); }
+}
 @keyframes spark-pop {
   0% { opacity: 0; transform: scale(.94); }
   70% { opacity: 1; transform: scale(1.015); }
@@ -137,7 +141,7 @@ progress::-moz-progress-bar {
 #question,
 #feedback,
 #guideText {
-  animation: spark-soft-in .28s ease-out;
+  animation: spark-text-in .28s ease-out;
 }
 .answers button,
 .picks button,
