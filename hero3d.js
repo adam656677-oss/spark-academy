@@ -11,13 +11,32 @@ const Hero3D = (() => {
       max: 30,
       floor: false,
       autoRotate: false,
-      shadows: false,
+      shadows: true,
+      exposure: 1.08,
+      envIntensity: 0.68,
+      bloom: 0.82,
+      bloomThreshold: 0.95,
+      ao: true,
+      bgTop: '#25313b',
+      bgMid: '#111923',
+      bgBottom: '#05080c',
       fallbackText:
         "Three-phase power sends three AC waves, one third of a cycle apart, so a motor's magnetic field spins."
     });
     if (!S) return null;
     const T = S.THREE,
       k = S.k;
+    // A cool industrial rim and a warm copper key light give the metal real depth.
+    const coolRim = new T.PointLight(0x6ba9ff, 34, 22, 2);
+    coolRim.position.set(-7, 4, -4);
+    S.scene.add(coolRim);
+    const warmKey = new T.PointLight(0xffa45b, 26, 18, 2);
+    warmKey.position.set(-2, 3, 7);
+    S.scene.add(warmKey);
+    const topStrip = new T.DirectionalLight(0xdceaff, 1.15);
+    topStrip.position.set(1, 8, 3);
+    S.scene.add(topStrip);
+    S.scene.fog = new T.FogExp2(0x080d13, 0.009);
     const col = [0xff5c6c, 0xffd166, 0xffac5a];
     // stator ring, coils, rotor
     const M = new T.Group();
