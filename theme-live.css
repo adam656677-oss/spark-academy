@@ -1075,3 +1075,12 @@ body .g3d .g3d-bar button[aria-pressed='true'] {
   outline: 3px solid #ffcc00;
   outline-offset: 2px;
 }
+
+
+/* Illustrated lessons now read like technical HUD panels rather than flat clip-art cards. */
+.reader-fig svg,
+.diagram {
+  border-color: #596875;
+  box-shadow: inset 0 1px 0 #ffffff18, 0 10px 22px #0007;
+  filter: drop-shadow(0 5px 10px #0005);
+}
