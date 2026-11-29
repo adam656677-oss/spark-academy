@@ -2,7 +2,9 @@ name: Tests
 
 # Spark Academy is a website for Windows computers, so every check runs on Windows.
 on:
+  # Validate the main branch after merge; feature branches are validated by their PR run.
   push:
+    branches: [main]
   pull_request:
 
 # Keep only the newest validation run for each PR or branch; rapid fixes should not
