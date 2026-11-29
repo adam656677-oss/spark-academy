@@ -498,9 +498,7 @@ if (typeof document !== 'undefined') {
     if (!g.length) return;
     $('guideCount').textContent = `Guide · ${guideStep + 1} of ${g.length}`;
     $('guideText').textContent = g[guideStep];
-    // The Kids guide sits on a pale enamel panel; force its dark ink directly so
-    // later theme or lab styles cannot lower the text below WCAG AA contrast.
-    $('guideText').style.color = audience === 'kids' ? '#17130e' : '';
+
     $('guidePrev').disabled = guideStep === 0;
     $('guideNext').disabled = guideStep === g.length - 1;
   }
