@@ -1,0 +1,131 @@
+/* Styles for the shared 3D views (gfx3d.js). The scene is always a dark "instrument screen",
+   on the Kids side too, so these colors do not change with the theme. */
+.g3d,
+.g3d-fallback {
+  position: relative;
+  min-height: 280px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #3a3633 0%, #1d1916 55%, #0f0d0c 100%);
+  border: 1.5px solid #44403c;
+  color: #f8f5f1;
+}
+.g3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -4px;
+}
+.g3d-canvas:active {
+  cursor: grabbing;
+}
+.g3d-canvas:focus-visible {
+  outline: 3px solid #dcd1bf;
+}
+.g3d-bar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  max-width: calc(100% - 20px);
+  pointer-events: none;
+}
+body .g3d .g3d-bar button {
+  pointer-events: auto;
+  font: 600 12.5px/1 var(--body, 'Segoe UI', system-ui, sans-serif);
+  color: #f8f5f1;
+  background: #0b1422f2;
+  border: 1.5px solid #918474;
+  border-radius: 999px;
+  padding: 7px 11px;
+  cursor: pointer;
+  box-shadow: none;
+  text-shadow: none;
+  min-height: 30px;
+  transform: none;
+}
+.g3d .g3d-bar button:hover {
+  border-color: #dcd1bf;
+}
+body .g3d .g3d-bar button[aria-pressed='true'] {
+  background: #4f3317;
+  border-color: #7fe8a2;
+}
+.g3d .g3d-bar button:focus-visible {
+  outline: 3px solid #dcd1bf;
+  outline-offset: 2px;
+}
+.g3d-caption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  background: #0b1422ee;
+  border: 1.5px solid #5d5751;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font: 500 14.5px/1.45 var(--body, 'Segoe UI', system-ui, sans-serif);
+  color: #f8f5f1;
+  pointer-events: none;
+}
+.g3d-caption b {
+  color: #ffd166;
+}
+.g3d-msg {
+  display: grid;
+  gap: 6px;
+  padding: 24px;
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+  place-content: center;
+  min-height: 280px;
+}
+.g3d-msg b {
+  font-size: 18px;
+  color: #ffd166;
+}
+.g3d-msg span {
+  color: #eae3d7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .g3d-canvas {
+    cursor: default;
+  }
+}
+
+/* crisp HTML labels pinned to 3D points (three.js CSS2DRenderer) */
+.g3d-labels {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.g3d-label {
+  font: 650 12.5px/1.25 var(--body, 'Segoe UI', system-ui, sans-serif);
+  color: #f8f5f1;
+  background: rgba(8, 15, 27, 0.78);
+  border: 1px solid rgba(140, 200, 255, 0.45);
+  border-radius: 8px;
+  padding: 3px 9px;
+  white-space: pre;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(3px);
+  letter-spacing: 0.1px;
+}
+.g3d-label.sm {
+  font-size: 11px;
+  padding: 2px 7px;
+}
+.g3d-label.lg {
+  font-size: 14.5px;
+  font-weight: 700;
+  padding: 4px 11px;
+}

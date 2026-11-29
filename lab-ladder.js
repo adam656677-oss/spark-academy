@@ -64,14 +64,14 @@ const LADDER_LAB = {
     const { $, out } = h;
     p.innerHTML = `<h3>Ladder logic: start/stop seal-in</h3><p class="challenge">Goal: start the motor, release START, run a scan, and explain why it stays on. Then press STOP and scan again.</p><div class="controls"><button id="lStart" aria-pressed="false">Hold START</button> <button id="lStop" aria-pressed="false">Hold STOP</button> <label><input id="lTrip" type="checkbox"> Overload tripped</label></div><svg id="lSvg" class="visual" viewBox="0 0 900 300" role="img" aria-label="Start stop ladder rung with a seal-in contact"></svg><div class="row"><button id="lScan">Run one scan</button><button id="lReset">Reset</button></div><div class="readout" id="labResult" role="status"></div><p>The diagram previews what the next scan would do. The motor output only changes when you run a scan, because the PLC remembers the last output between scans.</p><p class="challenge"><b>Learning example only.</b> Real stop and emergency-stop functions need properly designed hardwired or safety-rated circuits. A PLC stop is not electrical isolation.</p>`;
     const st = { motor: false, scans: 0, start: false, stop: false };
-    const ok = on => (on ? '#82e8d0' : '#506682');
+    const ok = on => (on ? '#82e8a4' : '#706962');
     const draw = () => {
       const trip = $('lTrip').checked,
         r = Ladder.scan(st, { start: st.start, stop: st.stop, trip });
       const w = (d, on) => `<path d="${d}" fill="none" stroke="${ok(on)}" stroke-width="5"/>`;
       const box = (x, y, label, closed, nc) =>
-        `<rect x="${x}" y="${y - 22}" width="60" height="44" rx="6" fill="${closed ? '#1f4f45' : '#2a3447'}" stroke="${closed ? '#82e8d0' : '#8da2be'}" stroke-width="2"/><text x="${x + 30}" y="${y - 30}" text-anchor="middle" fill="#cfe0f2" font-size="13">${label}</text><text x="${x + 30}" y="${y + 5}" text-anchor="middle" fill="#f2f7ff" font-size="${nc ? 13 : 15}">${nc ? '|/|' : '| |'}</text><text x="${x + 30}" y="${y + 40}" text-anchor="middle" fill="#bdcce0" font-size="12">${closed ? 'closed' : 'open'}</text>`;
-      let g = `<path d="M40 40V260M860 40V260" stroke="#cfe0f2" stroke-width="6"/>`;
+        `<rect x="${x}" y="${y - 22}" width="60" height="44" rx="6" fill="${closed ? '#3b3733' : '#3c3835'}" stroke="${closed ? '#82e8a4' : '#b0a79b'}" stroke-width="2"/><text x="${x + 30}" y="${y - 30}" text-anchor="middle" fill="#eae3d7" font-size="13">${label}</text><text x="${x + 30}" y="${y + 5}" text-anchor="middle" fill="#faf9f7" font-size="${nc ? 13 : 15}">${nc ? '|/|' : '| |'}</text><text x="${x + 30}" y="${y + 40}" text-anchor="middle" fill="#ddd2c0" font-size="12">${closed ? 'closed' : 'open'}</text>`;
+      let g = `<path d="M40 40V260M860 40V260" stroke="#eae3d7" stroke-width="6"/>`;
       g +=
         w('M40 100H140', true) +
         w('M140 100H190', true) +
@@ -88,7 +88,7 @@ const LADDER_LAB = {
         box(190, 200, 'MOTOR (NO)', st.motor, false) +
         box(360, 100, 'STOP (NC)', !st.stop, true) +
         box(480, 100, 'OVERLOAD (NC)', !trip, true);
-      g += `<circle cx="760" cy="100" r="26" fill="${r.motor ? '#1f4f45' : '#2a3447'}" stroke="${r.motor ? '#82e8d0' : '#8da2be'}" stroke-width="3"/><text x="760" y="106" text-anchor="middle" fill="#f2f7ff" font-size="16">( )</text><text x="760" y="64" text-anchor="middle" fill="#cfe0f2" font-size="13">MOTOR coil</text><text x="760" y="146" text-anchor="middle" fill="#bdcce0" font-size="12">${r.motor ? 'would be ON' : 'would be OFF'}</text>`;
+      g += `<circle cx="760" cy="100" r="26" fill="${r.motor ? '#3b3733' : '#3c3835'}" stroke="${r.motor ? '#82e8a4' : '#b0a79b'}" stroke-width="3"/><text x="760" y="106" text-anchor="middle" fill="#faf9f7" font-size="16">( )</text><text x="760" y="64" text-anchor="middle" fill="#eae3d7" font-size="13">MOTOR coil</text><text x="760" y="146" text-anchor="middle" fill="#ddd2c0" font-size="12">${r.motor ? 'would be ON' : 'would be OFF'}</text>`;
       $('lSvg').innerHTML = g;
       out(
         `Stored motor output from the last scan: ${st.motor ? 'ON' : 'OFF'}. If you run a scan now, it becomes ${r.motor ? 'ON' : 'OFF'}. Scans run: ${st.scans}. ` +

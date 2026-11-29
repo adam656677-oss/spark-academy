@@ -1,0 +1,977 @@
+/* Spark Academy "Live Panel" skin. Loaded after the other stylesheets on every page.
+   Adults: a dark powder-coated control panel. Kids: a bright workshop with enamel plates and chunky outlines.
+   Both: safety orange and hazard yellow, run-lamp green, alarm red. No blue anywhere in the interface.
+   Type: Chakra Petch (display), Barlow / Barlow Condensed (text, nameplates), JetBrains Mono (readouts). */
+
+:root,
+body[data-audience='adults'],
+body[data-audience='none'] {
+  color-scheme: dark;
+  --bg: #0c0b0a;
+  --bg2: #141210;
+  --panel: #1b1916;
+  --panel2: #24211d;
+  --ink: #f4efe7;
+  --muted: #bdb4a7;
+  --line: #3d3832;
+  --ui: #776e62;
+  --accent: #ff6b1a;
+  --accent-ink: #ffa05c;
+  --on-accent: #170a02;
+  --hazard: #ffcc00;
+  --good: #43e37f;
+  --bad: #ff5a4a;
+  --sun: #ffcc00;
+  --star: #ffcc00;
+  --focus: #ffcc00;
+  --screen: #0b0d0a;
+  --screen-ink: #dcffd2;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: inset 0 1px 0 #ffffff12, 0 18px 40px #000000a6;
+  --btn-shadow: inset 0 1px 0 #ffffff24, 0 2px 0 #000, 0 6px 14px #00000080;
+  --display: 'Chakra Petch', Bahnschrift, 'Segoe UI', sans-serif;
+  --body: 'Barlow', 'Segoe UI', sans-serif;
+  --cond: 'Barlow Condensed', 'Barlow', Bahnschrift, sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+  --screw: radial-gradient(circle, #a39a8d 0 1.6px, #4a443d 2.2px 3.4px, transparent 3.8px);
+  --plate: linear-gradient(180deg, #221f1b 0%, #191714 55%, #151311 100%);
+  --hazard-stripe: repeating-linear-gradient(-45deg, #ffcc00 0 9px, #15120e 9px 18px);
+  --glow: 0 0 22px #ff6b1a59;
+}
+body[data-audience='kids'] {
+  color-scheme: light;
+  --bg: #f1ebdf;
+  --bg2: #e9e1d2;
+  --panel: #fffdf7;
+  --panel2: #fff1bd;
+  --ink: #17130e;
+  --muted: #4a4136;
+  --line: #17130e;
+  --ui: #17130e;
+  --accent: #ff5a00;
+  --accent-ink: #b83c00;
+  --on-accent: #17130e;
+  --hazard: #ffcc00;
+  --good: #0a7a3d;
+  --bad: #c0221b;
+  --sun: #ffcc00;
+  --star: #a65e00;
+  --focus: #17130e;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow: 0 6px 0 #17130e;
+  --btn-shadow: 0 4px 0 #17130e;
+  --screw: radial-gradient(circle, #6d655b 0 1.6px, #2a251f 2.2px 3.2px, transparent 3.6px);
+  --plate: linear-gradient(180deg, #fffefa, #fff9ec);
+  --glow: none;
+}
+
+/* ---------- atmosphere ---------- */
+html {
+  scrollbar-color: var(--accent) var(--bg2);
+}
+body,
+body[data-audience='kids'] {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 120% 70% at 50% -10%, #ff6b1a14, transparent 60%),
+    repeating-linear-gradient(90deg, #ffffff03 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--bg2), var(--bg) 420px);
+  background-size: auto;
+  background-attachment: fixed;
+  font-family: var(--body);
+  font-size: 17px;
+  letter-spacing: 0.005em;
+}
+body[data-audience='kids'] {
+  background-image:
+    radial-gradient(circle at 1px 1px, #17130e14 1px, transparent 1.4px),
+    linear-gradient(180deg, var(--bg2), var(--bg) 420px);
+  background-size:
+    18px 18px,
+    auto;
+  font-size: 18px;
+}
+/* film grain over everything (very light) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ---------- type ---------- */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+h1 {
+  font-size: clamp(40px, 5.6vw, 72px);
+  line-height: 1.02;
+  text-shadow: var(--glow);
+}
+body[data-audience='kids'] h1 {
+  text-shadow: none;
+  text-decoration: underline;
+  text-decoration-color: #ffcc00;
+  text-decoration-thickness: 0.2em;
+  text-underline-offset: 0.06em;
+  text-decoration-skip-ink: none;
+}
+h2 {
+  font-size: clamp(28px, 3.2vw, 40px);
+}
+.eyebrow {
+  font-family: var(--cond);
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.22em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: '';
+  width: 26px;
+  height: 8px;
+  background: var(--hazard-stripe);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #00000040;
+}
+output,
+.mono,
+code,
+pre,
+kbd {
+  font-family: var(--mono);
+}
+
+/* ---------- header bar ---------- */
+.top {
+  position: relative;
+}
+.top::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 5px;
+  background: var(--hazard-stripe);
+  opacity: 0.9;
+}
+.plc-top {
+  background:
+    linear-gradient(180deg, #23201ccc, #141210e6),
+    repeating-linear-gradient(90deg, #ffffff05 0 1px, transparent 1px 4px);
+  border-bottom: 0;
+}
+body[data-audience='kids'] .plc-top {
+  background: #fffdf7f0;
+}
+.brand {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.bolt {
+  background: radial-gradient(circle at 35% 30%, #fff2a8, #ffcc00 40%, #ff8a00 100%);
+  box-shadow:
+    0 0 0 2px #17130e,
+    0 0 18px #ffcc0088;
+  color: #17130e;
+  border-radius: 50%;
+  animation: boltPulse 3.6s ease-in-out infinite;
+}
+@keyframes boltPulse {
+  0%,
+  92%,
+  100% {
+    box-shadow:
+      0 0 0 2px #17130e,
+      0 0 18px #ffcc0088;
+  }
+  95% {
+    box-shadow:
+      0 0 0 2px #17130e,
+      0 0 34px #ffcc00;
+  }
+}
+
+/* ---------- pushbuttons ---------- */
+button,
+.button {
+  font-family: var(--cond);
+  font-weight: 600;
+  font-size: 1.02em;
+  letter-spacing: 0.04em;
+  border: 1px solid #000;
+  background: linear-gradient(180deg, #3a352f, #24201c 60%, #1c1916);
+  color: var(--ink);
+  border-radius: 9px;
+  box-shadow: var(--btn-shadow);
+  transition:
+    transform 0.08s,
+    box-shadow 0.12s,
+    filter 0.12s,
+    background 0.12s;
+}
+button:hover:not(:disabled),
+.button:hover {
+  border-color: #000;
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+button:active:not(:disabled),
+.button:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 6px #000a,
+    0 0 0 #000;
+}
+button[aria-pressed='true'],
+.primary,
+a.button.primary {
+  background: radial-gradient(120% 140% at 50% 0%, #ffb27a 0%, #ff7a26 38%, #e85400 100%);
+  color: var(--on-accent);
+  border-color: #3a1800;
+  box-shadow:
+    inset 0 1px 0 #ffe0c8,
+    inset 0 -3px 6px #a33a00,
+    0 2px 0 #000,
+    0 0 20px #ff6b1a66;
+  text-shadow: 0 1px 0 #ffffff55;
+}
+button[aria-pressed='true'] {
+  background: radial-gradient(120% 140% at 50% 0%, #fff3a6 0%, #ffd21a 42%, #e7a900 100%);
+  border-color: #3d2c00;
+  box-shadow:
+    inset 0 1px 0 #fff9d6,
+    inset 0 -3px 6px #a37800,
+    0 2px 0 #000,
+    0 0 18px #ffcc0066;
+}
+body[data-audience='kids'] button,
+body[data-audience='kids'] .button {
+  background: #fffdf7;
+  border: 2.5px solid #17130e;
+  box-shadow: 0 4px 0 #17130e;
+  color: #17130e;
+  font-weight: 800;
+}
+body[data-audience='kids'] button:hover:not(:disabled),
+body[data-audience='kids'] .button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #17130e;
+  filter: none;
+}
+body[data-audience='kids'] button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #17130e;
+}
+body[data-audience='kids'] button[aria-pressed='true'],
+body[data-audience='kids'] .primary {
+  background: #ff5a00;
+  color: #17130e;
+  border-color: #17130e;
+  text-shadow: none;
+}
+body[data-audience='kids'] button[aria-pressed='true'] {
+  background: #ffcc00;
+}
+.big {
+  padding: 15px 26px;
+  font-size: 1.12em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- fields ---------- */
+input:not([type='checkbox']):not([type='range']):not([type='file']):not([type='radio']),
+select,
+textarea {
+  background: linear-gradient(180deg, #0d0c0b, #161412);
+  border: 1px solid #000;
+  box-shadow:
+    inset 0 2px 6px #000c,
+    0 1px 0 #ffffff14;
+  border-radius: 8px;
+  color: var(--ink);
+}
+body[data-audience='kids']
+  input:not([type='checkbox']):not([type='range']):not([type='file']):not([type='radio']),
+body[data-audience='kids'] select,
+body[data-audience='kids'] textarea {
+  background: #fff;
+  border: 2.5px solid #17130e;
+  box-shadow: inset 0 3px 0 #17130e14;
+  color: #17130e;
+}
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 26px;
+  background: transparent;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ff6b1a, #ffcc00);
+  box-shadow:
+    inset 0 1px 3px #000a,
+    0 0 0 1px #000;
+}
+input[type='range']::-moz-range-track {
+  height: 8px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ff6b1a, #ffcc00);
+  box-shadow: inset 0 1px 3px #000a;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2px solid #000;
+  background: radial-gradient(circle at 35% 30%, #fff, #c9c0b4 45%, #6d655b);
+  box-shadow: 0 2px 6px #000a;
+}
+input[type='range']::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #000;
+  background: radial-gradient(circle at 35% 30%, #fff, #c9c0b4 45%, #6d655b);
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+}
+
+/* ---------- plates (cards and panels) with corner screws ---------- */
+.card,
+.panel,
+.dash-card,
+.st-info,
+.lesson-sec,
+.quiz-sec,
+.lab-section,
+.res-sec,
+.words-sec,
+.big-idea,
+.tipbox,
+.phasecard {
+  background:
+    var(--screw) 8px 8px / 10px 10px no-repeat,
+    var(--screw) calc(100% - 8px) 8px / 10px 10px no-repeat,
+    var(--screw) 8px calc(100% - 8px) / 10px 10px no-repeat,
+    var(--screw) calc(100% - 8px) calc(100% - 8px) / 10px 10px no-repeat,
+    var(--plate);
+  border: 1px solid #000;
+  box-shadow: var(--shadow);
+}
+body[data-audience='kids'] .card,
+body[data-audience='kids'] .panel,
+body[data-audience='kids'] .dash-card,
+body[data-audience='kids'] .st-info,
+body[data-audience='kids'] .lesson-sec,
+body[data-audience='kids'] .quiz-sec,
+body[data-audience='kids'] .lab-section,
+body[data-audience='kids'] .res-sec,
+body[data-audience='kids'] .words-sec,
+body[data-audience='kids'] .big-idea,
+body[data-audience='kids'] .tipbox,
+body[data-audience='kids'] .phasecard {
+  border: 2.5px solid #17130e;
+}
+.lesson-sec,
+.quiz-sec,
+.lab-section,
+.res-sec,
+.words-sec {
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  margin: 18px 0;
+}
+.big-idea {
+  position: relative;
+  padding-left: 26px;
+}
+.big-idea::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--hazard-stripe);
+}
+a.mod-card:hover,
+.card:hover {
+  border-color: #000;
+}
+a.mod-card {
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+a.mod-card:hover {
+  transform: translateY(-3px) rotate(-0.3deg);
+  box-shadow:
+    var(--shadow),
+    0 0 0 2px var(--accent);
+}
+.mod-card.done {
+  box-shadow:
+    var(--shadow),
+    inset 0 0 0 2px var(--good);
+}
+.mnum {
+  font-family: var(--cond);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+/* ---------- instrument screens and HMI bezels ---------- */
+.hmi,
+.st-face,
+.lcd,
+.lv-host,
+.st-chart-wrap {
+  position: relative;
+  background: radial-gradient(120% 90% at 50% 0%, #182016, #0a0c09 70%);
+  border: 6px solid #2a2622;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1px #000,
+    inset 0 0 40px #000c,
+    0 0 0 1px #000,
+    0 12px 30px #000a;
+  color: var(--screen-ink);
+}
+.hmi::after,
+.st-face::after,
+.st-chart-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 8px;
+  background:
+    linear-gradient(160deg, #ffffff12, transparent 38%),
+    repeating-linear-gradient(180deg, #00000026 0 1px, transparent 1px 3px);
+}
+.hmi-head b,
+.st-seq {
+  font-family: var(--mono);
+  color: #ffcc00;
+  text-shadow: 0 0 10px #ffcc0066;
+}
+.lcd-val {
+  font-family: var(--mono);
+  color: #c9ff8a;
+  text-shadow: 0 0 12px #9dff5a88;
+}
+
+/* ---------- sidebar, dashboard, chips ---------- */
+.sidenav {
+  background: linear-gradient(90deg, #12100e, #171512);
+}
+body[data-audience='kids'] .sidenav {
+  background: #fffdf7;
+  border-right: 2.5px solid #17130e;
+}
+.sidenav a[aria-current] {
+  background: linear-gradient(90deg, #ff6b1a33, transparent);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+.sidenav a.passed .sn-dot {
+  box-shadow: 0 0 10px #43e37f88;
+}
+.sn-stage {
+  font-family: var(--cond);
+  font-weight: 800;
+}
+.ring-fg {
+  filter: drop-shadow(0 0 6px #ff6b1a88);
+}
+.stat {
+  background: linear-gradient(180deg, #0f0e0c, #1b1916);
+  border: 1px solid #000;
+  box-shadow: inset 0 2px 8px #000c;
+}
+body[data-audience='kids'] .stat {
+  background: #fff3c4;
+  border: 2px solid #17130e;
+  box-shadow: none;
+}
+.stat b {
+  font-family: var(--mono);
+}
+.badges li.got .bdg {
+  box-shadow: 0 0 16px #ffcc0099;
+}
+.toc a,
+.st-chip,
+.find-btn,
+.sn-find,
+.mode-switch {
+  font-family: var(--cond);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.toc a.on {
+  box-shadow: 0 0 14px #ff6b1a55;
+}
+
+/* ---------- power-up: every new screen assembles itself ---------- */
+@keyframes panelIn {
+  from {
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    transform: none;
+  }
+}
+main > *,
+#main > * {
+  animation: panelIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+main > *:nth-child(2) {
+  animation-delay: 0.06s;
+}
+main > *:nth-child(3) {
+  animation-delay: 0.12s;
+}
+main > *:nth-child(4) {
+  animation-delay: 0.18s;
+}
+main > *:nth-child(5) {
+  animation-delay: 0.24s;
+}
+main > *:nth-child(n + 6) {
+  animation-delay: 0.3s;
+}
+
+/* ---------- welcome doors (main site) ---------- */
+#welcome {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, #ff6b1a26, transparent 70%),
+    repeating-linear-gradient(90deg, #ffffff04 0 1px, transparent 1px 3px), #0c0b0a;
+}
+.door {
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.door-adults {
+  background:
+    var(--screw) 10px 10px / 10px 10px no-repeat,
+    var(--screw) calc(100% - 10px) 10px / 10px 10px no-repeat,
+    var(--screw) 10px calc(100% - 10px) / 10px 10px no-repeat,
+    var(--screw) calc(100% - 10px) calc(100% - 10px) / 10px 10px no-repeat,
+    linear-gradient(180deg, #2a2621, #171512) !important;
+  border: 1px solid #000 !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff1a,
+    0 20px 50px #000c !important;
+}
+.door-kids {
+  background:
+    radial-gradient(circle at 1px 1px, #17130e1f 1px, transparent 1.4px) 0 0 / 16px 16px,
+    linear-gradient(180deg, #fffdf6, #fff1bd) !important;
+  border: 3px solid #17130e !important;
+  box-shadow:
+    0 10px 0 #ffcc00,
+    0 10px 0 3px #17130e !important;
+  color: #17130e !important;
+}
+.door-kids .door-text {
+  color: #3a332b !important;
+}
+.door-kids .door-go {
+  background: #ff5a00;
+  color: #17130e;
+  border: 2.5px solid #17130e;
+}
+.door-adults .door-go {
+  background: radial-gradient(120% 140% at 50% 0%, #ffb27a, #ff7a26 40%, #e85400);
+  color: #170a02;
+  box-shadow: 0 0 18px #ff6b1a66;
+}
+.door-adults:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow:
+    inset 0 1px 0 #ffffff1a,
+    0 0 0 2px #ff6b1a,
+    0 0 40px #ff6b1a55,
+    0 24px 60px #000c !important;
+}
+.door-kids:hover {
+  transform: translateY(-4px) rotate(-0.6deg);
+}
+.door-title {
+  font-family: var(--display);
+}
+
+/* ---------- misc ---------- */
+.callout.c-safety,
+.safety {
+  border-left: 0;
+  position: relative;
+  padding-left: 22px;
+}
+.callout.c-safety::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: repeating-linear-gradient(-45deg, #ff3b30 0 8px, #15120e 8px 16px);
+  border-radius: 6px 0 0 6px;
+}
+table.plc-table th[scope='col'] {
+  font-family: var(--cond);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.g3d .g3d-bar button {
+  font-family: var(--cond);
+}
+@media (prefers-reduced-motion: reduce) {
+  main > *,
+  #main > *,
+  .bolt {
+    animation: none !important;
+  }
+}
+
+/* ---------- SparkFX: HUD, toasts, XP floats, level-up, focus mode ---------- */
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+}
+.fx-hud {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 28px);
+  padding: 8px 10px 8px 8px;
+  border-radius: 16px;
+  background:
+    var(--screw) 5px 5px / 8px 8px no-repeat,
+    var(--screw) calc(100% - 5px) 5px / 8px 8px no-repeat,
+    linear-gradient(180deg, #2a2621, #15130f);
+  border: 1px solid #000;
+  box-shadow:
+    inset 0 1px 0 #ffffff1c,
+    0 12px 30px #000b;
+  color: #f4efe7;
+  font-family: var(--cond);
+}
+body[data-audience='kids'] .fx-hud {
+  background: #fffdf7;
+  border: 2.5px solid #17130e;
+  box-shadow: 0 5px 0 #17130e;
+  color: #17130e;
+}
+.fx-hud.bump {
+  animation: hudBump 0.45s ease;
+}
+@keyframes hudBump {
+  30% {
+    transform: scale(1.06);
+    box-shadow:
+      0 0 0 2px #ffcc00,
+      0 0 30px #ffcc0088;
+  }
+}
+.fx-lvl {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.fx-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(#ffcc00 calc(var(--p, 0) * 1turn), #3d3832 0);
+  -webkit-mask: radial-gradient(circle, transparent 15px, #000 16px);
+  mask: radial-gradient(circle, transparent 15px, #000 16px);
+  filter: drop-shadow(0 0 4px #ffcc0088);
+}
+.fx-lvl b {
+  font: 700 18px var(--display);
+}
+.fx-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  min-width: 0;
+}
+.fx-title {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.fx-xp {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #ffcc00;
+}
+body[data-audience='kids'] .fx-xp {
+  color: #a65e00;
+}
+.fx-combo {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffa05c;
+}
+.fx-combo.hot {
+  color: #ff5a00;
+  text-shadow: 0 0 10px #ff6b1a;
+  animation: comboFlicker 0.4s infinite alternate;
+}
+@keyframes comboFlicker {
+  to {
+    opacity: 0.7;
+  }
+}
+.fx-hud .fx-btn {
+  padding: 6px 10px;
+  font-size: 14px;
+  white-space: nowrap;
+  position: relative;
+  overflow: hidden;
+}
+.fx-sprint::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: calc(var(--p, 0) * 100%);
+  background: #ffcc00;
+}
+.fx-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 40px;
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #1b1916;
+  border: 1px solid #000;
+  box-shadow: 0 12px 30px #000b;
+}
+.fx-toasts {
+  position: fixed;
+  top: 84px;
+  right: 16px;
+  z-index: 95;
+  display: grid;
+  gap: 8px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.fx-toast {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font: 700 16px var(--cond);
+  letter-spacing: 0.02em;
+  color: #f4efe7;
+  background: linear-gradient(180deg, #2a2621, #171512);
+  border: 1px solid #000;
+  border-left: 6px solid #ff6b1a;
+  box-shadow: 0 12px 30px #000b;
+  animation: toastIn 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.fx-toast.win,
+.fx-toast.level {
+  border-left-color: #ffcc00;
+  box-shadow:
+    0 0 26px #ffcc0055,
+    0 12px 30px #000b;
+}
+.fx-toast.hot {
+  border-left-color: #ff3b30;
+}
+.fx-toast.out {
+  opacity: 0;
+  transform: translateX(30px);
+  transition: 0.4s;
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(60px) scale(0.9);
+  }
+}
+.fx-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.fx-float {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  font: 700 26px var(--display);
+  color: #ffcc00;
+  text-shadow:
+    0 0 12px #ff6b1a,
+    0 2px 0 #000;
+  animation: floatUp 1.2s ease-out forwards;
+}
+@keyframes floatUp {
+  to {
+    transform: translate(-50%, -160%) scale(1.3);
+    opacity: 0;
+  }
+}
+.fx-levelup {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+  background: radial-gradient(circle, #ff6b1a40, #000000cc 70%);
+  animation: lvlIn 2.6s ease forwards;
+  color: #fff;
+}
+.fx-levelup span {
+  font: 700 22px var(--cond);
+  letter-spacing: 0.5em;
+  color: #ffcc00;
+}
+.fx-levelup b {
+  font: 700 min(30vw, 220px) / 1 var(--display);
+  text-shadow:
+    0 0 40px #ff6b1a,
+    0 0 90px #ffcc00;
+}
+.fx-levelup i {
+  font: 800 28px var(--cond);
+  font-style: normal;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+@keyframes lvlIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.fx-shake {
+  animation: fxShake 0.4s;
+}
+@keyframes fxShake {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+body.focus-mode .sidenav,
+body.focus-mode .plc-top nav,
+body.focus-mode .top nav,
+body.focus-mode .plc-feats,
+body.focus-mode .side-badge {
+  display: none !important;
+}
+body.focus-mode .plc-shell {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1200px;
+}
+body.focus-mode main {
+  font-size: 1.06em;
+}
+@media (max-width: 640px) {
+  .fx-meta .fx-title,
+  .fx-meta .fx-combo {
+    display: none;
+  }
+  .fx-hud {
+    left: 8px;
+    bottom: 8px;
+    gap: 6px;
+  }
+  .fx-hud .fx-btn {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+}
+@media print {
+  .fx-hud,
+  .fx-toasts,
+  .fx-canvas {
+    display: none !important;
+  }
+}
+/* 3D view toolbar: the same dark glass bar on both sides */
+body .g3d .g3d-bar button,
+body[data-audience='kids'] .g3d .g3d-bar button {
+  background: #1d1a17e6;
+  color: #f4efe7;
+  border: 1px solid #000;
+  box-shadow: inset 0 1px 0 #ffffff1a;
+  text-shadow: none;
+  filter: none;
+}
+body .g3d .g3d-bar button[aria-pressed='true'],
+body[data-audience='kids'] .g3d .g3d-bar button[aria-pressed='true'] {
+  background: #3a2a10e6;
+  color: #ffcc00;
+  border-color: #000;
+  box-shadow:
+    inset 0 0 0 1px #ffcc0066,
+    0 0 10px #ffcc0044;
+}

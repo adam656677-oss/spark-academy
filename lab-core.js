@@ -2,14 +2,14 @@
 const CORE_LABS = {
   circuit(p, h) {
     const { $, sl, out } = h;
-    p.innerHTML = `<h3>Light the lamp</h3><p>Predict whether the lamp will light, then change the switch. Ideal series circuit.</p><div class="lab-layout"><svg class="visual" viewBox="0 0 440 260" role="img" aria-label="Source, switch and lamp in a series loop"><path d="M70 130V55H350V205H70V130" stroke="#7fe8de" stroke-width="5" fill="none"/><circle cx="70" cy="130" r="30" fill="#152c49" stroke="#8da2be" stroke-width="3"/><text x="70" y="139" text-anchor="middle" fill="#fff" font-size="26">+</text><circle id="dLamp" cx="350" cy="130" r="35" fill="#3b4c65" stroke="#8da2be" stroke-width="3"/><path d="M170 55h70" stroke="#091a2d" stroke-width="12"/><path id="dSwitch" d="M170 55l65-30" stroke="#ffda75" stroke-width="5"/></svg><div><button id="sw" aria-pressed="false">Close switch</button><div id="labResult" class="readout" role="status"></div><p>Conceptual only, not a construction guide.</p></div></div>`;
+    p.innerHTML = `<h3>Light the lamp</h3><p>Predict whether the lamp will light, then change the switch. Ideal series circuit.</p><div class="lab-layout"><svg class="visual" viewBox="0 0 440 260" role="img" aria-label="Source, switch and lamp in a series loop"><path d="M70 130V55H350V205H70V130" stroke="#7fe8a2" stroke-width="5" fill="none"/><circle cx="70" cy="130" r="30" fill="#352f29" stroke="#b0a79b" stroke-width="3"/><text x="70" y="139" text-anchor="middle" fill="#fff" font-size="26">+</text><circle id="dLamp" cx="350" cy="130" r="35" fill="#56504a" stroke="#b0a79b" stroke-width="3"/><path d="M170 55h70" stroke="#1e1b18" stroke-width="12"/><path id="dSwitch" d="M170 55l65-30" stroke="#ffda75" stroke-width="5"/></svg><div><button id="sw" aria-pressed="false">Close switch</button><div id="labResult" class="readout" role="status"></div><p>Conceptual only, not a construction guide.</p></div></div>`;
     let c = false;
     out('Open path: no steady current in this ideal model.');
     $('sw').onclick = () => {
       c = !c;
       $('sw').setAttribute('aria-pressed', c);
       $('sw').textContent = c ? 'Open switch' : 'Close switch';
-      $('dLamp').setAttribute('fill', c ? '#ffda75' : '#3b4c65');
+      $('dLamp').setAttribute('fill', c ? '#ffda75' : '#56504a');
       $('dSwitch').setAttribute('d', c ? 'M170 55h70' : 'M170 55l65-30');
       out(
         c
@@ -26,11 +26,11 @@ const CORE_LABS = {
         s = Physics.split(a),
         pk = 120 * Math.SQRT2;
       $('sAngleValue').textContent = a + '°';
-      let g = '<path d="M45 130H865" stroke="#506682"/>';
+      let g = '<path d="M45 130H865" stroke="#706962"/>';
       [
-        ['#82e8d0', 'l1', 'Hot 1 to neutral', 'none', 0],
+        ['#82e8a4', 'l1', 'Hot 1 to neutral', 'none', 0],
         ['#ffda75', 'l2', 'Hot 2 to neutral', '12 6', 200],
-        ['#bfa6ff', 'l12', 'Hot 1 to Hot 2', '3 6', 420]
+        ['#e0d6c5', 'l12', 'Hot 1 to Hot 2', '3 6', 420]
       ].forEach(([c, k, t, d, tx]) => {
         let pth = '';
         for (let x = 0; x <= 800; x += 2)
@@ -42,7 +42,7 @@ const CORE_LABS = {
             ' ';
         g += `<path d="${pth}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="${d}"/><text x="${45 + tx}" y="24" fill="${c}" font-size="15">${t}</text>`;
       });
-      g += `<path d="M${45 + (a / 360) * 800} 35V225" stroke="#fff"/><text x="45" y="250" fill="#bdcce0">0°</text><text x="430" y="250" fill="#bdcce0">180°</text><text x="810" y="250" fill="#bdcce0">360°</text>`;
+      g += `<path d="M${45 + (a / 360) * 800} 35V225" stroke="#fff"/><text x="45" y="250" fill="#ddd2c0">0°</text><text x="430" y="250" fill="#ddd2c0">180°</text><text x="810" y="250" fill="#ddd2c0">360°</text>`;
       $('splitChart').innerHTML = g;
       out(
         `Hot 1 = ${(pk * s.l1).toFixed(0)} V, Hot 2 = ${(pk * s.l2).toFixed(0)} V, between the hots = ${(pk * s.l12).toFixed(0)} V (instantaneous). The peak between the hots is about 339 V, which is about 240 V RMS.`
@@ -141,8 +141,8 @@ const CORE_LABS = {
         a = +$('angle').value,
         v = Physics.phases(a);
       $('angleValue').textContent = a + '°';
-      let s = '<path d="M45 130H865" stroke="#506682"/>';
-      ['#82e8d0', '#ffda75', '#bfa6ff'].slice(0, n).forEach((c, k) => {
+      let s = '<path d="M45 130H865" stroke="#706962"/>';
+      ['#82e8a4', '#ffda75', '#e0d6c5'].slice(0, n).forEach((c, k) => {
         let d = '';
         for (let x = 0; x <= 800; x += 2)
           d +=
@@ -153,7 +153,7 @@ const CORE_LABS = {
             ' ';
         s += `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="${['none', '12 6', '3 6'][k]}"/><text x="${45 + k * 180}" y="24" fill="${c}" font-size="15">Phase ${'ABC'[k]}</text>`;
       });
-      s += `<path d="M${45 + (a / 360) * 800} 35V225" stroke="#fff"/><text x="45" y="250" fill="#bdcce0">0°</text><text x="430" y="250" fill="#bdcce0">180°</text><text x="810" y="250" fill="#bdcce0">360°</text>`;
+      s += `<path d="M${45 + (a / 360) * 800} 35V225" stroke="#fff"/><text x="45" y="250" fill="#ddd2c0">0°</text><text x="430" y="250" fill="#ddd2c0">180°</text><text x="810" y="250" fill="#ddd2c0">360°</text>`;
       $('chart').innerHTML = s;
       out(
         v

@@ -3,15 +3,15 @@
 // DIAGRAMS[id]() returns the SVG markup; lesson-extras.js holds the caption.
 const Draw = (() => {
   const C = {
-    wire: '#7fe8de',
+    wire: '#7fe8a2',
     hot: '#ffb454',
     sun: '#ffda75',
-    violet: '#bfa6ff',
+    violet: '#e0d6c5',
     red: '#ff8f8f',
-    ink: '#eef4ff',
-    dim: '#9fb3cc',
-    fill: '#152c49',
-    line: '#8da2be'
+    ink: '#f9f7f4',
+    dim: '#beb7ad',
+    fill: '#352f29',
+    line: '#b0a79b'
   };
   const t = (x, y, s, o = {}) =>
     `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" fill="${o.c || C.ink}" font-size="${o.s || 12}" font-weight="${o.w || 500}">${s}</text>`;
@@ -45,7 +45,7 @@ const Draw = (() => {
     box(x - 14, y - 20, 28, 40, '') +
     p(`M${x - 6} ${y - 8}h12M${x} ${y - 14}v12M${x - 6} ${y + 10}h12`, '#fff', 2);
   const lamp = (x, y, on = true, r = 16) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="${on ? C.sun : '#3b4c65'}" stroke="#fff" stroke-width="2"/>`;
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${on ? C.sun : '#56504a'}" stroke="#fff" stroke-width="2"/>`;
   const res = (x, y, w = 50) => {
     const s = w / 6;
     return p(`M${x} ${y}l${s / 2} -9l${s} 18l${s} -18l${s} 18l${s} -18l${s} 18l${s / 2} -9`, C.hot, 3);
@@ -86,7 +86,7 @@ const Draw = (() => {
 
 const DIAGRAMS = (() => {
   const { C, t, p, box, arrow, wave, battery, lamp, res, coil, flow, svg } = Draw;
-  const axis = p('M20 95H300', '#506682', 1.5);
+  const axis = p('M20 95H300', '#706962', 1.5);
   return {
     safety: () =>
       svg(
@@ -108,8 +108,8 @@ const DIAGRAMS = (() => {
     transformer: () =>
       svg(
         'Two coils on an iron core, one with more turns than the other',
-        box(120, 30, 80, 130, '', { f: '#22344d' }) +
-          box(138, 48, 44, 94, '', { f: '#081421' }) +
+        box(120, 30, 80, 130, '', { f: '#3b3834' }) +
+          box(138, 48, 44, 94, '', { f: '#171412' }) +
           coil(120, 46, 7, -1, C.wire) +
           coil(200, 74, 3, 1, C.hot) +
           t(60, 90, '120 V', { s: 16, w: 700, c: C.wire }) +
@@ -159,7 +159,7 @@ const DIAGRAMS = (() => {
           p('M120 70h30', C.hot) +
           p('M170 70h30', C.hot) +
           t(160, 44, '15 A fuse', { c: C.dim }) +
-          box(40, 125, 240, 20, '', { f: '#081421' }) +
+          box(40, 125, 240, 20, '', { f: '#171412' }) +
           `<rect x="42" y="127" width="200" height="16" rx="5" fill="${C.red}"/>` +
           p('M190 118v34', C.sun, 2) +
           t(190, 112, 'rating', { c: C.sun, s: 11 }) +
@@ -182,7 +182,7 @@ const DIAGRAMS = (() => {
         p('M60 95V40H260V150H60V95', C.wire, 4) +
           battery(60, 95) +
           lamp(260, 95) +
-          p('M140 40h40', '#081421', 8) +
+          p('M140 40h40', '#171412', 8) +
           p('M140 40h40', C.sun, 4) +
           t(160, 28, 'switch closed', { c: C.sun }) +
           arrow(190, 60, 225, 60) +
@@ -210,7 +210,7 @@ const DIAGRAMS = (() => {
           res(88, 95, 42) +
           p('M130 95H140', C.wire) +
           t(80, 140, 'one path', { c: C.dim }) +
-          p('M160 20V170', '#506682', 1.5, 'stroke-dasharray="4 6"') +
+          p('M160 20V170', '#706962', 1.5, 'stroke-dasharray="4 6"') +
           t(240, 28, 'Parallel', { w: 700, s: 14 }) +
           p('M180 95H196V68H219M261 68H284V95H300M196 95V122H219M261 122H284V95', C.wire) +
           res(219, 68, 42) +
@@ -226,7 +226,7 @@ const DIAGRAMS = (() => {
           cell(78, 70) +
           t(80, 128, '3 V', { s: 20, w: 700, c: C.sun }) +
           t(80, 150, 'more push', { c: C.dim }) +
-          p('M160 20V170', '#506682', 1.5, 'stroke-dasharray="4 6"') +
+          p('M160 20V170', '#706962', 1.5, 'stroke-dasharray="4 6"') +
           t(240, 28, 'Parallel', { w: 700, s: 14 }) +
           cell(216, 50) +
           cell(216, 84) +
@@ -240,7 +240,7 @@ const DIAGRAMS = (() => {
         `<circle cx="46" cy="42" r="20" fill="${C.sun}"/>` +
           arrow(66, 58, 104, 88) +
           arrow(56, 70, 94, 100) +
-          `<path d="M96 104l70-22 12 40-70 22z" fill="#1d4f9a" stroke="#fff" stroke-width="2"/>` +
+          `<path d="M96 104l70-22 12 40-70 22z" fill="#9a5b1d" stroke="#fff" stroke-width="2"/>` +
           p('M131 93l12 40M108 128l70-22', '#fff', 1.5) +
           t(126, 168, 'panel', { c: C.dim }) +
           arrow(182, 112, 214, 112) +
@@ -281,14 +281,14 @@ const DIAGRAMS = (() => {
     magnets: () =>
       svg(
         'A coil around an iron nail with north and south poles and paper clips',
-        box(60, 80, 200, 22, '', { f: '#6c7d92', c: '#cfd8e3' }) +
+        box(60, 80, 200, 22, '', { f: '#6c7d92', c: '#e3dccf' }) +
           Array.from({ length: 9 }, (_, i) => p(`M${92 + i * 16} 76q10 15 0 30`, C.hot, 4)).join('') +
           t(42, 96, 'N', { s: 20, w: 700, c: C.red }) +
           t(280, 96, 'S', { s: 20, w: 700, c: C.wire }) +
           p('M92 76V40H50M236 106V140H50', C.hot, 2.5) +
           t(34, 44, '+', { s: 16 }) +
           t(34, 144, '−', { s: 16 }) +
-          p('M256 106q-4 14 6 18q8-8 0-16M270 108q0 16 10 20', '#cfd8e3', 2.5) +
+          p('M256 106q-4 14 6 18q8-8 0-16M270 108q0 16 10 20', '#e3dccf', 2.5) +
           t(160, 170, 'more loops or more current: stronger magnet', { c: C.dim, s: 11 })
       ),
     led: () =>
@@ -313,8 +313,8 @@ const DIAGRAMS = (() => {
         d += (x ? 'L' : 'M') + (40 + x) + ' ' + (160 - 120 * (1 - Math.exp(-x / 62))).toFixed(1);
       return svg(
         'A charging curve that rises quickly and then levels off at the supply voltage',
-        p('M40 20V160H300', '#8da2be', 2) +
-          p('M40 40H300', '#506682', 1.5, 'stroke-dasharray="5 5"') +
+        p('M40 20V160H300', '#b0a79b', 2) +
+          p('M40 40H300', '#706962', 1.5, 'stroke-dasharray="5 5"') +
           t(270, 34, 'supply voltage', { c: C.dim, s: 11 }) +
           p(d, C.wire, 3.5) +
           p('M102 160V84H40', C.sun, 1.5, 'stroke-dasharray="4 4"') +
@@ -355,7 +355,7 @@ const DIAGRAMS = (() => {
           p('M80 100V46M80 100L34 140M80 100L126 140', C.hot, 5) +
           `<circle cx="80" cy="100" r="6" fill="#fff"/>` +
           t(104, 96, 'N', { s: 12 }) +
-          p('M160 20V170', '#506682', 1.5, 'stroke-dasharray="4 6"') +
+          p('M160 20V170', '#706962', 1.5, 'stroke-dasharray="4 6"') +
           t(240, 26, 'Delta (Δ)', { w: 700, s: 14 }) +
           p('M240 46L288 140H192Z', C.hot, 5) +
           t(80, 168, 'has a center point', { c: C.dim, s: 11 }) +
@@ -388,7 +388,7 @@ const DIAGRAMS = (() => {
           t(104, 142, 'θ', { s: 14 })
       ),
     motors: () => {
-      let g = `<circle cx="160" cy="95" r="72" fill="#0f2742" stroke="${C.line}" stroke-width="3"/><circle cx="160" cy="95" r="34" fill="${C.fill}" stroke="#506682" stroke-width="2" stroke-dasharray="6 5"/>`;
+      let g = `<circle cx="160" cy="95" r="72" fill="#2d2824" stroke="${C.line}" stroke-width="3"/><circle cx="160" cy="95" r="34" fill="${C.fill}" stroke="#706962" stroke-width="2" stroke-dasharray="6 5"/>`;
       [
         [0, C.wire, 'A'],
         [120, C.sun, 'B'],
@@ -399,7 +399,7 @@ const DIAGRAMS = (() => {
           y = 95 - 72 * Math.sin(r);
         g +=
           `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="${c}"/>` +
-          t(x.toFixed(1), (y + 4).toFixed(1), n, { c: '#081421', w: 700 });
+          t(x.toFixed(1), (y + 4).toFixed(1), n, { c: '#171412', w: 700 });
       });
       return svg(
         'Three coils around a rotor with an arrow showing the turning magnetic field',
@@ -436,7 +436,7 @@ const DIAGRAMS = (() => {
         box(x, y - 14, 40, 28, nc ? '|/|' : '| |', { s: 13 }) + t(x + 20, y - 20, l, { s: 10.5, c: C.dim });
       return svg(
         'A ladder rung with START in parallel with a MOTOR contact, then STOP, then the coil',
-        p('M16 24V166M304 24V166', '#cfe0f2', 4) +
+        p('M16 24V166M304 24V166', '#eae3d7', 4) +
           p('M16 70H56M96 70H140M180 70H232M268 70H304', C.wire) +
           p('M36 70V130H56M96 130H118V70', C.sun) +
           con(56, 70, 'START') +
@@ -457,7 +457,7 @@ const DIAGRAMS = (() => {
           p('M240 60V124', C.red, 2, 'stroke-dasharray="4 4"') +
           box(222, 36, 36, 24, 'eye', { s: 10.5, c: C.red }) +
           arrow(70, 152, 200, 152) +
-          box(40, 28, 120, 44, '', { f: '#081421', c: C.wire }) +
+          box(40, 28, 120, 44, '', { f: '#171412', c: C.wire }) +
           t(100, 57, 'count 3 / 6', { s: 16, w: 700, c: C.wire }) +
           t(240, 152, 'sensor', { c: C.dim, s: 11 })
       ),

@@ -96,14 +96,14 @@ const GROUND_LAB = {
       $('gRValue').textContent = rf.toFixed(1) + ' Ω';
       $('gRbValue').textContent = rb + ' Ω';
       const c = Ground.calc({ grounded, rf, rating, touch, rb, gfci });
-      const col = grounded ? '#82e8d0' : '#506682';
-      let g = `<rect x="40" y="90" width="150" height="110" rx="10" fill="#10294f" stroke="#8da2be" stroke-width="3"/><text x="115" y="75" text-anchor="middle" fill="#cfe0f2" font-size="14">Breaker panel (${rating} A)</text><rect x="75" y="125" width="80" height="40" rx="6" fill="#ffda75"/><text x="115" y="151" text-anchor="middle" fill="#10294f" font-size="14" font-weight="700">${rating} A</text>`;
-      g += `<rect x="470" y="70" width="260" height="150" rx="14" fill="#2a3447" stroke="#cfe0f2" stroke-width="5"/><text x="600" y="55" text-anchor="middle" fill="#cfe0f2" font-size="14">Appliance with a metal case</text><path d="M190 120H430L520 135" stroke="#ff9f6a" stroke-width="5" fill="none"/><text x="310" y="108" fill="#ffb98f" font-size="13">hot wire</text><path d="M190 175H430" stroke="#8da2be" stroke-width="5"/><text x="310" y="195" fill="#bdcce0" font-size="13">neutral</text><text x="540" y="148" fill="#ff9f6a" font-size="26">⚡</text><text x="590" y="150" fill="#ffb98f" font-size="13">hot touches the case</text>`;
+      const col = grounded ? '#82e8a4' : '#706962';
+      let g = `<rect x="40" y="90" width="150" height="110" rx="10" fill="#352f2a" stroke="#b0a79b" stroke-width="3"/><text x="115" y="75" text-anchor="middle" fill="#eae3d7" font-size="14">Breaker panel (${rating} A)</text><rect x="75" y="125" width="80" height="40" rx="6" fill="#ffda75"/><text x="115" y="151" text-anchor="middle" fill="#352f2a" font-size="14" font-weight="700">${rating} A</text>`;
+      g += `<rect x="470" y="70" width="260" height="150" rx="14" fill="#3c3835" stroke="#eae3d7" stroke-width="5"/><text x="600" y="55" text-anchor="middle" fill="#eae3d7" font-size="14">Appliance with a metal case</text><path d="M190 120H430L520 135" stroke="#ff9f6a" stroke-width="5" fill="none"/><text x="310" y="108" fill="#ffb98f" font-size="13">hot wire</text><path d="M190 175H430" stroke="#b0a79b" stroke-width="5"/><text x="310" y="195" fill="#ddd2c0" font-size="13">neutral</text><text x="540" y="148" fill="#ff9f6a" font-size="26">⚡</text><text x="590" y="150" fill="#ffb98f" font-size="13">hot touches the case</text>`;
       g += grounded
         ? `<path d="M600 220V258H115V200" stroke="${col}" stroke-width="5" fill="none"/><text x="360" y="276" fill="${col}" font-size="13">equipment ground path (${rf.toFixed(1)} Ω)</text>`
-        : `<path d="M600 220V258H420M300 258H115V200" stroke="#506682" stroke-width="5" fill="none" stroke-dasharray="6 6"/><text x="360" y="263" text-anchor="middle" fill="#ff9f6a" font-size="22">✗</text><text x="360" y="278" text-anchor="middle" fill="#ff9f6a" font-size="13">no ground path</text>`;
+        : `<path d="M600 220V258H420M300 258H115V200" stroke="#706962" stroke-width="5" fill="none" stroke-dasharray="6 6"/><text x="360" y="263" text-anchor="middle" fill="#ff9f6a" font-size="22">✗</text><text x="360" y="278" text-anchor="middle" fill="#ff9f6a" font-size="13">no ground path</text>`;
       if (touch)
-        g += `<circle cx="800" cy="95" r="16" fill="none" stroke="#f2f7ff" stroke-width="4"/><path d="M800 111V170M800 130L730 140M800 130L840 160M800 170L780 215M800 170L825 215" stroke="#f2f7ff" stroke-width="4" fill="none"/>`;
+        g += `<circle cx="800" cy="95" r="16" fill="none" stroke="#faf9f7" stroke-width="4"/><path d="M800 111V170M800 130L730 140M800 130L840 160M800 170L780 215M800 170L825 215" stroke="#faf9f7" stroke-width="4" fill="none"/>`;
       $('gSvg').innerHTML = g;
       let m;
       if (grounded) {

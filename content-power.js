@@ -74,11 +74,11 @@ const EXTRA_LABS = [
           w = Volts.wave(a),
           pk = s.ln * Math.SQRT2;
         $('vAngleValue').textContent = a + '°';
-        let g = '<path d="M45 130H865" stroke="#506682"/>';
+        let g = '<path d="M45 130H865" stroke="#706962"/>';
         [
-          ['#82e8d0', 'A', 'none'],
+          ['#82e8a4', 'A', 'none'],
           ['#ffda75', 'B', '12 6'],
-          ['#bfa6ff', 'C', '3 6']
+          ['#e0d6c5', 'C', '3 6']
         ].forEach(([c, k, d]) => {
           let t = '';
           for (let x = 0; x <= 800; x += 2)
@@ -98,7 +98,7 @@ const EXTRA_LABS = [
             ' ' +
             (130 - (85 * Volts.wave((x / 800) * 360).AB) / Math.sqrt(3)).toFixed(2) +
             ' ';
-        g += `<path d="${t}" fill="none" stroke="#fff" stroke-width="4"/><path d="M${45 + (a / 360) * 800} 35V225" stroke="#ffffff88"/><text x="45" y="24" fill="#cfe0f2" font-size="14">${s.name}</text><text x="45" y="250" fill="#bdcce0">0°</text><text x="430" y="250" fill="#bdcce0">180°</text><text x="810" y="250" fill="#bdcce0">360°</text>`;
+        g += `<path d="${t}" fill="none" stroke="#fff" stroke-width="4"/><path d="M${45 + (a / 360) * 800} 35V225" stroke="#ffffff88"/><text x="45" y="24" fill="#eae3d7" font-size="14">${s.name}</text><text x="45" y="250" fill="#ddd2c0">0°</text><text x="430" y="250" fill="#ddd2c0">180°</text><text x="810" y="250" fill="#ddd2c0">360°</text>`;
         $('vChart').innerHTML = g;
         out(
           `${s.name}: line-to-neutral ${s.ln} V RMS, line-to-line ${s.ll} V RMS (${s.ln} × 1.732 = ${Volts.llFromLn(s.ln).toFixed(1)} V). At ${a}°: A = ${(pk * w.A).toFixed(0)} V, B = ${(pk * w.B).toFixed(0)} V, A to B = ${(pk * w.AB).toFixed(0)} V instantaneous. The A to B peak is about ${(Volts.llFromLn(s.ln) * Math.SQRT2).toFixed(0)} V.`

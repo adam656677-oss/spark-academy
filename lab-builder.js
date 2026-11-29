@@ -55,16 +55,16 @@ const BUILDER_LAB = {
       if (r.level === 'dim') done.dim = true;
       if (r.level === 'overdriven') done.bright = true;
       if (r.state === 'short') done.short = true;
-      const wc = flow ? '#82e8d0' : '#506682',
-        glow = { off: '#2a3447', dim: '#8a7a3a', normal: '#ffda75', overdriven: '#fff3b0' }[r.level];
+      const wc = flow ? '#82e8a4' : '#706962',
+        glow = { off: '#3c3835', dim: '#8a7a3a', normal: '#ffda75', overdriven: '#fff3b0' }[r.level];
       let g = `<path d="M120 60H780V240H120Z" fill="none" stroke="${wc}" stroke-width="6"/>`;
       list.forEach((k, i) => {
         const [x, y] = pos[i],
           lbl = Builder.parts[k].replace(/ \(.*\)/, '');
-        g += `<rect x="${x - 62}" y="${y - 30}" width="124" height="60" rx="8" fill="#10294f" stroke="${k === 'gap' ? '#ff9f6a' : '#8da2be'}" stroke-width="3" ${k === 'gap' ? 'stroke-dasharray="6 5"' : ''}/>`;
+        g += `<rect x="${x - 62}" y="${y - 30}" width="124" height="60" rx="8" fill="#352f2a" stroke="${k === 'gap' ? '#ff9f6a' : '#b0a79b'}" stroke-width="3" ${k === 'gap' ? 'stroke-dasharray="6 5"' : ''}/>`;
         if (k === 'bulb')
           g += `<circle cx="${x}" cy="${y - 4}" r="16" fill="${glow}" stroke="#fff" stroke-width="2"/>`;
-        g += `<text x="${x}" y="${y + (k === 'bulb' ? 24 : 6)}" text-anchor="middle" fill="#f2f7ff" font-size="14">${lbl}</text><text x="${x}" y="${y - 38}" text-anchor="middle" fill="#bdcce0" font-size="12">${i + 1}</text>`;
+        g += `<text x="${x}" y="${y + (k === 'bulb' ? 24 : 6)}" text-anchor="middle" fill="#faf9f7" font-size="14">${lbl}</text><text x="${x}" y="${y - 38}" text-anchor="middle" fill="#ddd2c0" font-size="12">${i + 1}</text>`;
       });
       $('bSvg').innerHTML = g;
       const msg = {

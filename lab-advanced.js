@@ -55,22 +55,22 @@ const PARALLEL_LAB = {
       const br = init.map((_, i) => ({ load: $('pL' + i).value, closed: $('pC' + i).checked })),
         r = Parallel.solve(br);
       const col = {
-        off: '#2a3447',
+        off: '#3c3835',
         dim: '#8a7a3a',
         normal: '#ffda75',
         overdriven: '#fff3b0',
-        'n/a': '#2a3447'
+        'n/a': '#3c3835'
       };
-      let g = '<path d="M80 40V260M820 40V260" stroke="#cfe0f2" stroke-width="6"/>';
+      let g = '<path d="M80 40V260M820 40V260" stroke="#eae3d7" stroke-width="6"/>';
       br.forEach((b, i) => {
         const y = 70 + i * 80,
           x = 450,
           q = r.branches[i],
           on = q.I > 0;
-        g += `<path d="M80 ${y}H${x - 70}M${x + 70} ${y}H820" stroke="${on ? '#82e8d0' : '#506682'}" stroke-width="5"/><rect x="${x - 70}" y="${y - 26}" width="140" height="52" rx="8" fill="#10294f" stroke="${b.load === 'none' ? '#ff9f6a' : '#8da2be'}" stroke-width="3"/>`;
+        g += `<path d="M80 ${y}H${x - 70}M${x + 70} ${y}H820" stroke="${on ? '#82e8a4' : '#706962'}" stroke-width="5"/><rect x="${x - 70}" y="${y - 26}" width="140" height="52" rx="8" fill="#352f2a" stroke="${b.load === 'none' ? '#ff9f6a' : '#b0a79b'}" stroke-width="3"/>`;
         if (b.load === 'bulb')
           g += `<circle cx="${x - 40}" cy="${y}" r="14" fill="${col[q.level]}" stroke="#fff" stroke-width="2"/>`;
-        g += `<text x="${x + 10}" y="${y + 5}" text-anchor="middle" fill="#f2f7ff" font-size="13">${Parallel.loads[b.load].replace(/ \(.*\)/, '')}${b.closed ? '' : ' (switch open)'}</text><text x="${x}" y="${y - 32}" text-anchor="middle" fill="#bdcce0" font-size="12">Branch ${i + 1}: ${(q.I * 1000).toFixed(0)} mA</text>`;
+        g += `<text x="${x + 10}" y="${y + 5}" text-anchor="middle" fill="#faf9f7" font-size="13">${Parallel.loads[b.load].replace(/ \(.*\)/, '')}${b.closed ? '' : ' (switch open)'}</text><text x="${x}" y="${y - 32}" text-anchor="middle" fill="#ddd2c0" font-size="12">Branch ${i + 1}: ${(q.I * 1000).toFixed(0)} mA</text>`;
       });
       $('pSvg').innerHTML = g;
       const lit = r.branches.filter(b => b.load === 'bulb' && b.I > 0).length;
