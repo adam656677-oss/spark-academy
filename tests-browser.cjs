@@ -98,6 +98,20 @@ let root;
     pass('Page loads with 31 labs and 28 lessons');
     await a11y(page, 'kids home');
 
+    // The 3D showcase must either render its interactive WebGL scene or provide
+    // the designed fallback when WebGL 2 is unavailable on the test machine.
+    await page.click('#hero3d button');
+    await page.locator('#hero3d canvas.g3d-canvas, #hero3d .g3d-msg').first().waitFor({
+      state: 'attached',
+      timeout: 30000
+    });
+    assert(
+      (await page.locator('#hero3d canvas.g3d-canvas').count()) === 1 ||
+        (await page.locator('#hero3d .g3d-msg').count()) === 1,
+      '3D showcase did not render or show its fallback'
+    );
+    pass('3D motor showcase starts or displays a graceful WebGL fallback');
+
     // Guided tour: six stops, each one highlighted, and it can be ended at any time.
     await page.click('#tourStart');
     for (let s = 0; s < 6; s++) {
