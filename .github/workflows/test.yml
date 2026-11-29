@@ -47,3 +47,4 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
           BROWSER_SMOKE: ${{ matrix.browser == 'chrome' && 'false' || 'true' }}
+          PLC_SMOKE: ${{ matrix.browser == 'chrome' && 'true' || 'false' }}
