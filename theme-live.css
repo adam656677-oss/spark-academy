@@ -1034,3 +1034,44 @@ body[data-audience='kids'] #guideText {
   border-color: #64717c;
   box-shadow: inset 0 1px 0 #ffffff24, 0 22px 55px #0009;
 }
+
+
+/* Shared premium treatment for every 3D learning scene, not only the home showcase. */
+.g3d,
+.g3d-fallback {
+  border: 1px solid #5a626b;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 #ffffff1a, 0 16px 38px #0008;
+}
+.g3d .g3d-label {
+  color: #fffaf2;
+  background: #080c11ed;
+  border-color: #a66b3c;
+  box-shadow: 0 8px 22px #000b, inset 0 1px 0 #ffffff18;
+}
+.g3d .g3d-caption {
+  color: #fffaf2;
+  background: #080c11f2;
+  border-color: #78614a;
+  box-shadow: 0 8px 22px #000a, inset 0 1px 0 #ffffff14;
+}
+body .g3d .g3d-bar button {
+  color: #fffaf2;
+  background: #17130fF2;
+  border-color: #8d7964;
+  box-shadow: inset 0 1px 0 #ffffff18, 0 3px 8px #0008;
+}
+body .g3d .g3d-bar button:hover {
+  background: #33251a;
+  border-color: #ffb454;
+}
+body .g3d .g3d-bar button[aria-pressed='true'] {
+  color: #17130e;
+  background: #ffcc00;
+  border-color: #ffcc00;
+}
+.g3d .g3d-bar button:focus-visible,
+.g3d-canvas:focus-visible {
+  outline: 3px solid #ffcc00;
+  outline-offset: 2px;
+}
