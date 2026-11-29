@@ -8,6 +8,8 @@ const http = require('http');
 const fs = require('fs');
 const playwright = require('playwright');
 const engine = process.env.BROWSER || 'chromium';
+const smokeOnly = process.env.BROWSER_SMOKE === 'true';
+const plcSmokeOnly = process.env.PLC_SMOKE === 'true';
 let axePath = null;
 try {
   axePath = require.resolve('axe-core/axe.min.js');
@@ -127,6 +129,20 @@ const glArgs = [
       await clean(page, side + ' home');
       await a11y(page, side + ' home');
       pass(`${side}: home shows ${NM} module cards, the dashboard and the course sidebar, and is accessible`);
+
+      if (smokeOnly || plcSmokeOnly) {
+        await page.goto(root + '#m/panels');
+        await page.waitForSelector('h1#h1');
+        await page.waitForTimeout(350);
+        await clean(page, side + ' module smoke');
+        await a11y(page, side + ' module smoke');
+        await page.goto(root + '#lab/scan');
+        await page.waitForSelector('.stage canvas, .g3d-msg', { timeout: 15000 });
+        await clean(page, side + ' 3D lab smoke');
+        pass(side + ': module page and 3D scan lab render cleanly');
+        await ctx.close();
+        continue;
+      }
 
       for (const m of PLC_MODULES) {
         await page.goto(root + '#m/' + m.id);

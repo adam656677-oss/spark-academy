@@ -975,3 +975,120 @@ body[data-audience='kids'] .g3d .g3d-bar button[aria-pressed='true'] {
     inset 0 0 0 1px #ffcc0066,
     0 0 10px #ffcc0044;
 }
+
+/* Kids guide copy stays high-contrast on the warm enamel panel. */
+#guideText {
+  color: #17130e !important;
+}
+
+
+/* ---------- cinematic 3D feature stage ---------- */
+#see3d .hero3d,
+#see3d .hero3d.g3d,
+#see3d .hero3d.g3d-fallback {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #64717c;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 48% 8%, #334758 0%, transparent 52%),
+    linear-gradient(145deg, #17232d, #080c11 72%);
+  box-shadow:
+    inset 0 1px 0 #ffffff24,
+    inset 0 -32px 70px #02040799,
+    0 22px 55px #0009;
+}
+#see3d .hero3d.g3d::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, #ffffff0a, transparent 24% 78%, #0005),
+    radial-gradient(ellipse at center, transparent 48%, #02060b55 100%);
+  box-shadow: inset 0 0 0 1px #ffffff12;
+}
+#see3d .see3d-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #5a5045;
+  background:
+    radial-gradient(ellipse at 100% 0%, #ff8b3522, transparent 48%),
+    linear-gradient(155deg, #29251f, #171512 70%);
+  box-shadow: inset 0 1px 0 #ffffff1a, 0 18px 44px #0008;
+}
+#see3d .see3d-card h3 {
+  color: #ffd38b;
+  letter-spacing: 0.015em;
+}
+#see3d .see3d-card p {
+  color: #e5ded4;
+}
+#see3d .hero3d-poster {
+  background:
+    radial-gradient(ellipse at 50% 18%, #435a6c 0%, transparent 54%),
+    repeating-linear-gradient(0deg, #ffffff08 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, #17232d, #080c11 72%);
+  border-color: #64717c;
+  box-shadow: inset 0 1px 0 #ffffff24, 0 22px 55px #0009;
+}
+
+
+/* Shared premium treatment for every 3D learning scene, not only the home showcase. */
+.g3d,
+.g3d-fallback {
+  border: 1px solid #5a626b;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 #ffffff1a, 0 16px 38px #0008;
+}
+.g3d .g3d-label {
+  color: #fffaf2;
+  background: #080c11ed;
+  border-color: #a66b3c;
+  box-shadow: 0 8px 22px #000b, inset 0 1px 0 #ffffff18;
+}
+.g3d .g3d-caption {
+  color: #fffaf2;
+  background: #080c11f2;
+  border-color: #78614a;
+  box-shadow: 0 8px 22px #000a, inset 0 1px 0 #ffffff14;
+}
+body .g3d .g3d-bar button {
+  color: #fffaf2;
+  background: #17130fF2;
+  border-color: #8d7964;
+  box-shadow: inset 0 1px 0 #ffffff18, 0 3px 8px #0008;
+}
+body .g3d .g3d-bar button:hover {
+  background: #33251a;
+  border-color: #ffb454;
+}
+body .g3d .g3d-bar button[aria-pressed='true'] {
+  color: #17130e;
+  background: #ffcc00;
+  border-color: #ffcc00;
+}
+.g3d .g3d-bar button:focus-visible,
+.g3d-canvas:focus-visible {
+  outline: 3px solid #ffcc00;
+  outline-offset: 2px;
+}
+
+
+/* Illustrated lessons now read like technical HUD panels rather than flat clip-art cards. */
+.reader-fig svg,
+.diagram {
+  border-color: #596875;
+  box-shadow: inset 0 1px 0 #ffffff18, 0 10px 22px #0007;
+  filter: drop-shadow(0 5px 10px #0005);
+}
+
+body[data-audience='adults'] #guideText {
+  color: #f4efe7 !important;
+}
+
+body[data-audience='kids'] #guideText {
+  color: #17130e !important;
+}

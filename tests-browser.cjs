@@ -15,6 +15,7 @@ const assert = require('node:assert/strict');
 const path = require('path');
 const playwright = require('playwright');
 const engine = process.env.BROWSER || 'chromium';
+const smokeOnly = process.env.BROWSER_SMOKE === 'true';
 let axePath = null;
 try {
   axePath = require.resolve('axe-core/axe.min.js');
@@ -62,8 +63,8 @@ let root;
     if (!axePath) return;
     await page.addScriptTag({ path: axePath });
     const v = await page.evaluate(async () =>
-      (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(
-        x => `${x.id} (${x.nodes.length}): ${x.help}`
+      (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.flatMap(
+        x => x.nodes.map(n => ({ rule: x.id, target: n.target, html: n.html, summary: n.failureSummary }))
       )
     );
     assert.deepEqual(v, [], `${where}: accessibility problems`);
@@ -97,6 +98,33 @@ let root;
     assert.equal(await page.locator('[data-lesson]').count(), 28);
     pass('Page loads with 31 labs and 28 lessons');
     await a11y(page, 'kids home');
+
+    // The 3D showcase must either render its interactive WebGL scene or provide
+    // the designed fallback when WebGL 2 is unavailable on the test machine.
+    await page.click('#hero3d button');
+    await page.locator('#hero3d canvas.g3d-canvas, #hero3d .g3d-msg').first().waitFor({
+      state: 'attached',
+      timeout: 30000
+    });
+    assert(
+      (await page.locator('#hero3d canvas.g3d-canvas').count()) === 1 ||
+        (await page.locator('#hero3d .g3d-msg').count()) === 1,
+      '3D showcase did not render or show its fallback'
+    );
+    pass('3D motor showcase starts or displays a graceful WebGL fallback');
+
+    if (smokeOnly) {
+      await page.click('[data-lab="ohm"]');
+      await page.waitForTimeout(450);
+      await a11y(page, 'cross-browser lab smoke');
+      await page.click('[data-lesson="0"]');
+      await page.waitForSelector('#readerTitle');
+      await page.waitForTimeout(450);
+      await a11y(page, 'cross-browser lesson smoke');
+      assert.deepEqual(errors, []);
+      pass('Cross-browser smoke: home, WebGL render/fallback, lab, lesson and accessibility');
+      return;
+    }
 
     // Guided tour: six stops, each one highlighted, and it can be ended at any time.
     await page.click('#tourStart');

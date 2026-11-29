@@ -498,6 +498,7 @@ if (typeof document !== 'undefined') {
     if (!g.length) return;
     $('guideCount').textContent = `Guide · ${guideStep + 1} of ${g.length}`;
     $('guideText').textContent = g[guideStep];
+
     $('guidePrev').disabled = guideStep === 0;
     $('guideNext').disabled = guideStep === g.length - 1;
   }

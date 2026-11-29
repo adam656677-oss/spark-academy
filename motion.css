@@ -1,0 +1,213 @@
+/* Spark Academy motion layer
+   Purposeful, low-distraction motion for navigation, learning cards and virtual labs.
+   All effects respect the operating-system reduced-motion preference. */
+
+@keyframes spark-rise {
+  from { transform: translateY(18px); }
+  to { transform: translateY(0); }
+}
+@keyframes spark-soft-in {
+  from { transform: translateY(3px); }
+  to { transform: translateY(0); }
+}
+@keyframes spark-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sun) 0%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--sun) 16%, transparent); }
+}
+@keyframes spark-draw {
+  from { stroke-dashoffset: 700; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes spark-text-in {
+  from { transform: translateY(4px); }
+  to { transform: translateY(0); }
+}
+@keyframes spark-pop {
+  0% { opacity: 0; transform: scale(.94); }
+  70% { opacity: 1; transform: scale(1.015); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+body:not(.motion-ready) #welcome .welcome-brand,
+body:not(.motion-ready) #welcome h1,
+body:not(.motion-ready) #welcome .welcome-lead,
+body:not(.motion-ready) #welcome .door,
+body:not(.motion-ready) #welcome .welcome-note {
+  animation: spark-rise .65s cubic-bezier(.2,.75,.25,1) both;
+}
+body:not(.motion-ready) #welcome h1 { animation-delay: .08s; }
+body:not(.motion-ready) #welcome .welcome-lead { animation-delay: .15s; }
+body:not(.motion-ready) #welcome .door-kids { animation-delay: .22s; }
+body:not(.motion-ready) #welcome .door-adults { animation-delay: .32s; }
+body:not(.motion-ready) #welcome .welcome-note { animation-delay: .4s; }
+
+body[data-audience]:not([data-audience='none']) .top,
+body[data-audience]:not([data-audience='none']) main > .hero,
+body[data-audience]:not([data-audience='none']) main > .safety,
+body[data-audience]:not([data-audience='none']) main > section,
+body[data-audience]:not([data-audience='none']) footer {
+  animation: spark-rise .55s cubic-bezier(.2,.75,.25,1) both;
+}
+body[data-audience]:not([data-audience='none']) main > section:nth-of-type(2) { animation-delay: .06s; }
+body[data-audience]:not([data-audience='none']) main > section:nth-of-type(3) { animation-delay: .1s; }
+body[data-audience]:not([data-audience='none']) main > section:nth-of-type(4) { animation-delay: .14s; }
+
+.bolt {
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
+}
+.brand:hover .bolt,
+.welcome-brand:hover .bolt {
+  transform: rotate(-12deg) scale(1.08);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--sun) 45%, transparent);
+}
+.door,
+.card,
+.lesson-card,
+.game-card,
+.reader,
+.labnav,
+#labPanel,
+.quiz,
+.terms div {
+  transition:
+    transform .28s cubic-bezier(.2,.8,.2,1),
+    box-shadow .28s ease,
+    border-color .28s ease;
+}
+.door:hover:not(:disabled) {
+  transform: translateY(-7px) scale(1.012) !important;
+  box-shadow: 0 16px 32px #00000035;
+}
+.lesson-card:hover,
+.game-card:hover,
+.how .card:hover,
+.hero-side .card:hover,
+.terms div:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: 0 14px 30px #00000024;
+}
+.lesson-card .num,
+.game-card .stars {
+  transition: transform .25s ease;
+}
+.lesson-card:hover .num { transform: rotate(-7deg) scale(1.1); }
+.game-card:hover .stars { transform: scale(1.08); }
+
+button:not(:disabled),
+.button,
+.reader-jump a,
+.top nav a {
+  transition:
+    transform .18s cubic-bezier(.2,.8,.2,1),
+    background-color .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease;
+}
+button:hover:not(:disabled),
+.button:hover,
+.reader-jump a:hover,
+.top nav a:hover {
+  transform: translateY(-2px);
+}
+button:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+
+progress { overflow: hidden; border-radius: 999px; }
+progress::-webkit-progress-bar { background: var(--panel2); border-radius: 999px; }
+progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--accent), var(--good));
+  border-radius: 999px;
+  transition: width .8s cubic-bezier(.2,.8,.2,1);
+}
+progress::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--accent), var(--good));
+  border-radius: 999px;
+  transition: width .8s cubic-bezier(.2,.8,.2,1);
+}
+
+.reader-fig svg path[fill='none'],
+#labPanel .visual path[fill='none'] {
+  stroke-dasharray: 700;
+  stroke-dashoffset: 0;
+  animation: spark-draw 1.1s ease-out both;
+}
+#labPanel .visual,
+.reader-fig svg,
+#labPanel .readout,
+#labPanel .challenge {
+  animation: spark-soft-in .4s ease-out both;
+}
+#stepText,
+#question,
+#feedback,
+#guideText {
+  animation: spark-text-in .28s ease-out;
+}
+.answers button,
+.picks button,
+.bins button,
+.cards button {
+  transition: transform .2s ease, border-color .2s ease, background-color .2s ease;
+}
+.answers button:hover:not(:disabled),
+.picks button:hover:not(:disabled),
+.bins button:hover:not(:disabled),
+.cards button:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+.answers .is-right { animation: spark-pop .35s ease-out; }
+.cards button.matched { animation: spark-pop .3s ease-out; }
+#tour:not([hidden]) { animation: spark-rise .3s ease-out; }
+#certificate { animation: spark-soft-in .4s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* Industrial academy surfaces: motion is feedback, never decoration that hides controls. */
+a.mod-card,
+.lab-section,
+.infocard,
+.phasecard,
+.lab-card,
+.plc-feats > .card,
+.g3d,
+.g3d-fallback {
+  transition:
+    transform .28s cubic-bezier(.2,.8,.2,1),
+    box-shadow .28s ease,
+    border-color .28s ease;
+}
+a.mod-card:hover,
+.plc-feats > .card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px #00000035;
+}
+.g3d:focus-within,
+.g3d-fallback:focus-within {
+  border-color: var(--focus);
+}
+.lab-section:focus-within,
+.lab-card:focus-within {
+  border-color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  a.mod-card,
+  .lab-section,
+  .infocard,
+  .phasecard,
+  .lab-card,
+  .plc-feats > .card,
+  .g3d,
+  .g3d-fallback {
+    transition: none !important;
+  }
+}
