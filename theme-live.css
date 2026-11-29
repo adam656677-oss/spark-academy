@@ -1088,3 +1088,7 @@ body .g3d .g3d-bar button[aria-pressed='true'] {
 body[data-audience='adults'] #guideText {
   color: #f4efe7 !important;
 }
+
+body[data-audience='kids'] #guideText {
+  color: #17130e !important;
+}
