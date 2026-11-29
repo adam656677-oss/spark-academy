@@ -15,6 +15,7 @@ const assert = require('node:assert/strict');
 const path = require('path');
 const playwright = require('playwright');
 const engine = process.env.BROWSER || 'chromium';
+const smokeOnly = process.env.BROWSER_SMOKE === 'true';
 let axePath = null;
 try {
   axePath = require.resolve('axe-core/axe.min.js');
@@ -111,6 +112,19 @@ let root;
       '3D showcase did not render or show its fallback'
     );
     pass('3D motor showcase starts or displays a graceful WebGL fallback');
+
+    if (smokeOnly) {
+      await page.click('[data-lab="ohm"]');
+      await page.waitForTimeout(450);
+      await a11y(page, 'cross-browser lab smoke');
+      await page.click('[data-lesson="0"]');
+      await page.waitForSelector('#readerTitle');
+      await page.waitForTimeout(450);
+      await a11y(page, 'cross-browser lesson smoke');
+      assert.deepEqual(errors, []);
+      pass('Cross-browser smoke: home, WebGL render/fallback, lab, lesson and accessibility');
+      return;
+    }
 
     // Guided tour: six stops, each one highlighted, and it can be ended at any time.
     await page.click('#tourStart');
