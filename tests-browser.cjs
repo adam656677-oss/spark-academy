@@ -62,8 +62,8 @@ let root;
     if (!axePath) return;
     await page.addScriptTag({ path: axePath });
     const v = await page.evaluate(async () =>
-      (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(
-        x => `${x.id} (${x.nodes.length}): ${x.help}`
+      (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.flatMap(
+        x => x.nodes.map(n => ({ rule: x.id, target: n.target, html: n.html, summary: n.failureSummary }))
       )
     );
     assert.deepEqual(v, [], `${where}: accessibility problems`);
