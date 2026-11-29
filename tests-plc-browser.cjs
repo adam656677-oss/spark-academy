@@ -9,6 +9,7 @@ const fs = require('fs');
 const playwright = require('playwright');
 const engine = process.env.BROWSER || 'chromium';
 const smokeOnly = process.env.BROWSER_SMOKE === 'true';
+const plcSmokeOnly = process.env.PLC_SMOKE === 'true';
 let axePath = null;
 try {
   axePath = require.resolve('axe-core/axe.min.js');
@@ -129,7 +130,7 @@ const glArgs = [
       await a11y(page, side + ' home');
       pass(`${side}: home shows ${NM} module cards, the dashboard and the course sidebar, and is accessible`);
 
-      if (smokeOnly) {
+      if (smokeOnly || plcSmokeOnly) {
         await page.goto(root + '#m/panels');
         await page.waitForSelector('h1#h1');
         await page.waitForTimeout(350);
