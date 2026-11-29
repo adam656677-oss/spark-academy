@@ -159,9 +159,9 @@ const Gfx3D = (() => {
       c.height = 256;
       const g = c.getContext('2d');
       const gr = g.createLinearGradient(0, 0, 0, 256);
-      gr.addColorStop(0, o.bgTop || '#423e39');
-      gr.addColorStop(0.55, o.bgMid || '#211d1a');
-      gr.addColorStop(1, o.bgBottom || '#0d0c0b');
+      gr.addColorStop(0, o.bgTop || '#34414d');
+      gr.addColorStop(0.55, o.bgMid || '#1b242d');
+      gr.addColorStop(1, o.bgBottom || '#080c11');
       g.fillStyle = gr;
       g.fillRect(0, 0, 32, 256);
       const t = new THREE.CanvasTexture(c);
@@ -203,7 +203,7 @@ const Gfx3D = (() => {
       const pm = new THREE.PMREMGenerator(renderer);
       const room = new THREE.RoomEnvironment(renderer);
       scene.environment = pm.fromScene(room, 0.035).texture;
-      scene.environmentIntensity = o.envIntensity || 0.42;
+      scene.environmentIntensity = o.envIntensity || 0.55;
       room.dispose && room.dispose();
       pm.dispose();
     }
@@ -241,7 +241,7 @@ const Gfx3D = (() => {
       grad.addColorStop(1, 'rgba(8,12,20,0)');
       g.fillStyle = grad;
       g.fillRect(0, 0, 512, 512);
-      g.strokeStyle = 'rgba(150,205,255,.07)';
+      g.strokeStyle = 'rgba(255,180,84,.075)';
       g.lineWidth = 1;
       for (let i = 0; i <= 512; i += 32) {
         g.beginPath();
@@ -499,9 +499,9 @@ const Gfx3D = (() => {
         }
         bloom = new THREE.UnrealBloomPass(
           new THREE.Vector2(w, h),
-          o.bloom ?? 0.7,
+          o.bloom ?? 0.82,
           0.5,
-          o.bloomThreshold || 1.25
+          o.bloomThreshold || 1.1
         );
         composer.addPass(bloom);
         composer.addPass(new THREE.OutputPass());
