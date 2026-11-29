@@ -250,8 +250,9 @@ const Hero3D = (() => {
       r = 0;
     S.onFrame((dt, t) => {
       if (!touched && !S.reduced) S.setView({ az: 0.38 + Math.sin(t * 0.3) * 0.3 });
-      a += dt * 2.4;
-      r += dt * 2.4 * 0.92;
+      const motionDt = S.reduced ? 0 : dt;
+      a += motionDt * 2.4;
+      r += motionDt * 2.4 * 0.92;
       map.forEach(b => {
         const s = Math.sin(a - b.p * ((2 * Math.PI) / 3)) * b.s;
         b.mat.emissiveIntensity = Math.max(0, s) * 2.8;
@@ -271,7 +272,8 @@ const Hero3D = (() => {
         }
         w.g.attributes.position.needsUpdate = true;
         for (let i = 0; i < 26; i++) {
-          const x = X0 + ((i / 26 + ((t * 0.05) % 1)) % 1) * (X1 - X0);
+          const beadTime = S.reduced ? 0 : t;
+          const x = X0 + ((i / 26 + ((beadTime * 0.05) % 1)) % 1) * (X1 - X0);
           dummy.position.set(x, 1.7 * Math.sin(1.35 * x - a - w.p * ((2 * Math.PI) / 3)), (w.p - 1) * 0.55);
           dummy.updateMatrix();
           w.beads.setMatrixAt(i, dummy.matrix);
