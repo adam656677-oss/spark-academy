@@ -37,7 +37,7 @@ const Hero3D = (() => {
     topStrip.position.set(1, 8, 3);
     S.scene.add(topStrip);
     S.scene.fog = new T.FogExp2(0x080d13, 0.009);
-    const col = [0xff5c6c, 0xffd166, 0xffac5a];
+    const col = [0xff5c6c, 0xffd166, 0x54a8ff];
     // stator ring, coils, rotor
     const M = new T.Group();
     M.position.set(-4.4, 0, 0);
@@ -78,6 +78,9 @@ const Hero3D = (() => {
       M.add(slot);
     }
     // Two cast mounting feet and a dark vibration-isolating base.
+    const isolationPad = new T.Mesh(new T.BoxGeometry(3.9, 0.12, 2.9), rubber);
+    isolationPad.position.set(0, -2.79, 0);
+    M.add(isolationPad);
     const base = new T.Mesh(new T.BoxGeometry(3.8, 0.22, 2.8), darkSteel);
     base.position.set(0, -2.63, 0);
     M.add(base);
@@ -132,6 +135,7 @@ const Hero3D = (() => {
     const ring = new T.Mesh(geo, ringMat);
     ring.renderOrder = 3;
     M.add(ring);
+    const windings = [];
     const map = [
       { a: 0, p: 0, s: 1 },
       { a: 60, p: 2, s: -1 },
@@ -155,10 +159,14 @@ const Hero3D = (() => {
       g.add(m);
       // Copper end turns make each energized coil read as wound copper, not a flat block.
       for (let j = 0; j < 3; j++) {
-        const turn = new T.Mesh(new T.TorusGeometry(0.27 + j * 0.055, 0.045, 8, 28), copper);
+        const windingMat = copper.clone();
+        windingMat.emissive = new T.Color(0x7a2d08);
+        windingMat.emissiveIntensity = 0.08;
+        const turn = new T.Mesh(new T.TorusGeometry(0.27 + j * 0.055, 0.045, 8, 28), windingMat);
         turn.position.set(1.75, 0, 1.08 - j * 0.16);
         turn.rotation.x = Math.PI / 2;
         g.add(turn);
+        windings.push({ mat: windingMat, phase: b.p });
       }
       return Object.assign(b, { mat });
     });
@@ -241,6 +249,9 @@ const Hero3D = (() => {
       map.forEach(b => {
         const s = Math.sin(a - b.p * ((2 * Math.PI) / 3)) * b.s;
         b.mat.emissiveIntensity = Math.max(0, s) * 2.8;
+      });
+      windings.forEach(w => {
+        w.mat.emissiveIntensity = 0.08 + Math.max(0, Math.sin(a - w.phase * ((2 * Math.PI) / 3))) * 1.2;
       });
       arrow.rotation.z = a - Math.PI / 2;
       rotor.rotation.z = r;
