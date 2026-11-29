@@ -5,6 +5,12 @@ on:
   push:
   pull_request:
 
+# Keep only the newest validation run for each PR or branch; rapid fixes should not
+# leave a long queue of obsolete Windows browser matrices behind.
+concurrency:
+  group: spark-academy-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   logic:
     name: Logic tests (Windows, Node ${{ matrix.node }})
