@@ -180,10 +180,10 @@ const Hero3D = (() => {
     rotor.add(core);
     // Precision shaft and front bearing, with a turned steel shoulder.
     const shaftMat = new T.MeshStandardMaterial({ color: 0xc5cbd0, metalness: 0.96, roughness: 0.18 });
-    const shaft = new T.Mesh(new T.CylinderGeometry(0.23, 0.23, 1.05, 32), shaftMat);
-    shaft.rotation.x = Math.PI / 2;
-    shaft.position.z = 1.65;
-    rotor.add(shaft);
+    const rotorShaft = new T.Mesh(new T.CylinderGeometry(0.23, 0.23, 1.05, 32), shaftMat);
+    rotorShaft.rotation.x = Math.PI / 2;
+    rotorShaft.position.z = 1.65;
+    rotor.add(rotorShaft);
     const bearing = new T.Mesh(new T.TorusGeometry(0.42, 0.12, 12, 48), edgeSteel);
     bearing.position.z = 1.32;
     rotor.add(bearing);
