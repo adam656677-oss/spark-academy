@@ -514,11 +514,18 @@ const Gfx3D = (() => {
       size();
     };
     S.setQuality = v => {
-      setQualityPref(v);
-      auto = v === 'auto';
+      const choice = String(v || 'auto').trim().toLowerCase();
+      const index = QUALITY_NAMES.map(q => q.toLowerCase()).indexOf(choice);
+      if (choice !== 'auto' && index < 0) return false;
+      setQualityPref(choice);
+      auto = choice === 'auto';
       lat = 0;
-      buildPipeline(v === 'auto' ? 0 : QUALITY_NAMES.map(q => q.toLowerCase()).indexOf(v));
+      slow = 0;
+      buildPipeline(auto ? 0 : index);
+      return true;
     };
+    S.getQuality = () => QUALITY_NAMES[tier];
+    S.getQualityPreference = () => getQualityPref();
     let auto = pref === 'auto',
       qBtn = null;
     const ro = new ResizeObserver(size);
@@ -1015,10 +1022,11 @@ const Gfx3D = (() => {
         },
         true
       );
-      qBtn = btn('Quality', 'Change the graphics quality: Auto, Ultra, High, Low', () => {
-        const order = ['auto', 'ultra', 'high', 'low'];
+      qBtn = btn('Quality: ' + (auto ? 'Auto · ' : '') + S.quality, 'Cycle graphics quality: Auto, Ultra, High, Medium, Low, Lowest', () => {
+        const order = ['auto', 'ultra', 'high', 'medium', 'low', 'lowest'];
         const cur = getQualityPref();
-        S.setQuality(order[(order.indexOf(cur) + 1) % order.length]);
+        const index = order.indexOf(cur);
+        S.setQuality(order[(index + 1 + order.length) % order.length]);
       });
       if (host.requestFullscreen)
         btn('Full screen', 'Show the 3D view full screen', () => {
