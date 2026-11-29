@@ -79,8 +79,34 @@ const Draw = (() => {
         t(160, y + 92, loop, { c: C.dim, s: 11.5 });
     return g;
   };
-  const svg = (label, body) =>
-    `<svg class="diagram" viewBox="0 0 320 190" role="img" aria-label="${label}">${body}</svg>`;
+  let svgId = 0;
+  const svg = (label, body) => {
+    const id = 'spark-diagram-' + ++svgId;
+    return `<svg class="diagram" viewBox="0 0 320 190" role="img" aria-label="${label}">
+      <defs>
+        <linearGradient id="${id}-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#263541"/>
+          <stop offset="0.55" stop-color="#121b24"/>
+          <stop offset="1" stop-color="#090e14"/>
+        </linearGradient>
+        <pattern id="${id}-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+          <path d="M16 0H0V16" fill="none" stroke="#9bb0c2" stroke-opacity=".09" stroke-width=".7"/>
+        </pattern>
+        <linearGradient id="${id}-edge" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".16"/>
+          <stop offset=".22" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000000" stop-opacity=".22"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="190" rx="9" fill="url(#${id}-bg)"/>
+      <rect width="320" height="190" rx="9" fill="url(#${id}-grid)"/>
+      <rect width="320" height="190" rx="9" fill="url(#${id}-edge)"/>
+      <path d="M10 8H310" stroke="#ffffff" stroke-opacity=".18"/>
+      <path d="M10 182H310" stroke="#ffffff" stroke-opacity=".1"/>
+      <path d="M8 18V8H18M302 8H312V18M8 172V182H18M302 182H312V172" fill="none" stroke="#ffb454" stroke-opacity=".7" stroke-width="1.5"/>
+      ${body}
+    </svg>`;
+  };
   return { C, t, p, box, arrow, wave, battery, lamp, res, coil, flow, svg };
 })();
 
