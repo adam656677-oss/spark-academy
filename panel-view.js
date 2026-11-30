@@ -382,7 +382,10 @@ const PanelView = (() => {
         c.geometry && c.geometry.dispose();
       });
       S.picks = S.picks.filter(o => !o.userData.wire);
-      flowsByWire.forEach(x => x.f.dispose());
+      flowsByWire.forEach(x => {
+        x.f.dispose();
+        x.tubeMaterial.dispose();
+      });
       flowsByWire.length = 0;
       if (!ctl.panel) return;
       ctl.panel.wires.forEach((w, i) => {
@@ -410,10 +413,13 @@ const PanelView = (() => {
           (p, j) => !j || Math.hypot(p[0] - pts[j - 1][0], p[1] - pts[j - 1][1], p[2] - pts[j - 1][2]) > 0.02
         );
         const curve = k.route(clean, 0.22);
+        // Each conductor gets its own material so its energized glow can follow the live
+        // simulator state without changing every wire of the same color.
+        const tubeMaterial = wireMat(w.open ? 'cable' : w.color || 'black').clone();
         const tube = k.tube(
           curve,
           w.color === 'cable' ? 0.07 : 0.042,
-          wireMat(w.open ? 'cable' : w.color || 'black'),
+          tubeMaterial,
           wireGroup
         );
         if (pa) addFerrule(pa, w.color, jitter * 0.12);
@@ -431,7 +437,7 @@ const PanelView = (() => {
           speed: 0.6,
           parent: wireGroup
         });
-        flowsByWire.push({ f, w });
+        flowsByWire.push({ f, w, tubeMaterial });
       });
     };
     ctl.setPanel = p => {
@@ -506,15 +512,33 @@ const PanelView = (() => {
       [runLit, faultLit, ctrl].forEach((l, i) => (lamps[i].m.emissiveIntensity = l ? 3.5 : 0));
       if (knob && s1) knob.rotation.z = s1.pos === 'H' ? 0.8 : s1.pos === 'A' ? -0.8 : 0;
       if (handle && q1) handle.rotation.y = q1.on ? 0 : Math.PI / 2;
-      // wires: energized ones glow faintly; power and control current flows while the motor runs
-      const motorRun = p.motor() && p.motor().s.run;
-      flowsByWire.forEach(({ f, w }) => {
-        const live = !w.open && p.measure(w.a, 'SUP.PE', 'VAC').value > 60;
-        const carrying =
-          live &&
-          ((motorRun && w.color === 'black') ||
-            (k1 && k1.closed && (w.color === 'red' || w.color === 'white')));
-        f.level = carrying ? 1 : 0;
+      // Voltage and current are different states: a live conductor can be energized
+      // without carrying motor current. The simulator's motor model provides actual
+      // per-phase amps, so only wires on those motor phase nets animate as current flow.
+      const motor = p.motor();
+      const currentByNet = new Map();
+      if (motor && p.sol && motor.s.amps) {
+        ['T1', 'T2', 'T3'].forEach((term, i) => {
+          const amps = Number(motor.s.amps[i]) || 0;
+          currentByNet.set(p.sol.d.find(motor.id + '.' + term), amps);
+        });
+      }
+      flowsByWire.forEach(({ f, w, tubeMaterial }) => {
+        const live = !w.open && ['a', 'b'].some(end => {
+          const term = w[end];
+          const vac = p.measure(term, 'SUP.PE', 'VAC').value || 0;
+          return vac > 60;
+        });
+        const amps = !w.open && p.sol
+          ? Math.max(
+              currentByNet.get(p.sol.d.find(w.a)) || 0,
+              currentByNet.get(p.sol.d.find(w.b)) || 0
+            )
+          : 0;
+        f.level = amps > 0.05 ? Math.min(1, 0.18 + amps / 20) : 0;
+        f.speed = 0.45 + Math.min(1.4, amps * 0.08);
+        tubeMaterial.emissive.setHex(WIRE_COLORS[w.color] || 0x888888);
+        tubeMaterial.emissiveIntensity = live ? 0.22 : 0;
       });
       S.requestRender();
     };
