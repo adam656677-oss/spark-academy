@@ -266,8 +266,8 @@
           <section id="r-quiz" class="quiz">
             <h3>Check your understanding</h3>
             <div class="pips" id="quizPips" aria-hidden="true"></div>
-            <p id="question"></p>
-            <div id="answers" class="answers"></div>
+            <p id="question" aria-live="polite"></p>
+            <div id="answers" class="answers" role="group" aria-labelledby="question"></div>
             <p id="feedback" class="feedback" role="status"></p>
           </section>
           <div class="row between" style="margin-top: 24px">

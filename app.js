@@ -388,6 +388,7 @@ if (typeof document !== 'undefined') {
     $('question').textContent =
       `Question ${quiz.i + 1} of ${quiz.items.length}${it.from ? ' (review from "' + it.from + '")' : ''}: ${it.q}`;
     $('answers').innerHTML = it.c.map((c, n) => `<button data-answer="${n}">${esc(c)}</button>`).join('');
+    $('answers').querySelector('[data-answer]')?.focus({ preventScroll: true });
     $('feedback').textContent = '';
   }
   function pick(n) {
@@ -444,6 +445,7 @@ if (typeof document !== 'undefined') {
         ? 'Lesson passed!'
         : `You need ${Quiz.need(total)} to pass. Review the steps above, then try again with new questions.`);
     $('answers').innerHTML = '<button data-start="1">' + (ok ? 'Practice again' : 'Try again') + '</button>';
+    $('answers').querySelector('[data-start]')?.focus({ preventScroll: true });
     $('feedback').textContent = ok
       ? l.lab
         ? 'Nice work. Try the lab next, or move on to the next lesson.'
