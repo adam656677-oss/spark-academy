@@ -324,6 +324,31 @@ const PanelView = (() => {
     const wireGroup = new T.Group();
     S.scene.add(wireGroup);
     const wireMats = {};
+    const ferruleMetal = new T.MeshStandardMaterial({
+      color: 0xb8aa91,
+      metalness: 0.82,
+      roughness: 0.28
+    });
+    const ferruleSleeves = {};
+    const ferruleSleeve = col =>
+      (ferruleSleeves[col] =
+        ferruleSleeves[col] ||
+        new T.MeshStandardMaterial({ color: WIRE_COLORS[col] || 0x888888, roughness: 0.42 }));
+    const addFerrule = (pos, color, offset) => {
+      // A short insulated sleeve and crimp collar make each conductor visibly
+      // terminate at its device terminal instead of appearing to melt into it.
+      const g = new T.Group();
+      g.position.copy(pos);
+      g.position.x += offset;
+      g.position.z += 0.105;
+      const sleeve = new T.Mesh(new T.CylinderGeometry(0.064, 0.064, 0.13, 12), ferruleSleeve(color));
+      sleeve.rotation.x = Math.PI / 2;
+      const collar = new T.Mesh(new T.CylinderGeometry(0.076, 0.076, 0.035, 12), ferruleMetal);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.z = -0.055;
+      g.add(sleeve, collar);
+      wireGroup.add(g);
+    };
     const wireMat = col =>
       (wireMats[col] =
         wireMats[col] ||
@@ -390,6 +415,8 @@ const PanelView = (() => {
           wireMat(w.open ? 'cable' : w.color || 'black'),
           wireGroup
         );
+        if (pa) addFerrule(pa, w.color, jitter * 0.12);
+        if (pb) addFerrule(pb, w.color, -jitter * 0.12);
         if (w.open) {
           tube.material = tube.material.clone();
           tube.material.transparent = true;
