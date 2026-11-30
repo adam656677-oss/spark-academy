@@ -123,6 +123,14 @@ let root;
       await autoRotate.click();
       assert.equal(await autoRotate.getAttribute('aria-pressed'), 'true');
       assert.equal(await autoRotate.getAttribute('aria-label'), 'Turn automatic rotation off');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.waitForFunction(
+        () => document.querySelector('#hero3d .g3d-bar button:nth-child(2)')?.getAttribute('aria-pressed') === 'false'
+      );
+      assert.equal(await autoRotate.getAttribute('aria-pressed'), 'false', 'reduced motion should stop auto-rotation immediately');
+      assert.equal(await autoRotate.getAttribute('aria-label'), 'Turn automatic rotation on');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      assert.equal(await autoRotate.getAttribute('aria-pressed'), 'false', 'clearing reduced motion should not restart animation unexpectedly');
       const pause = controls.nth(2);
       await pause.click();
       assert.equal(await pause.getAttribute('aria-pressed'), 'true');

@@ -269,6 +269,30 @@ const Gfx3D = (() => {
     const view = { az: cam0.az, el: cam0.el, r: cam0.r, t: new THREE.Vector3(...cam0.target) };
     const goal = { az: view.az, el: view.el, r: view.r, t: view.t.clone() };
     let fly = null;
+    let autoRotateButton = null;
+    const motionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onMotionPreferenceChange = event => {
+      S.reduced = event.matches;
+      if (!S.reduced) return;
+      S.autoRotate = false;
+      if (autoRotateButton) {
+        autoRotateButton.setAttribute('aria-pressed', 'false');
+        autoRotateButton.setAttribute('aria-label', 'Turn automatic rotation on');
+      }
+      if (fly) {
+        Object.assign(view, { az: fly.to.az, el: fly.to.el, r: fly.to.r });
+        view.t.copy(fly.to.t);
+        Object.assign(goal, { az: view.az, el: view.el, r: view.r });
+        goal.t.copy(view.t);
+        fly = null;
+        place();
+        S.requestRender();
+      }
+    };
+    if (motionQuery) {
+      if (motionQuery.addEventListener) motionQuery.addEventListener('change', onMotionPreferenceChange);
+      else if (motionQuery.addListener) motionQuery.addListener(onMotionPreferenceChange);
+    }
     const minR = o.min || 2.5,
       maxR = o.max || 40;
     S.autoRotate = o.autoRotate === undefined ? false : !!o.autoRotate && !S.reduced;
@@ -627,6 +651,10 @@ const Gfx3D = (() => {
     };
     S.dispose = () => {
       S.disposed = true;
+      if (motionQuery) {
+        if (motionQuery.removeEventListener) motionQuery.removeEventListener('change', onMotionPreferenceChange);
+        else if (motionQuery.removeListener) motionQuery.removeListener(onMotionPreferenceChange);
+      }
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
@@ -996,7 +1024,7 @@ const Gfx3D = (() => {
         return b;
       };
       btn('Reset view', 'Reset the 3D camera', () => S.resetView());
-      btn(
+      autoRotateButton = btn(
         'Auto-rotate',
         'Turn automatic rotation on or off',
         b => {
