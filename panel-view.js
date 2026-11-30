@@ -382,7 +382,10 @@ const PanelView = (() => {
         c.geometry && c.geometry.dispose();
       });
       S.picks = S.picks.filter(o => !o.userData.wire);
-      flowsByWire.forEach(x => x.f.dispose());
+      flowsByWire.forEach(x => {
+        x.f.dispose();
+        x.tubeMaterial.dispose();
+      });
       flowsByWire.length = 0;
       if (!ctl.panel) return;
       ctl.panel.wires.forEach((w, i) => {
@@ -434,7 +437,7 @@ const PanelView = (() => {
           speed: 0.6,
           parent: wireGroup
         });
-        flowsByWire.push({ f, w, tube, tubeMaterial });
+        flowsByWire.push({ f, w, tubeMaterial });
       });
     };
     ctl.setPanel = p => {
