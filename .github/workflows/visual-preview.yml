@@ -1,0 +1,36 @@
+name: Visual preview
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'plc-academy.html'
+      - '*.js'
+      - '*.css'
+      - 'assets/**'
+      - 'tools/capture-preview.cjs'
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: Capture real browser screenshots
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install chromium
+      - name: Capture Spark Academy screens
+        run: node tools/capture-preview.cjs
+      - name: Upload screenshot preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: spark-academy-real-screenshots
+          path: artifacts/preview/*.png
+          if-no-files-found: error
+          retention-days: 14
