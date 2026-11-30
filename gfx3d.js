@@ -1012,9 +1012,24 @@ const Gfx3D = (() => {
       bar.className = 'g3d-bar';
       bar.setAttribute('role', 'toolbar');
       bar.setAttribute('aria-label', '3D view controls');
+      bar.addEventListener('keydown', event => {
+        const buttons = [...bar.querySelectorAll('button:not(:disabled)')];
+        const current = buttons.indexOf(document.activeElement);
+        if (current < 0 || !buttons.length) return;
+        let next = current;
+        if (event.key === 'ArrowRight') next = (current + 1) % buttons.length;
+        else if (event.key === 'ArrowLeft') next = (current - 1 + buttons.length) % buttons.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = buttons.length - 1;
+        else return;
+        event.preventDefault();
+        buttons.forEach((button, index) => (button.tabIndex = index === next ? 0 : -1));
+        buttons[next].focus();
+      });
       const btn = (txt, label, fn, pressed) => {
         const b = document.createElement('button');
         b.type = 'button';
+        b.tabIndex = bar.children.length ? -1 : 0;
         b.textContent = txt;
         b.title = label;
         b.setAttribute('aria-label', label);
