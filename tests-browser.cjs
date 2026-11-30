@@ -299,10 +299,26 @@ let root;
         await page.click(`[data-lesson="${i}"]`);
         for (let s = 0; s < 4; s++) await page.click('#nextStep', { force: true });
         await page.click('[data-start]');
+        assert.equal(
+          await page.locator('[data-answer]').first().evaluate(el => el === document.activeElement),
+          true,
+          `${aud} quiz did not focus its first answer`
+        );
         for (let q = 0; q < 3; q++) {
           await page.click('[data-answer="0"]');
           await page.click('[data-next]');
+          if (q === 0)
+            assert.equal(
+              await page.locator('[data-answer]').first().evaluate(el => el === document.activeElement),
+              true,
+              `${aud} quiz did not return focus to the next question`
+            );
         }
+        assert.equal(
+          await page.locator('[data-start]').evaluate(el => el === document.activeElement),
+          true,
+          `${aud} quiz did not focus its result action`
+        );
         const title = await page.innerText('#readerTitle');
         assert(
           (await page.innerText('#question')).includes('You scored'),
