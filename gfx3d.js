@@ -123,7 +123,7 @@ const Gfx3D = (() => {
     const canvas = document.createElement('canvas');
     canvas.className = 'g3d-canvas';
     canvas.tabIndex = 0;
-    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('role', 'group');
     canvas.setAttribute(
       'aria-label',
       (o.label || '3D scene') +
@@ -508,9 +508,11 @@ const Gfx3D = (() => {
         if (t <= 1) composer.addPass(new THREE.SMAAPass(w * pr, h * pr));
       }
       S.quality = QUALITY_NAMES[t];
-      if (qBtn)
-        qBtn.textContent =
-          'Quality: ' + (pref === 'auto' || getQualityPref() === 'auto' ? 'Auto · ' : '') + QUALITY_NAMES[t];
+      if (qBtn) {
+        const qualityName = (pref === 'auto' || getQualityPref() === 'auto' ? 'Auto · ' : '') + QUALITY_NAMES[t];
+        qBtn.textContent = 'Quality: ' + qualityName;
+        qBtn.setAttribute('aria-label', 'Graphics quality: ' + qualityName + '. Activate to change quality.');
+      }
       size();
     };
     S.setQuality = v => {
@@ -1000,6 +1002,7 @@ const Gfx3D = (() => {
         b => {
           S.autoRotate = !S.autoRotate;
           b.setAttribute('aria-pressed', String(S.autoRotate));
+          b.setAttribute('aria-label', S.autoRotate ? 'Turn automatic rotation off' : 'Turn automatic rotation on');
         },
         S.autoRotate
       );
@@ -1010,6 +1013,7 @@ const Gfx3D = (() => {
           S.paused = !S.paused;
           b.setAttribute('aria-pressed', String(S.paused));
           b.textContent = S.paused ? 'Play' : 'Pause';
+          b.setAttribute('aria-label', S.paused ? 'Resume the 3D animation' : 'Pause the 3D animation');
         },
         false
       );
@@ -1019,10 +1023,11 @@ const Gfx3D = (() => {
         b => {
           S.setLabels(!S.labelsOn);
           b.setAttribute('aria-pressed', String(S.labelsOn));
+          b.setAttribute('aria-label', S.labelsOn ? 'Hide 3D labels' : 'Show 3D labels');
         },
         true
       );
-      qBtn = btn('Quality: ' + (auto ? 'Auto · ' : '') + S.quality, 'Cycle graphics quality: Auto, Ultra, High, Medium, Low, Lowest', () => {
+      qBtn = btn('Quality: ' + (auto ? 'Auto · ' : '') + S.quality, 'Graphics quality: ' + (auto ? 'Auto · ' : '') + S.quality + '. Activate to change quality.', () => {
         const order = ['auto', 'ultra', 'high', 'medium', 'low', 'lowest'];
         const cur = getQualityPref();
         const index = order.indexOf(cur);
