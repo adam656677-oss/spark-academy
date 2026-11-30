@@ -12,7 +12,8 @@ const PanelView = (() => {
     blue: 0x2868d7,
     cable: 0x3a3f47
   };
-  const FLOW_COLORS = { black: 0xffd36b, red: 0xff655f, white: 0xe9e2d5, green: 0x55d98a, blue: 0x70aaff, cable: 0xffc46b };\n  const PLATE_Z = -1.21; // front face of the backplate
+  const FLOW_COLORS = { black: 0xffd36b, red: 0xff655f, white: 0xe9e2d5, green: 0x55d98a, blue: 0x70aaff, cable: 0xffc46b };
+  const PLATE_Z = -1.21; // front face of the backplate
   const DUCT_Z = -0.92;
 
   async function create(host, opts = {}) {
