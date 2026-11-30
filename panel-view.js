@@ -9,10 +9,10 @@ const PanelView = (() => {
     red: 0xc3262f,
     white: 0xe6e8eb,
     green: 0x2f9a4d,
-    blue: 0xd7802a,
+    blue: 0x2868d7,
     cable: 0x3a3f47
   };
-  const PLATE_Z = -1.21; // front face of the backplate
+  const FLOW_COLORS = { black: 0xffd36b, red: 0xff655f, white: 0xe9e2d5, green: 0x55d98a, blue: 0x70aaff, cable: 0xffc46b };\n  const PLATE_Z = -1.21; // front face of the backplate
   const DUCT_Z = -0.92;
 
   async function create(host, opts = {}) {
@@ -425,7 +425,7 @@ const PanelView = (() => {
         tube.userData = { pick: true, wire: i };
         if (!w.fixed || ctl.mode !== 'build') S.picks.push(tube);
         const f = k.flow(curve, {
-          color: w.color === 'black' ? 0xffd36b : w.color === 'white' ? 0xe9e2d5 : 0xff8a7a,
+          color: FLOW_COLORS[w.color] || 0xff8a7a,
           size: 0.05,
           speed: 0.6,
           parent: wireGroup
