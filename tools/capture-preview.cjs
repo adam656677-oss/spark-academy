@@ -48,7 +48,9 @@ const server = http.createServer((req, res) => {
     const plc = await plcContext.newPage();
     await plc.goto(base + '/plc-academy.html#lab/cabinet-build', { waitUntil: 'networkidle' });
     await plc.waitForSelector('.lab-panel .stage canvas, .lab-panel .g3d-msg', { timeout: 30000 });
-    await plc.waitForTimeout(2500);
+    const autoMount = plc.getByRole('button', { name: /mount all the right parts for me/i });
+    if (await autoMount.count()) await autoMount.click();
+    await plc.waitForTimeout(2200);
     await plc.screenshot({ path: path.join(outputDir, '03-build-control-cabinet.png'), fullPage: true });
     await plc.goto(base + '/plc-academy.html#lab/station', { waitUntil: 'networkidle' });
     await plc.waitForSelector('.lab-panel .stage canvas, .lab-panel .g3d-msg', { timeout: 30000 });
