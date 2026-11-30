@@ -112,6 +112,33 @@ let root;
       '3D showcase did not render or show its fallback'
     );
     pass('3D motor showcase starts or displays a graceful WebGL fallback');
+    if (await page.locator('#hero3d canvas.g3d-canvas').count()) {
+      const canvas = page.locator('#hero3d canvas.g3d-canvas');
+      assert.equal(await canvas.getAttribute('role'), 'group', '3D canvas should be exposed as an interactive group');
+      assert.equal(await canvas.getAttribute('tabindex'), '0', '3D canvas should be keyboard focusable');
+      assert(/Drag to rotate/.test(await canvas.getAttribute('aria-label')), '3D canvas should explain its controls');
+      const controls = page.locator('#hero3d .g3d-bar button');
+      assert.equal(await controls.count(), 6, '3D toolbar should expose all six controls');
+      const autoRotate = controls.nth(1);
+      await autoRotate.click();
+      assert.equal(await autoRotate.getAttribute('aria-pressed'), 'true');
+      assert.equal(await autoRotate.getAttribute('aria-label'), 'Turn automatic rotation off');
+      const pause = controls.nth(2);
+      await pause.click();
+      assert.equal(await pause.getAttribute('aria-pressed'), 'true');
+      assert.equal(await pause.getAttribute('aria-label'), 'Resume the 3D animation');
+      assert.equal(await pause.innerText(), 'Play');
+      const labels = controls.nth(3);
+      await labels.click();
+      assert.equal(await labels.getAttribute('aria-pressed'), 'false');
+      assert.equal(await labels.getAttribute('aria-label'), 'Show 3D labels');
+      const quality = controls.nth(4);
+      await quality.click();
+      assert(/^Graphics quality:/.test(await quality.getAttribute('aria-label')));
+      await a11y(page, '3D viewer controls');
+      pass('3D viewer canvas and toolbar expose keyboard access and accurate changing control names');
+    }
+
 
     if (smokeOnly) {
       await page.click('[data-lab="ohm"]');
