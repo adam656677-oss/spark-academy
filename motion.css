@@ -211,3 +211,41 @@ a.mod-card:hover,
     transition: none !important;
   }
 }
+
+
+/* A brief reveal makes newly mounted 3D scenes feel intentional without slowing interaction. */
+@keyframes spark-scene-arrive {
+  from { opacity: 0; transform: scale(.985); }
+  72% { opacity: 1; transform: scale(1.003); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes spark-stage-sweep {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(110%); }
+}
+.g3d-canvas {
+  animation: spark-scene-arrive .68s cubic-bezier(.2,.75,.25,1) both;
+}
+.g3d:focus-within::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 42%,
+    rgba(255, 224, 166, .035) 47%,
+    rgba(255, 224, 166, .13) 50%,
+    rgba(255, 224, 166, .035) 53%,
+    transparent 59%
+  );
+  animation: spark-stage-sweep .85s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .g3d-canvas,
+  .g3d:focus-within::after {
+    animation: none !important;
+  }
+}
