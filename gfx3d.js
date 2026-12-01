@@ -101,7 +101,7 @@ const Gfx3D = (() => {
 
   /* Build a stage inside `host`. Options:
      label, cam {az, el, r, target:[x,y,z], fov}, min/max (zoom limits), autoRotate, floor, controls,
-     background (css), shadows */
+     background (css), shadows, labels (false: start with 3D labels hidden) */
   async function stage(host, o = {}) {
     if (!webglOK()) {
       fallback(host, null, o.fallbackText);
@@ -191,7 +191,7 @@ const Gfx3D = (() => {
     };
     scene.add(S.labels);
     S.labelList = [];
-    S.labelsOn = true;
+    S.labelsOn = o.labels !== false;
     S.setLabels = v => {
       S.labelsOn = !!v;
       S.labelList.forEach(sp => (sp.visible = S.labelsOn));
@@ -1068,7 +1068,7 @@ const Gfx3D = (() => {
           b.setAttribute('aria-pressed', String(S.labelsOn));
           b.setAttribute('aria-label', S.labelsOn ? 'Hide 3D labels' : 'Show 3D labels');
         },
-        true
+        S.labelsOn
       );
       qBtn = btn('Quality: ' + (auto ? 'Auto · ' : '') + S.quality, 'Graphics quality: ' + (auto ? 'Auto · ' : '') + S.quality + '. Activate to change quality.', () => {
         const order = ['auto', 'ultra', 'high', 'medium', 'low', 'lowest'];

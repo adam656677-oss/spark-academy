@@ -32,6 +32,7 @@ const PLCRack3D = (() => {
       max: 34,
       autoRotate: false,
       controls: o.controls,
+      labels: false,
       floor: false,
       exposure: 0.92,
       envIntensity: 0.85,
@@ -1219,12 +1220,7 @@ const PLCRack3D = (() => {
     });
     S.onHover && S.onHover(obj => (st.hovered = obj ? obj.userData.id : null));
 
-    // the toolkit's Labels button starts "on"; here labels follow hover/selection unless switched on
-    S.labelsOn = false;
-    {
-      const lb = [...host.querySelectorAll('.g3d-bar button')].find(b => b.textContent === 'Labels');
-      if (lb) lb.setAttribute('aria-pressed', 'false');
-    }
+    // labels follow hover and selection; the toolbar's Labels button shows them all
 
     /* ------------------------------------------------------------ animation */
     const setOpacity = (mat, a) => {
