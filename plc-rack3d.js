@@ -1383,7 +1383,7 @@ const PLCRack3D = (() => {
   /** Pull the camera back on narrow or square views so the whole rack and the test station fit. */
   function rackDistance(host) {
     const a = (host.clientWidth || 800) / (host.clientHeight || 500);
-    return a < 1.05 ? 30 : a < 1.35 ? 26 : a < 1.65 ? 23 : 21;
+    return a < 1.05 ? 23.5 : a < 1.35 ? 20 : a < 1.65 ? 19 : 18.5;
   }
 
   return { build };
