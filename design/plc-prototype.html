@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- The 3D toolkit loads vendor files relative to the page, so resolve everything from the site root. -->
+    <base href="../" />
+    <title>Spark Academy · PLC rack prototype</title>
+    <link rel="stylesheet" href="vendor/fonts/fonts.css" />
+    <link rel="stylesheet" href="gfx3d.css" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111110;
+        --surface: #1a1918;
+        --surface-2: #222120;
+        --line: #2e2c2a;
+        --ink: #f2efea;
+        --muted: #a39d95;
+        --faint: #6e6861;
+        --accent: #ff6b1a;
+        --on-accent: #160a02;
+        --run: #43e37f;
+        --display: 'Chakra Petch', 'Segoe UI', sans-serif;
+        --body: 'Barlow', 'Segoe UI', sans-serif;
+        --mono: 'JetBrains Mono', Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.55 var(--body);
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .bar {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 24px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 600 18px var(--display);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .brand i {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font-style: normal;
+      }
+      .crumb {
+        color: var(--muted);
+        font-size: 15px;
+        flex: 1;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+      }
+      .tabs button {
+        border: 0;
+        background: none;
+        padding: 6px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .tabs button[aria-selected='true'] {
+        background: var(--ink);
+        color: var(--bg);
+      }
+
+      .layout {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 20px 24px 40px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 20px;
+      }
+      .view {
+        min-width: 0;
+      }
+      .stage {
+        height: min(74vh, 760px);
+        min-height: 420px;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: #0d0c0b;
+      }
+      .hint {
+        margin: 10px 2px 0;
+        color: var(--faint);
+        font-size: 14px;
+      }
+
+      aside {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+      }
+      .panel h2 {
+        font: 600 17px var(--display);
+        margin: 0 0 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .panel h2 small {
+        font: 500 12px var(--mono);
+        color: var(--faint);
+      }
+
+      .phases {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .phase {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 8px 8px 7px;
+        font-size: 13px;
+        line-height: 1.25;
+        color: var(--faint);
+        transition:
+          border-color 0.12s,
+          color 0.12s,
+          background 0.12s;
+      }
+      .phase b {
+        display: block;
+        font: 700 11px var(--mono);
+        margin-bottom: 3px;
+      }
+      .phase.on {
+        border-color: var(--accent);
+        color: var(--ink);
+        background: #ff6b1a14;
+      }
+      .phase.on b {
+        color: var(--accent);
+      }
+
+      .rung {
+        display: block;
+        width: 100%;
+        height: 64px;
+        margin: 2px 0 10px;
+      }
+      .rung .wire {
+        stroke: var(--line);
+        stroke-width: 3;
+        fill: none;
+      }
+      .rung .live {
+        stroke: var(--run);
+      }
+      .rung text {
+        font: 600 12px var(--mono);
+        fill: var(--muted);
+      }
+      .rung .sym {
+        stroke: var(--muted);
+        stroke-width: 3;
+        fill: none;
+      }
+      .rung .sym.live {
+        stroke: var(--run);
+      }
+
+      .table {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 12px;
+        font: 500 13px var(--mono);
+        color: var(--muted);
+        margin-bottom: 14px;
+      }
+      .table b {
+        color: var(--ink);
+        text-align: right;
+      }
+      .table b.hi {
+        color: var(--run);
+      }
+
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        border-radius: 9px;
+        padding: 9px 14px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .btn:hover {
+        border-color: var(--muted);
+      }
+      .btn[aria-pressed='true'] {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+      .btn.primary[aria-pressed='true'] {
+        background: #ffa05c;
+        color: var(--on-accent);
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      .seg button {
+        border: 0;
+        background: none;
+        padding: 7px 12px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+      .speed {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      #infoText {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 15px;
+        min-height: 3em;
+      }
+      .parts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .parts button {
+        border: 1px solid var(--line);
+        background: none;
+        border-radius: 999px;
+        padding: 5px 11px;
+        font: 600 12px var(--mono);
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .parts button[aria-pressed='true'] {
+        border-color: var(--accent);
+        color: var(--ink);
+      }
+
+      button:focus-visible {
+        outline: 2px solid #ffcc00;
+        outline-offset: 2px;
+      }
+      .g3d-label {
+        font-family: var(--body);
+      }
+
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+          padding: 14px 16px 32px;
+        }
+        .stage {
+          height: 62vh;
+        }
+        .crumb {
+          display: none;
+        }
+        .bar {
+          padding: 0 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="design/new-look.html"><i aria-hidden="true">ϟ</i>Spark Academy</a>
+        <span class="crumb">PLC rack · 3D prototype</span>
+        <div class="tabs" role="tablist" aria-label="Which rack to show">
+          <button role="tab" id="tabNew" aria-selected="true" aria-controls="stage">New</button>
+          <button role="tab" id="tabOld" aria-selected="false" aria-controls="stageOld">Current</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <div class="view">
+        <div id="stage" class="stage" role="tabpanel" aria-labelledby="tabNew"></div>
+        <div id="stageOld" class="stage" role="tabpanel" aria-labelledby="tabOld" hidden></div>
+        <p class="hint" id="hint">
+          Drag to look around · scroll to zoom · click a module · click the green START button
+        </p>
+      </div>
+
+      <aside id="side">
+        <section class="panel" aria-labelledby="scanTitle">
+          <h2 id="scanTitle">The scan cycle <small id="scanCount">scan 0</small></h2>
+          <div class="speed">
+            <span>Speed</span>
+            <span class="seg" role="group" aria-label="Scan speed">
+              <button aria-pressed="true" data-speed="teach">Slow motion</button>
+              <button aria-pressed="false" data-speed="real">Real time</button>
+            </span>
+          </div>
+          <div class="phases" aria-live="off">
+            <div class="phase" id="ph-in"><b>1</b>Read inputs</div>
+            <div class="phase" id="ph-logic"><b>2</b>Solve logic</div>
+            <div class="phase" id="ph-out"><b>3</b>Write outputs</div>
+          </div>
+          <svg
+            class="rung"
+            viewBox="0 0 300 64"
+            aria-label="Ladder rung: input I0.0 turns on output Q0.0"
+            role="img"
+          >
+            <path class="wire" id="rail-l" d="M6 8V56" />
+            <path class="wire" id="rail-r" d="M294 8V56" />
+            <path class="wire" id="w1" d="M6 32H96" />
+            <path class="sym" id="contact" d="M96 18V46M118 18V46" />
+            <path class="wire" id="w2" d="M118 32H186" />
+            <path class="sym" id="coil" d="M196 18Q184 32 196 46M218 18Q230 32 218 46" />
+            <path class="wire" id="w3" d="M220 32H294" />
+            <text x="88" y="12">I0.0</text>
+            <text x="190" y="12">Q0.0</text>
+            <text x="78" y="62">START</text>
+            <text x="190" y="62">RUN</text>
+          </svg>
+          <div class="table">
+            <span>Input terminal I0.0</span><b id="tI">OFF</b> <span>Input image (what the CPU sees)</span
+            ><b id="iI">0</b> <span>Output image Q0.0</span><b id="iQ">0</b> <span>Relay and RUN lamp</span
+            ><b id="tQ">OFF</b>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="hold" aria-pressed="false">Hold START</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="exTitle">
+          <h2 id="exTitle">Explore</h2>
+          <div class="row">
+            <button class="btn" id="xray" aria-pressed="false">See inside</button>
+            <button class="btn" id="explode" aria-pressed="false">Pull apart</button>
+            <button class="btn" id="replay">Replay assembly</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="infoTitle">
+          <h2 id="infoTitle">Pick a part</h2>
+          <p id="infoText" aria-live="polite">Click a module in 3D, or choose one below.</p>
+          <div class="parts" id="parts" role="group" aria-label="Parts"></div>
+        </section>
+      </aside>
+    </main>
+
+    <script src="gfx3d.js"></script>
+    <script src="design/plc-prototype.js"></script>
+  </body>
+</html>
