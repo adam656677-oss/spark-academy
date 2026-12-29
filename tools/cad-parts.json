@@ -1,5 +1,5 @@
 {
-  "_comment": "Real manufacturer parts that replace the simple Blender shapes in assets/models.js. 'asset' is the Blender asset they stand in for; 'model' is the GLB name in the desktop app's assets/models (converted from the maker's STEP file); 'rot' is Euler degrees (order YXZ, as in the desktop catalog) that turns the part's front toward +Z; 'terms' moves each wiring point to (u, v) on the part's front face (-0.5..0.5 of its width and height); 'keep' names moving parts of the simple model (indicator flags, windows) that stay visible on the real part's front. Parts are drawn at their true size (units_per_metre) unless that is far bigger than the simple part's slot; 'scale' caps it for one part. 'finish' recolours every material of the part (the STEP files carry no useful colour).",
+  "_comment": "Real manufacturer parts that replace the simple Blender shapes in assets/models.js. 'asset' is the Blender asset they stand in for; 'model' is the GLB name in the desktop app's assets/models (converted from the maker's STEP file); 'rot' is Euler degrees (order YXZ, as in the desktop catalog) that turns the part's front toward +Z; 'terms' moves each wiring point to (u, v) on the part's front face (-0.5..0.5 of its width and height); 'keep' names moving parts of the simple model (indicator flags, windows) that stay visible on the real part's front. Parts are drawn at their true size (units_per_metre) unless that is far bigger than the simple part's slot; 'scale' caps it for one part. 'finish' recolours every material of the part (the STEP files carry no useful colour). 'fit' fills the simple part's slot instead (used where the panel shows a bigger part than any maker model here, e.g. a 300 A contactor drawn from the GH15 model). 'colors' and 'names' recolour or rename single meshes of the model; 'simplify' is the share of triangles kept (default 0.6; 'aggressive' for very dense models); 'snap' moves named marker points (LEDs, displays) onto the real front. Wiring points with no 'terms' entry keep x and y and move onto the real front.",
   "units_per_metre": 19,
   "parts": [
     {
@@ -114,6 +114,67 @@
         "bot": [0, -0.38]
       },
       "finish": { "color": "#3f9a3a", "roughness": 0.6 }
+    },
+    {
+      "asset": "contactor_large",
+      "model": "gh15et_3_00a",
+      "part_number": "GH15ET-3-00A",
+      "maker": "AutomationDirect",
+      "rot": [0, 0, 0],
+      "fit": true,
+      "terms": {
+        "L1": [-0.3, 0.44],
+        "L2": [0, 0.44],
+        "L3": [0.3, 0.44],
+        "T1": [-0.3, -0.44],
+        "T2": [0, -0.44],
+        "T3": [0.3, -0.44],
+        "A1": [0.45, 0.3],
+        "A2": [0.45, -0.3],
+        "NO": [-0.45, 0.12],
+        "NC": [-0.45, -0.12]
+      },
+      "keep": ["kl_flag"],
+      "finish": { "color": "#d6d6d0", "roughness": 0.5 }
+    },
+    {
+      "asset": "soft_starter",
+      "model": "sr55_017",
+      "part_number": "SR55-017",
+      "maker": "AutomationDirect (Stellar)",
+      "rot": [0, 0, 0],
+      "fit": true,
+      "simplify": 0.05,
+      "aggressive": true,
+      "terms": {
+        "1L1": [-0.3, 0.46],
+        "3L2": [0, 0.46],
+        "5L3": [0.3, 0.46],
+        "2T1": [-0.3, -0.46],
+        "4T2": [0, -0.46],
+        "6T3": [0.3, -0.46]
+      },
+      "snap": ["sst_disp"]
+    },
+    {
+      "asset": "timer_rte",
+      "model": "t30r_nd_32_120a",
+      "part_number": "T30R-ND-32-120A",
+      "maker": "ProSense (AutomationDirect)",
+      "rot": [-90, 0, 0],
+      "fit": true,
+      "snap": ["tm_led_out", "tm_led_pwr"],
+      "finish": { "color": "#4a4c50", "roughness": 0.5 }
+    },
+    {
+      "asset": "relay_icecube",
+      "model": "arx_2c_120a_tl",
+      "part_number": "ARX-2C-120A-TL",
+      "maker": "AutomationDirect (ProSense)",
+      "rot": [90, 0, 0],
+      "fit": true,
+      "snap": ["ri_led"],
+      "finish": { "color": "#3c3d40", "roughness": 0.5 }
     }
   ]
 }

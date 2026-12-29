@@ -1059,14 +1059,20 @@ const Gfx3D = (() => {
       pivot.name = 'real_' + name;
       pivot.rotation.set(r[0], r[1], r[2], 'YXZ');
       const part = cad.scene.clone(true);
-      if (cad.finish)
-        part.traverse(n => {
-          if (!n.isMesh) return;
+      part.traverse(n => {
+        if (!n.isMesh) return;
+        // gltfpack may hang a mesh under its named node or name the mesh itself
+        const id = (cad.colors && (cad.colors[n.name] ? n.name : n.parent && n.parent.name)) || n.name;
+        const color = (cad.colors && cad.colors[id]) || (cad.finish && cad.finish.color);
+        if (color || cad.finish) {
           n.material = n.material.clone();
-          n.material.color.set(cad.finish.color);
-          if (cad.finish.roughness != null) n.material.roughness = cad.finish.roughness;
-          if (cad.finish.metalness != null) n.material.metalness = cad.finish.metalness;
-        });
+          if (color) n.material.color.set(color);
+          if (cad.finish && cad.finish.roughness != null) n.material.roughness = cad.finish.roughness;
+          if (cad.finish && cad.finish.metalness != null) n.material.metalness = cad.finish.metalness;
+        }
+        const nn = cad.names && (cad.names[n.name] || (n.parent && cad.names[n.parent.name]));
+        if (nn) n.name = nn;
+      });
       pivot.add(part);
       const holder = new THREE.Group();
       holder.add(pivot);
@@ -1074,7 +1080,9 @@ const Gfx3D = (() => {
       const size = b.getSize(new THREE.Vector3());
       const wsize = was.getSize(new THREE.Vector3());
       // true size (cad.scale units per metre), but never more than about twice the simple part's slot
-      const s = Math.min(cad.scale || 19, 1.9 * Math.min(wsize.x / size.x, wsize.y / size.y));
+      // cad.fit fills the slot (for scenes drawn at their own scale); otherwise never more than about twice it
+      const fit = Math.min(wsize.x / size.x, wsize.y / size.y);
+      const s = cad.fit ? fit : Math.min(cad.scale || 19, 1.9 * fit);
       holder.scale.setScalar(s);
       b = box(holder);
       const c = b.getCenter(new THREE.Vector3());
@@ -1093,6 +1101,15 @@ const Gfx3D = (() => {
       });
       keep.forEach(n => {
         if (n.parent && !keep.has(n.parent)) n.position.z += b.max.z - was.max.z;
+      });
+      // other wiring points and marker points (LEDs, displays) keep x and y but move onto the real front
+      const snap = new Set(cad.snap || []);
+      m.traverse(n => {
+        const t = n.name.startsWith('T__' + name + '__') && n.name.slice(name.length + 5);
+        if (!(snap.has(n.name) || (t && !(cad.terms && cad.terms[t])))) return;
+        const p = n.getWorldPosition(new THREE.Vector3());
+        p.z = b.max.z + 0.01;
+        n.position.copy(n.parent.worldToLocal(p));
       });
       holder.traverse(n => {
         if (n.isMesh) n.userData.realPart = cad.part;

@@ -23,10 +23,22 @@ const out = {};
 for (const p of manifest.parts) {
   const input = path.join(src, p.model + '.glb');
   const packed = path.join(tmp, p.model + '.glb');
-  // -si: keep this share of the triangles; -cc: meshopt compression; -kn/-km: keep node and material names
+  // -si: keep this share of the triangles (-sa: even past the mesh's borders, for very dense parts); -cc: meshopt compression; -kn/-km: keep node and material names
   execFileSync(
     'npx',
-    ['gltfpack', '-i', input, '-o', packed, '-si', String(p.simplify || 0.6), '-cc', '-kn', '-km'],
+    [
+      'gltfpack',
+      '-i',
+      input,
+      '-o',
+      packed,
+      '-si',
+      String(p.simplify || 0.6),
+      ...(p.aggressive ? ['-sa'] : []),
+      '-cc',
+      '-kn',
+      '-km'
+    ],
     {
       stdio: 'inherit'
     }
@@ -38,6 +50,10 @@ for (const p of manifest.parts) {
     rot: p.rot || [0, 0, 0],
     scale: p.scale || manifest.units_per_metre,
     finish: p.finish || null,
+    fit: !!p.fit,
+    colors: p.colors || null,
+    names: p.names || null,
+    snap: p.snap || [],
     terms: p.terms || {},
     keep: p.keep || [],
     glb: glb.toString('base64')
