@@ -9,6 +9,8 @@
 const Gfx3D = (() => {
   const SRC = 'vendor/three-bundle.js';
   const MODELS_SRC = 'assets/models.js';
+  const CAD_SRC = 'assets/models-cad.js';
+  const MESHOPT_SRC = 'vendor/meshopt_decoder.js';
   const QKEY = 'spark-3d-quality';
   let loading = null;
 
@@ -58,12 +60,39 @@ const Gfx3D = (() => {
               new window.THREE.GLTFLoader().parse(buf.buffer, '', g => ok(g.scene), no);
             })
         )
+        .then(lib => cadParts().then(cad => ((lib.userData.cad = cad), lib)))
         .catch(e => {
           modelsP = null;
           throw e;
         });
     return modelsP;
   };
+  /* Real manufacturer parts (assets/models-cad.js): meshopt-compressed GLBs that stand in for the simple shapes
+     of the same asset. Optional: if they cannot load, every scene keeps the simple shapes. */
+  const b64bytes = b64 => {
+    const bin = atob(b64);
+    const buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return buf;
+  };
+  const cadParts = () =>
+    script(MESHOPT_SRC, () => window.MeshoptDecoder)
+      .then(dec => dec.ready.then(() => script(CAD_SRC, () => window.SPARK_CAD_PARTS)).then(parts => [dec, parts]))
+      .then(([dec, parts]) =>
+        Promise.all(
+          Object.entries(parts).map(
+            ([asset, p]) =>
+              new Promise(ok => {
+                const loader = new window.THREE.GLTFLoader().setMeshoptDecoder(dec);
+                loader.parse(b64bytes(p.glb).buffer, '', g => ok([asset, { ...p, glb: null, scene: g.scene }]), () =>
+                  ok(null)
+                );
+              })
+          )
+        )
+      )
+      .then(list => Object.fromEntries(list.filter(Boolean)))
+      .catch(() => ({}));
   const QUALITY_NAMES = ['Ultra', 'High', 'Medium', 'Low', 'Lowest'];
   const getQualityPref = () => {
     try {
@@ -987,6 +1016,8 @@ const Gfx3D = (() => {
       const src = lib.getObjectByName('asset_' + name);
       if (!src) throw new Error('No model called ' + name);
       const m = src.clone(true);
+      const cad = lib.userData.cad && lib.userData.cad[name];
+      if (cad) realPart(m, name, cad);
       m.position.set(...pos);
       m.scale.setScalar(scale);
       m.traverse(n => {
@@ -997,6 +1028,95 @@ const Gfx3D = (() => {
       });
       parent.add(m);
       return m;
+    };
+    /* Put the maker's model in place of the simple shapes: rotated so its front faces +Z, scaled to fit the simple
+       part's front (keeping its own proportions), centred on it with its back on the same mounting plane. The simple
+       meshes stay as invisible pick targets (three.js still raycasts hidden meshes); wiring points move onto the
+       real part's terminals; named moving parts in cad.keep stay visible on its front. */
+    const realPart = (m, name, cad) => {
+      const box = o => {
+        o.updateMatrixWorld(true);
+        const b = new THREE.Box3();
+        o.traverse(n => n.isMesh && n.visible && b.expandByObject(n));
+        return b;
+      };
+      // work in the model's own space, then put its transform back
+      const saved = [m.position.clone(), m.quaternion.clone(), m.scale.clone()];
+      m.position.set(0, 0, 0);
+      m.quaternion.identity();
+      m.scale.set(1, 1, 1);
+      const was = box(m);
+      const keep = new Set();
+      (cad.keep || []).forEach(k => {
+        const n = m.getObjectByName(k);
+        if (n) n.traverse(c => keep.add(c));
+      });
+      m.traverse(n => {
+        if (n.isMesh && !keep.has(n)) n.visible = false;
+      });
+      const r = cad.rot.map(d => (d * Math.PI) / 180);
+      const pivot = new THREE.Group();
+      pivot.name = 'real_' + name;
+      pivot.rotation.set(r[0], r[1], r[2], 'YXZ');
+      const part = cad.scene.clone(true);
+      part.traverse(n => {
+        if (!n.isMesh) return;
+        // gltfpack may hang a mesh under its named node or name the mesh itself
+        const id = (cad.colors && (cad.colors[n.name] ? n.name : n.parent && n.parent.name)) || n.name;
+        const color = (cad.colors && cad.colors[id]) || (cad.finish && cad.finish.color);
+        if (color || cad.finish) {
+          n.material = n.material.clone();
+          if (color) n.material.color.set(color);
+          if (cad.finish && cad.finish.roughness != null) n.material.roughness = cad.finish.roughness;
+          if (cad.finish && cad.finish.metalness != null) n.material.metalness = cad.finish.metalness;
+        }
+        const nn = cad.names && (cad.names[n.name] || (n.parent && cad.names[n.parent.name]));
+        if (nn) n.name = nn;
+      });
+      pivot.add(part);
+      const holder = new THREE.Group();
+      holder.add(pivot);
+      let b = box(holder);
+      const size = b.getSize(new THREE.Vector3());
+      const wsize = was.getSize(new THREE.Vector3());
+      // true size (cad.scale units per metre), but never more than about twice the simple part's slot
+      // cad.fit fills the slot (for scenes drawn at their own scale); otherwise never more than about twice it
+      const fit = Math.min(wsize.x / size.x, wsize.y / size.y);
+      const s = cad.fit ? fit : Math.min(cad.scale || 19, 1.9 * fit);
+      holder.scale.setScalar(s);
+      b = box(holder);
+      const c = b.getCenter(new THREE.Vector3());
+      const wc = was.getCenter(new THREE.Vector3());
+      holder.position.set(wc.x - c.x, wc.y - c.y, was.min.z - b.min.z);
+      m.add(holder);
+      b = box(holder);
+      const bs = b.getSize(new THREE.Vector3());
+      const bc = b.getCenter(new THREE.Vector3());
+      m.updateMatrixWorld(true);
+      Object.entries(cad.terms || {}).forEach(([t, uv]) => {
+        const e = m.getObjectByName('T__' + name + '__' + t);
+        if (!e) return;
+        const p = new THREE.Vector3(bc.x + uv[0] * bs.x, bc.y + uv[1] * bs.y, b.max.z + 0.01).applyMatrix4(m.matrixWorld);
+        e.position.copy(e.parent.worldToLocal(p));
+      });
+      keep.forEach(n => {
+        if (n.parent && !keep.has(n.parent)) n.position.z += b.max.z - was.max.z;
+      });
+      // other wiring points and marker points (LEDs, displays) keep x and y but move onto the real front
+      const snap = new Set(cad.snap || []);
+      m.traverse(n => {
+        const t = n.name.startsWith('T__' + name + '__') && n.name.slice(name.length + 5);
+        if (!(snap.has(n.name) || (t && !(cad.terms && cad.terms[t])))) return;
+        const p = n.getWorldPosition(new THREE.Vector3());
+        p.z = b.max.z + 0.01;
+        n.position.copy(n.parent.worldToLocal(p));
+      });
+      holder.traverse(n => {
+        if (n.isMesh) n.userData.realPart = cad.part;
+      });
+      m.position.copy(saved[0]);
+      m.quaternion.copy(saved[1]);
+      m.scale.copy(saved[2]);
     };
     /** World position of a named wiring point inside a model (a Blender empty called T__asset__terminal). */
     K.terminalPos = (model, asset, t) => {
