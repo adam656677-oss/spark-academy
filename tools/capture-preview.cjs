@@ -19,6 +19,11 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
+// Screens with a live 3D view: capture the window, not the whole page. A full-page capture makes Chromium redraw the
+// whole tall page while the WebGL view keeps rendering in software, which can take longer than the default 30 s on
+// the Windows runners.
+const shot3d = { fullPage: false, timeout: 90000 };
+
 (async () => {
   fs.mkdirSync(outputDir, { recursive: true });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -39,7 +44,7 @@ const server = http.createServer((req, res) => {
       await heroButton.click();
       await home.locator('#hero3d canvas.g3d-canvas, #hero3d .g3d-msg').first().waitFor({ state: 'attached', timeout: 30000 });
       await home.waitForTimeout(1800);
-      await home.screenshot({ path: path.join(outputDir, '02-three-phase-motor.png'), fullPage: true });
+      await home.screenshot({ path: path.join(outputDir, '02-three-phase-motor.png'), ...shot3d });
     }
     await homeContext.close();
 
@@ -51,11 +56,11 @@ const server = http.createServer((req, res) => {
     const autoMount = plc.getByRole('button', { name: /mount all the right parts for me/i });
     if (await autoMount.count()) await autoMount.click();
     await plc.waitForTimeout(2200);
-    await plc.screenshot({ path: path.join(outputDir, '03-build-control-cabinet.png'), fullPage: true });
+    await plc.screenshot({ path: path.join(outputDir, '03-build-control-cabinet.png'), ...shot3d });
     await plc.goto(base + '/plc-academy.html#lab/station', { waitUntil: 'networkidle' });
     await plc.waitForSelector('.lab-panel .stage canvas, .lab-panel .g3d-msg', { timeout: 30000 });
     await plc.waitForTimeout(2500);
-    await plc.screenshot({ path: path.join(outputDir, '04-well-station-panel.png'), fullPage: true });
+    await plc.screenshot({ path: path.join(outputDir, '04-well-station-panel.png'), ...shot3d });
     await plcContext.close();
     const files = fs.readdirSync(outputDir).filter(x => x.endsWith('.png'));
     if (files.length < 3) throw new Error('Expected at least three screenshots; got ' + files.length);
