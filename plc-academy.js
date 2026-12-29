@@ -393,17 +393,15 @@
         'div',
         { class: 'hero-view' },
         stage,
-        el('p', {
-          class: 'small',
-          text: 'Drag the rack to look around. Click a module, or the green START button.'
-        })
+        el('p', { class: 'small', text: 'Drag the rack to look around. Click a module or the pushbutton.' })
       )
     );
     main.append(hero, dashboard());
     keep(
       Scenes.rack(stage).then(c => {
         if (!c) return () => {};
-        // the rack is wall-mounted, so it stays put; the assembly animation and the scan do the moving
+        c.setExplode(0.35);
+        c.S.autoRotate = !c.S.reduced;
         return () => c.dispose();
       }),
       my

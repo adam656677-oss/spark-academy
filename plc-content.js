@@ -369,7 +369,7 @@ const PLC_MODULES = [
       {
         h: 'The backplane and the rail',
         p: [
-          'The DIN rail (a standard metal strip) holds the modules and gives them a common mounting. The backplane bus carries data between the CPU and modules and often power too. In the 3D rack, slow motion shows it as an orange pulse running along the top of the modules.'
+          'The DIN rail (a standard metal strip) holds the modules and gives them a common mounting. The backplane bus carries data between the CPU and modules and often power too. That is the blue line you see in the 3D rack.'
         ],
         adult: true
       },

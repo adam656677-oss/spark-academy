@@ -90,10 +90,6 @@ let root;
     };
     await side('kids');
     assert.equal(await page.innerText('#sideBadge'), 'Kids side');
-    // Let fonts and other requests started by switching sides finish first: reloading mid-download makes
-    // Firefox log the aborted requests as console errors, which this test (rightly) treats as failures.
-    await page.waitForLoadState('networkidle');
-    await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.reload();
     assert.equal(await page.evaluate(() => document.body.dataset.audience), 'kids', 'side not remembered');
     pass('Start screen shows two doors, opens the chosen side, and remembers it');

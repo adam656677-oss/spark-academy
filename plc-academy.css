@@ -2383,35 +2383,3 @@ body[data-audience='kids'] .drill {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-/* Rack lab: the scan, one step at a time (driven by plc-rack3d.js 'scan' events) */
-.scan-steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-.scan-step {
-  border: 1.5px solid var(--line);
-  border-radius: 8px;
-  padding: 6px 8px;
-  font-size: 0.86em;
-  line-height: 1.25;
-  color: var(--muted);
-  transition:
-    border-color 0.12s,
-    color 0.12s,
-    background 0.12s;
-}
-.scan-step.on {
-  border-color: var(--accent);
-  color: var(--ink);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-.scan-memory {
-  margin: 8px 0 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .scan-step {
-    transition: none;
-  }
-}

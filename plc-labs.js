@@ -576,28 +576,28 @@ const PLCLabs = (() => {
       name: 'Power supply (PSU)',
       what: 'Turns the incoming mains voltage (for example 120 or 230 V AC) into a steady 24 V DC that feeds the CPU, the I/O modules and often the sensors.',
       notice:
-        'Look for the green "DC OK" light. Size the supply for the total load plus about 20 to 25 % spare, and protect each branch with its own fuse or breaker.',
+        'Look for the green "24 V OK" light. Size the supply for the total load plus about 20 to 25 % spare, and protect each branch with its own fuse or breaker.',
       safety: 'The mains side of a supply can kill. Only qualified people open or wire it.'
     },
     cpu: {
       name: 'CPU (processor)',
       what: 'The brain. It stores the program and the data, runs the scan, and talks to the other modules over the backplane. The mode switch or software chooses RUN (execute) or STOP (program).',
       notice:
-        'The LEDs tell the story: RUN (green) means the program is executing, STOP (amber) means it is halted, ERROR (red) means a fault. In slow motion an orange frame lights around the CPU while it solves the logic.',
+        'Three LEDs tell the story: RUN (green) means the program is executing, STOP means it is halted, ERR (red) means a fault. The small screen shows the scan counter ticking.',
       safety: 'Putting a PLC into RUN can start machinery. Check that the area is clear first.'
     },
     di: {
       name: 'Digital input module',
       what: 'Reads on/off signals from pushbuttons, limit switches and sensors. Each terminal sees a voltage (for example 24 V DC) as 1 and no voltage as 0, and its LED shows what the PLC sees.',
       notice:
-        'Click the green START button on the test station. Input LED 0 lights at once; in slow motion you can watch the CPU pick it up on the next "read inputs" step. If the LED is off but the button is pressed, the problem is in the wiring or the sensor, not the program.',
+        'Click the pushbutton in the 3D view. Input LED 0 lights, a moment later the CPU has scanned it. If the LED is off but the button is pressed, the problem is in the wiring or the sensor, not the program.',
       safety: 'Inputs are not isolation points. A dead input LED never proves a circuit is safe to touch.'
     },
     do: {
       name: 'Digital output module',
       what: 'Switches loads on and off: lamps, relay coils, solenoid valves, contactor coils. The three main types are relay (any voltage, slow, wears), transistor (DC only, fast, silent) and triac (AC only).',
       notice:
-        'Output LED 0 follows the program. The RUN lamp lights when relay 0 closes its contact: turn on "See inside" to watch it pull in. A lit LED means the PLC is asking for it, not that the load really moved.',
+        'Output LED 0 follows the program. The lamp lights when the module closes its contact. A lit LED means the PLC is asking for it, not that the load really moved.',
       safety: 'A relay output switches a real, possibly hazardous voltage even when the PLC is in STOP.'
     },
     ai: {
@@ -613,13 +613,6 @@ const PLCLabs = (() => {
       notice:
         'The activity LED flickers whenever data moves. The Network lab shows what travels over those cables.',
       safety: 'An open network port is an open door. Keep control networks separate from office networks.'
-    },
-    station: {
-      name: 'Test station (START and RUN)',
-      what: 'A field pushbutton wired through the wiring duct to input I0.0, and a pilot light wired to relay output Q0.0. The program has one rung: when I0.0 is on, turn Q0.0 on.',
-      notice:
-        'Switch the scan to slow motion and hold START. The input LED lights straight away, but the lamp waits until the CPU has read the inputs, solved the rung and written the outputs.',
-      safety: 'Field devices on a real panel can carry control voltage even when the PLC is in STOP.'
     }
   };
   register('rack', {
@@ -643,7 +636,7 @@ const PLCLabs = (() => {
           card.append(
             el('h4', { text: 'A modular PLC' }),
             el('p', {
-              text: 'Pick a part, or click one in the 3D view. A real PLC is a row of modules on a DIN rail, all talking over a shared backplane bus. In slow motion an orange pulse runs along the top of the modules each time the CPU reads its inputs and writes its outputs.'
+              text: 'Pick a part, or click one in the 3D view. A real PLC is a row of modules on a DIN rail, all talking over a shared backplane bus (the glowing blue line).'
             })
           );
           return;
@@ -668,42 +661,11 @@ const PLCLabs = (() => {
       });
       const mark = id =>
         Object.entries(btns).forEach(([k, b]) => b.setAttribute('aria-pressed', String(k === id)));
-      const press = button('Press START (field pushbutton)', () => ctl && ctl.press(), {
+      const press = button('Press the field pushbutton', () => ctl && ctl.press(), {
         'aria-pressed': 'false'
       });
-      const xray = button(
-        'See inside',
-        () => {
-          if (!ctl) return;
-          ctl.setXray(!ctl.getXray());
-          xray.setAttribute('aria-pressed', String(ctl.getXray()));
-        },
-        { 'aria-pressed': 'false' }
-      );
-      const speed = segmented(
-        'Scan speed',
-        [
-          ['teach', 'Slow-motion scan'],
-          ['real', 'Real time']
-        ],
-        'teach',
-        v => (ctl ? ctl.setScanSpeed(v) : null)
-      );
-      // the scan, step by step: which phase is running and what the CPU's memory holds
-      const phases = [
-        ['in', '1 · Read inputs'],
-        ['logic', '2 · Solve logic'],
-        ['out', '3 · Write outputs']
-      ].map(([id, t]) => el('span', { class: 'scan-step', 'data-step': id, text: t }));
-      const memory = el('p', { class: 'mono small scan-memory', text: 'I0.0 = 0 · Q0.0 = 0 · lamp off' });
-      const scanCard = el(
-        'div',
-        { class: 'phasecard scan-card' },
-        el('div', { class: 'scan-steps' }, ...phases),
-        memory
-      );
       const ex = range(
-        'Pull the rack apart',
+        'Explode the rack',
         0,
         100,
         0,
@@ -739,11 +701,8 @@ const PLCLabs = (() => {
           'div',
           { class: 'row' },
           press,
-          xray,
           button('Overview', () => (stopTour(), ctl ? ctl.overview() : show(null)))
         ),
-        speed,
-        scanCard,
         ex,
         tourBtn
       );
@@ -751,18 +710,6 @@ const PLCLabs = (() => {
         ctl.onSelect((ev, v) => {
           if (ev === 'select') (mark(v), show(v));
           if (ev === 'button') press.setAttribute('aria-pressed', String(v));
-          if (ev === 'scan') {
-            phases.forEach(p =>
-              p.classList.toggle('on', v.phase === 'all' ? v.ready : p.dataset.step === v.phase)
-            );
-            memory.textContent =
-              'I0.0 = ' +
-              (v.iImg ? 1 : 0) +
-              ' · Q0.0 = ' +
-              (v.qImg ? 1 : 0) +
-              ' · lamp ' +
-              (v.lamp ? 'ON' : 'off');
-          }
         });
       }
       show(null);
