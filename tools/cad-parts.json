@@ -1,0 +1,119 @@
+{
+  "_comment": "Real manufacturer parts that replace the simple Blender shapes in assets/models.js. 'asset' is the Blender asset they stand in for; 'model' is the GLB name in the desktop app's assets/models (converted from the maker's STEP file); 'rot' is Euler degrees (order YXZ, as in the desktop catalog) that turns the part's front toward +Z; 'terms' moves each wiring point to (u, v) on the part's front face (-0.5..0.5 of its width and height); 'keep' names moving parts of the simple model (indicator flags, windows) that stay visible on the real part's front. Parts are drawn at their true size (units_per_metre) unless that is far bigger than the simple part's slot; 'scale' caps it for one part. 'finish' recolours every material of the part (the STEP files carry no useful colour).",
+  "units_per_metre": 19,
+  "parts": [
+    {
+      "asset": "contactor",
+      "model": "gh15bn_3_10a",
+      "part_number": "GH15BN-3-10A",
+      "maker": "AutomationDirect",
+      "rot": [0, 0, 0],
+      "terms": {
+        "13": [0.45, 0.12],
+        "14": [0.45, -0.12],
+        "A1": [0.45, 0.3],
+        "A2": [0.45, -0.3],
+        "L1": [-0.3, 0.44],
+        "L2": [0, 0.44],
+        "L3": [0.3, 0.44],
+        "T1": [-0.3, -0.44],
+        "T2": [0, -0.44],
+        "T3": [0.3, -0.44]
+      },
+      "finish": { "color": "#d6d6d0", "roughness": 0.5 }
+    },
+    {
+      "asset": "overload",
+      "model": "rtd32_900",
+      "part_number": "RTD32-900",
+      "maker": "AutomationDirect",
+      "rot": [0, 0, 0],
+      "terms": {
+        "95": [0.42, 0.42],
+        "96": [0.42, 0.28],
+        "97": [0.42, 0.14],
+        "98": [0.42, 0],
+        "T1": [-0.3, -0.44],
+        "T2": [0, -0.44],
+        "T3": [0.3, -0.44]
+      },
+      "finish": { "color": "#d6d6d0", "roughness": 0.5 }
+    },
+    {
+      "asset": "breaker3p",
+      "model": "bussmann_opm_ng_sc3",
+      "part_number": "OPM-NG-SC3",
+      "maker": "Eaton Bussmann",
+      "rot": [0, 0, 0],
+      "terms": {
+        "L1": [-0.3, 0.44],
+        "L2": [0, 0.44],
+        "L3": [0.3, 0.44],
+        "T1": [-0.3, -0.44],
+        "T2": [0, -0.44],
+        "T3": [0.3, -0.44]
+      },
+      "finish": { "color": "#3a3a3c", "roughness": 0.5 }
+    },
+    {
+      "asset": "fuse1p",
+      "model": "bussmann_chcc1di",
+      "part_number": "CHCC1DI",
+      "maker": "Eaton Bussmann",
+      "rot": [0, 0, 90],
+      "terms": {
+        "1": [0, 0.44],
+        "2": [0, -0.44]
+      },
+      "finish": { "color": "#3a3a3c", "roughness": 0.5 },
+      "keep": ["fh_window"]
+    },
+    {
+      "asset": "transformer",
+      "model": "ct_015_048_12_1",
+      "part_number": "CT-015-048-12-1",
+      "maker": "AutomationDirect",
+      "rot": [0, 180, 0],
+      "terms": {
+        "H1": [-0.3, 0.45],
+        "H2": [0.3, 0.45],
+        "X1": [-0.3, -0.45],
+        "X2": [0.3, -0.45]
+      },
+      "scale": 14
+    },
+    {
+      "asset": "phase_monitor",
+      "model": "pmrrl_1c_480a_tl",
+      "part_number": "PMRRL-1C-480A-TL",
+      "maker": "AutomationDirect (ProSense)",
+      "rot": [90, 0, 0],
+      "finish": { "color": "#3c3d40", "roughness": 0.5 },
+      "keep": ["pm_led_ok", "pm_led_fault"]
+    },
+    {
+      "asset": "tblock",
+      "model": "dn_t10_a",
+      "part_number": "DN-T10-A",
+      "maker": "AutomationDirect (DINnector)",
+      "rot": [0, 0, 90],
+      "terms": {
+        "top": [0, 0.38],
+        "bot": [0, -0.38]
+      },
+      "finish": { "color": "#9a9c9e", "roughness": 0.6 }
+    },
+    {
+      "asset": "tblock_pe",
+      "model": "dn_g10",
+      "part_number": "DN-G10",
+      "maker": "AutomationDirect (DINnector)",
+      "rot": [0, 0, 90],
+      "terms": {
+        "top": [0, 0.38],
+        "bot": [0, -0.38]
+      },
+      "finish": { "color": "#3f9a3a", "roughness": 0.6 }
+    }
+  ]
+}
